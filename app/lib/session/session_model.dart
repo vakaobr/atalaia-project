@@ -31,6 +31,94 @@ const maxSelfEntries = 1000;
 const maxNoteLength = 200;
 const maxSessionNameLength = 60;
 
+/// A session's track stays small: one point every 5 to 10 s is about 28
+/// hours at this limit.
+const maxTrackPoints = 20000;
+
+/// One point of the player's own track (RFC section 4, PRF-15): where the
+/// phone was and when. Outdoors it carries the GPS fix, indoors (a field
+/// with beacons) the beacon heard strongest and, when the controller said
+/// it, the room. Kept in the session file, on the phone, and nowhere else.
+final class TrackPoint {
+  const TrackPoint({
+    required this.tMs,
+    this.lat,
+    this.lon,
+    this.accuracyM,
+    this.altitudeM,
+    this.level,
+    this.beaconId,
+    this.room,
+    this.hr,
+  });
+
+  /// The phone's clock, milliseconds since the epoch.
+  final int tMs;
+  final double? lat;
+  final double? lon;
+  final double? accuracyM;
+  final double? altitudeM;
+
+  /// The floor, when the player gave it or the beacon's own level.
+  final int? level;
+
+  /// The beacon heard strongest (`major:minor`) and the room it is in.
+  final String? beaconId;
+  final String? room;
+
+  /// Heart rate in beats per minute. Only from a player's ticked health
+  /// disclosure (RFC section 8, on hold): nothing fills it today and the
+  /// share card never shows it.
+  final int? hr;
+
+  /// Whether the point has a place on the ground (a GPS point).
+  bool get hasFix => lat != null && lon != null;
+
+  /// Whether this is a GPS fix with coordinates GPX can carry.
+  bool get isGps =>
+      lat != null &&
+      lon != null &&
+      lat!.isFinite &&
+      lon!.isFinite &&
+      lat! >= -90 &&
+      lat! <= 90 &&
+      lon! >= -180 &&
+      lon! <= 180;
+
+  Map<String, Object?> toJson() => {
+    't': tMs,
+    'lat': ?lat,
+    'lon': ?lon,
+    'acc': ?accuracyM,
+    'alt': ?altitudeM,
+    'level': ?level,
+    'beacon': ?beaconId,
+    'room': ?room,
+    'hr': ?hr,
+  };
+
+  static TrackPoint? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final t = json['t'];
+    if (t is! int) return null;
+    double? d(String k) => json[k] is num ? (json[k]! as num).toDouble() : null;
+    final lat = d('lat'), lon = d('lon');
+    final beacon = json['beacon'];
+    if ((lat == null || lon == null) && beacon is! String) return null;
+    return TrackPoint(
+      tMs: t,
+      lat: lat != null && lon != null ? lat : null,
+      lon: lat != null && lon != null ? lon : null,
+      accuracyM: d('acc'),
+      altitudeM: d('alt'),
+      level: json['level'] is int ? json['level']! as int : null,
+      beaconId: beacon is String ? beacon : null,
+      room: json['room'] is String ? json['room']! as String : null,
+      hr: json['hr'] is int ? json['hr']! as int : null,
+    );
+  }
+}
+
 /// One line of a session's timeline.
 final class SessionEntry {
   const SessionEntry({
@@ -167,8 +255,11 @@ final class GameSession {
     this.endedAtMs,
     this.kit,
     this.totals,
+    this.trackOn = false,
     List<SessionEntry>? entries,
-  }) : entries = entries ?? [];
+    List<TrackPoint>? track,
+  }) : entries = entries ?? [],
+       _track = track ?? [];
 
   /// A lowercase UUID.
   final String id;
@@ -193,6 +284,32 @@ final class GameSession {
   Map<String, int>? totals;
   final List<SessionEntry> entries;
 
+  /// Whether the player switched the track on in this session (RFC section
+  /// 4: asked per session, off by default). A session whose file has no such
+  /// key was recorded before tracks existed: false.
+  bool trackOn;
+  final List<TrackPoint> _track;
+
+  /// The track's points, oldest first: what a later GPX or CSV export reads.
+  List<TrackPoint> get trackPoints => List.unmodifiable(_track);
+
+  /// Whether there is a track to show or export.
+  bool get hasTrack => _track.isNotEmpty;
+
+  /// Adds a point (the track recorder checks the time and the boundary).
+  /// False when the session holds too many.
+  bool addTrackPoint(TrackPoint p) {
+    if (_track.length >= maxTrackPoints) return false;
+    _track.add(p);
+    return true;
+  }
+
+  /// Deletes the track from the session (the player's choice at any time).
+  void clearTrack() {
+    _track.clear();
+    trackOn = false;
+  }
+
   bool get ended => endedAtMs != null;
 
   Iterable<SessionEntry> get recorded =>
@@ -216,6 +333,8 @@ final class GameSession {
     'kit': ?kit?.toJson(),
     'totals': ?totals,
     'entries': [for (final e in entries) e.toJson()],
+    if (trackOn || _track.isNotEmpty) 'track_on': trackOn,
+    if (_track.isNotEmpty) 'track': [for (final p in _track) p.toJson()],
   };
 
   static GameSession? fromJson(Object? json) {
@@ -243,9 +362,15 @@ final class GameSession {
                 if (e.value is int) '${e.key}': e.value! as int,
             }
           : null,
+      trackOn: json['track_on'] == true,
       entries: [
         for (final e in ((json['entries'] as List?) ?? const []))
           ?SessionEntry.fromJson(e),
+      ],
+      track: [
+        for (final p
+            in (json['track'] is List ? json['track']! as List : const []))
+          ?TrackPoint.fromJson(p),
       ],
     );
   }

@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:atalaia_app/checkin/checkin_client.dart';
 import 'package:atalaia_app/l10n/strings.dart';
+import 'package:atalaia_app/platform/location.dart';
 import 'package:atalaia_app/player/player_screens.dart';
 import 'package:atalaia_app/session/deploy_screen.dart';
 import 'package:atalaia_app/session/session_model.dart';
@@ -20,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../position/track_recorder_test.dart' show FakeLocation;
 import '../support/session_fixtures.dart';
 
 /// Every request fails the test.
@@ -167,6 +169,98 @@ void main() {
     expect(saved.ended, isTrue);
   });
 
+  testWidgets('the track switch, on: still nothing sent (a manual session)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final field = ForbiddenField();
+    final loc = FakeLocation();
+    final h = harness(
+      language: AppLanguage.en,
+      fieldHttp: (_) => field,
+      siteHttp: (_) => ForbiddenSite(),
+      location: loc,
+    );
+    h.device.granted.add('ACCESS_FINE_LOCATION');
+    await tester.pumpWidget(h.app(home: const DeployScreen()));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'deploy-start');
+    await tapKey(tester, 'track-switch');
+    await tapKey(tester, 'track-why-yes');
+    for (var i = 0; i < 3; i++) {
+      loc.out.add(
+        LocationFix(
+          lat: 38.0005,
+          lon: -8.9995,
+          tMs: DateTime.now().millisecondsSinceEpoch + i * 10000,
+        ),
+      );
+      await tester.pump();
+    }
+    await tapKey(tester, 'deploy-end');
+    expect(field.calls, isEmpty);
+    expect(h.controllerRuns, isEmpty);
+    expect(h.controllerBoots, isEmpty);
+    // the track is in the session on the phone, and only there
+    final saved = (await h.services.sessions.open(
+      h.services.sessions.summaries.single.id,
+    ))!;
+    expect(saved.trackOn, isTrue);
+    expect(saved.trackPoints, isNotEmpty);
+  });
+
+  testWidgets('the player view, track on, with the fixes coming: no write', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final clock = Clock();
+    final feed = playerFeed(clock: clock);
+    addTearDown(feed.dispose);
+    final field = ReadOnlyField();
+    final loc = FakeLocation();
+    final h = harness(
+      language: AppLanguage.en,
+      fieldHttp: (_) => field,
+      siteHttp: (_) => ForbiddenSite(),
+      location: loc,
+    );
+    h.device.granted.add('ACCESS_FINE_LOCATION');
+    await tester.pumpWidget(
+      h.app(
+        home: PlayerScreen(link: feed.link, feed: feed),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final eventsBefore = feed.events.length;
+    await tapKey(tester, 'track-switch');
+    await tapKey(tester, 'track-why-yes');
+    for (var i = 0; i < 3; i++) {
+      loc.out.add(
+        LocationFix(
+          lat: 38.0005,
+          lon: -8.9995,
+          tMs: DateTime.now().millisecondsSinceEpoch + i * 10000,
+        ),
+      );
+      await tester.pump();
+    }
+    expect(
+      field.calls.where((c) => !c.startsWith('GET ')),
+      isEmpty,
+      reason: 'the boundary is read, nothing is written',
+    );
+    expect(feed.events.length, eventsBefore);
+    expect(h.controllerRuns, isEmpty);
+    // the service that keeps a locked phone recording was asked for
+    expect(h.foreground.calls.where((c) => c.startsWith('start')), isNotEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
   test(
     'the feed has no way to send, and the session code reaches no client',
     () {
@@ -209,7 +303,15 @@ void main() {
         'FieldHttp',
         'CheckinClient',
       ];
-      for (final f in Directory('lib/session').listSync().whereType<File>()) {
+      // The track's own code (increment 5) reads the phone's fixes and writes
+      // the session: no client either.
+      final trackFiles = [
+        for (final f in Directory('lib/session').listSync().whereType<File>())
+          f,
+        File('lib/position/track_recorder.dart'),
+        File('lib/position/track_switch.dart'),
+      ];
+      for (final f in trackFiles) {
         final text = f.readAsStringSync();
         for (final word in forbidden) {
           expect(

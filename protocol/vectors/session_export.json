@@ -1,5 +1,5 @@
 {
-  "_doc": "Known answers for the game session's exports (draft RFC 'player profile, game session and after-action', increment 8; PRF-20, SHR-*). Each case: the session as the app keeps it (its JSON), the phone's own track (points with at, lat, lon, ele, level, beacon, hr; none today), the phone's offset from UTC in minutes, and the expected file name stem, GPX and CSV. Written by tools/session_export_vectors.py (--check fails when this file is stale); the app's writers (app/lib/session/session_export.dart) are checked against it byte for byte.",
+  "_doc": "Known answers for the game session's exports (draft RFC 'player profile, game session and after-action', increment 8; PRF-20, SHR-*). Each case: the session as the app keeps it (its JSON), the phone's own track (points with at, lat, lon, ele, level, beacon, hr: the session model's TrackPoint tMs, lat, lon, altitudeM, level, beaconId, hr), the phone's offset from UTC in minutes, and the expected file name stem, GPX and CSV. Written by tools/session_export_vectors.py (--check fails when this file is stale); the app's writers (app/lib/session/session_export.dart) are checked against it byte for byte.",
   "csv_columns": [
     "time_utc",
     "game_time_ms",

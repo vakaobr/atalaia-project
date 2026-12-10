@@ -13,6 +13,8 @@
                                                        set, change or remove the password, turn TOTP on or off,
                                                        and the confirmation those ask for (decisions ACC-*); linked
                                                        from every page's header
+    GET /staff/account/profile                         the player's profile: call sign, photo, kudos and leaderboard switches
+                                                       (RFC 0000 increment 9)
     GET /staff/account/hub-share                       the hub link code (hosted mode, decisions HLC-*): make a link
                                                        code at one field and enter it at another, which fields the
                                                        person is linked at, the consent chrono sharing needs at this
@@ -273,8 +275,17 @@ async def login(request: Request) -> Response:
 @router.api_route("/staff/account", methods=GET_HEAD)
 async def account(request: Request) -> Response:
     p = StaffPage(request)
-    content = TEMPLATES["account"].substitute(p.texts(hub_share_href=esc(p.link("/staff/account/hub-share"))))
+    content = TEMPLATES["account"].substitute(p.texts(hub_share_href=esc(p.link("/staff/account/hub-share")),
+                                                      profile_href=esc(p.link("/staff/account/profile"))))
     return p.render(request, "account", p.t["acct_title"], content, section="account")
+
+
+@router.api_route("/staff/account/profile", methods=GET_HEAD)
+async def profile_page(request: Request) -> Response:
+    """The player's profile (RFC 0000 increment 9): call sign, photo and the kudos and leaderboard switches."""
+    p = StaffPage(request)
+    content = TEMPLATES["profile"].substitute(p.texts(account_page=esc(p.link("/staff/account"))))
+    return p.render(request, "profile", p.t["prof_title"], content, section="account")
 
 
 @router.api_route("/staff/account/hub-share", methods=GET_HEAD)

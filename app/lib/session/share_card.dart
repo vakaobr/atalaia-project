@@ -16,10 +16,11 @@
 /// the system share sheet. [ShareButtons] adds the three buttons (card, GPX,
 /// CSV) to the after-action view; the files are made by session_export.dart.
 ///
-/// Extension point for the track (increment 5): [ShareCard.trackLayer] is a
-/// widget drawn between the result and the counts (the map on the kept
-/// plan), and [ShareButtons.track] the points the GPX and CSV carry. Both are
-/// empty today and draw nothing.
+/// The player's own track (increment 5) goes out only by the player's action:
+/// [ShareButtons.track] is what the GPX and CSV carry (their own buttons), and
+/// [ShareCardScreen] draws it into [ShareCard.trackLayer], between the result
+/// and the counts, only when the player ticks "include my track" (off by
+/// default).
 library;
 
 import 'dart:async';
@@ -39,6 +40,7 @@ import '../ui/widgets.dart';
 import 'after_action.dart';
 import 'session_export.dart';
 import 'session_model.dart';
+import 'track_view.dart';
 
 /// The card's two sizes, in pixels (RFC section 5).
 enum ShareCardFormat {
@@ -464,7 +466,7 @@ class ShareCardScreen extends StatefulWidget {
     this.teams = TeamBranding.none,
     this.callSign,
     this.photo,
-    this.trackLayer,
+    this.track = const [],
     super.key,
   });
   final GameSession session;
@@ -474,7 +476,10 @@ class ShareCardScreen extends StatefulWidget {
   final TeamBranding teams;
   final String? callSign;
   final Uint8List? photo;
-  final Widget? trackLayer;
+
+  /// The phone's own track: drawn on the card only when the player ticks
+  /// "include my track" (off by default; RFC section 4).
+  final List<TrackPoint> track;
 
   @override
   State<ShareCardScreen> createState() => _ShareCardScreenState();
@@ -484,6 +489,7 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
   final _boundary = GlobalKey();
   var _format = ShareCardFormat.portrait;
   var _self = false;
+  var _track = false;
   var _busy = false;
   SessionSharer? _sharer;
 
@@ -524,6 +530,11 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
     }
   }
 
+  List<TrackPoint> get _fixes => [
+    for (final p in widget.track)
+      if (p.isGps) p,
+  ]..sort((a, b) => a.tMs.compareTo(b.tMs));
+
   @override
   Widget build(BuildContext context) {
     final s = context.s;
@@ -559,7 +570,9 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                         includeSelf: _self,
                         callSign: widget.callSign,
                         photo: widget.photo,
-                        trackLayer: widget.trackLayer,
+                        trackLayer: _track && _fixes.length >= 2
+                            ? CardTrackLayer(_fixes)
+                            : null,
                       ),
                     ),
                   ),
@@ -591,6 +604,15 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
             value: _self,
             onChanged: (v) => setState(() => _self = v),
           ),
+          if (_fixes.length >= 2)
+            SwitchListTile(
+              key: const Key('share-track'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(s.t('share.include_track')),
+              subtitle: Text(s.t('share.include_track_hint')),
+              value: _track,
+              onChanged: (v) => setState(() => _track = v),
+            ),
           const SizedBox(height: 16),
           FilledButton.icon(
             key: const Key('share-send'),
@@ -614,7 +636,7 @@ class ShareButtons extends StatelessWidget {
     this.accent,
     this.teams = TeamBranding.none,
     this.track = const [],
-    this.trackLayer,
+    this.callSign,
     super.key,
   });
   final GameSession session;
@@ -623,9 +645,12 @@ class ShareButtons extends StatelessWidget {
   final Color? accent;
   final TeamBranding teams;
 
-  /// The phone's own track (increment 5: none yet).
+  /// The phone's own track: what the GPX and CSV carry, by the player's own
+  /// button; the card draws it only when ticked there.
   final List<TrackPoint> track;
-  final Widget? trackLayer;
+
+  /// The signed-in account's call sign, when it has one.
+  final String? callSign;
 
   Future<void> _export(
     BuildContext context,
@@ -690,7 +715,8 @@ class ShareButtons extends StatelessWidget {
                     logo: logo,
                     accent: accent,
                     teams: teams,
-                    trackLayer: trackLayer,
+                    callSign: callSign,
+                    track: track,
                   ),
                 ),
               ),

@@ -8,11 +8,11 @@
 /// lib/session/share_card.dart's `ShareButtons`). They are the only way a
 /// track leaves the phone (RFC section 4), by the player's own button.
 ///
-/// There is no track yet (increment 5): [writeGpx] and [writeCsv] take the
-/// track as [TrackPoint]s, none today. With none, the GPX is a valid file
-/// with its metadata and no `trk` (the session's events carry no position, so
-/// there is no waypoint to write either), and its `metadata/desc` says so.
-/// Increment 5 gives the points it kept; nothing in this file changes for it.
+/// [writeGpx] and [writeCsv] take the player's recorded track (increment 5)
+/// as the session model's [TrackPoint]s (`GameSession.trackPoints`). With
+/// none, the GPX is a valid file with its metadata and no `trk` (the
+/// session's events carry no position, so there is no waypoint to write
+/// either), and its `metadata/desc` says so.
 ///
 /// Both formats are pinned by protocol/vectors/session_export.json, written
 /// by tools/session_export_vectors.py (a second writer in Python) and checked
@@ -24,49 +24,6 @@ import 'dart:typed_data';
 
 import 'after_action.dart';
 import 'session_model.dart';
-
-/// One point of the phone's own track (increment 5 records them): a GPS fix
-/// (with [lat] and [lon]) or, indoors, a beacon (with [beacon] and no
-/// coordinates; not GPS, so GPX leaves it out and CSV keeps it).
-final class TrackPoint {
-  const TrackPoint({
-    required this.atMs,
-    this.lat,
-    this.lon,
-    this.ele,
-    this.level,
-    this.beacon,
-    this.hr,
-  });
-
-  /// The phone's clock, milliseconds since the epoch.
-  final int atMs;
-  final double? lat;
-  final double? lon;
-
-  /// Metres above the WGS84 ellipsoid or sea level, as the phone gave it.
-  final double? ele;
-
-  /// The floor, when the field's plan has levels (0 when it has none).
-  final int? level;
-  final String? beacon;
-
-  /// Heart rate in beats per minute. Only from a player's ticked health
-  /// disclosure (RFC section 8, on hold): nothing fills it today and the
-  /// share card never shows it.
-  final int? hr;
-
-  /// Whether this is a GPS fix GPX can carry.
-  bool get isGps =>
-      lat != null &&
-      lon != null &&
-      lat!.isFinite &&
-      lon!.isFinite &&
-      lat! >= -90 &&
-      lat! <= 90 &&
-      lon! >= -180 &&
-      lon! <= 180;
-}
 
 /// The CSV's columns, as RFC section 5 lists them.
 const csvColumns = [
@@ -190,8 +147,8 @@ String gpxText(GameSession session, {List<TrackPoint> track = const []}) {
   final gps = [
     for (final p in track)
       if (p.isGps) p,
-  ]..sort((a, b) => a.atMs.compareTo(b.atMs));
-  final beacons = track.any((p) => !p.isGps && p.beacon != null);
+  ]..sort((a, b) => a.tMs.compareTo(b.tMs));
+  final beacons = track.any((p) => !p.isGps && p.beaconId != null);
   final levels = <int>[];
   for (final p in gps) {
     final l = p.level ?? 0;
@@ -235,10 +192,10 @@ String gpxText(GameSession session, {List<TrackPoint> track = const []}) {
       o.write(
         '      <trkpt lat="${gpxNumber(p.lat!)}" lon="${gpxNumber(p.lon! == 180 ? -180 : p.lon!)}">',
       );
-      if (p.ele != null && p.ele!.isFinite) {
-        o.write('<ele>${gpxNumber(p.ele!, places: 2)}</ele>');
+      if (p.altitudeM != null && p.altitudeM!.isFinite) {
+        o.write('<ele>${gpxNumber(p.altitudeM!, places: 2)}</ele>');
       }
-      o.write('<time>${isoUtc(p.atMs)}</time>');
+      o.write('<time>${isoUtc(p.tMs)}</time>');
       if (p.hr != null) {
         o.write(
           '<extensions><gpxtpx:TrackPointExtension>'
@@ -324,12 +281,12 @@ String csvText(GameSession session, {List<TrackPoint> track = const []}) {
     ));
   }
   for (final p in track) {
-    if (!p.isGps && p.beacon == null) continue; // a bad fix is no row
+    if (!p.isGps && p.beaconId == null) continue; // a bad fix is no row
     rows.add((
-      p.atMs,
+      p.tMs,
       order++,
       [
-        isoUtc(p.atMs),
+        isoUtc(p.tMs),
         '',
         'position',
         p.isGps ? 'gps' : 'beacon',
@@ -338,7 +295,7 @@ String csvText(GameSession session, {List<TrackPoint> track = const []}) {
         p.isGps ? gpxNumber(p.lat!) : '',
         p.isGps ? gpxNumber(p.lon!) : '',
         '${p.level ?? ''}',
-        csvField(p.beacon ?? ''),
+        csvField(p.beaconId ?? ''),
         '${p.hr ?? ''}',
       ],
     ));

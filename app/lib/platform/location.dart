@@ -5,8 +5,10 @@
 /// the app's Kotlin plugin (LocationPlugin.kt; no Google Play services,
 /// decision PD5); on iOS CoreLocation, when in use only, through
 /// LocationPlugin.swift (decision iOS-15): fixes come only while the app is
-/// on the screen, and the player screen says so. Used only while a player chooses to share their position
-/// in a running game; nothing is kept on the phone.
+/// on the screen, and the player screen says so, unless the player's own
+/// track is being recorded ([BackgroundLocation]). Used only while a player
+/// chooses to share their position in a running game (nothing is kept on the
+/// phone) or to record their own track (kept in the session on the phone).
 library;
 
 import 'dart:async';
@@ -80,7 +82,18 @@ abstract interface class LocationService {
   Stream<LocationFix> fixes(Duration interval);
 }
 
-class ChannelLocationService implements LocationService {
+/// Fixes with the app in the background, asked for only while the player's
+/// own track is being recorded (RFC section 4, PRF-14; the privacy notice
+/// 2.5): iOS needs the `location` background mode and its blue indicator for
+/// it, and the app turns that on only when the track switch is turned on and
+/// off again when it is turned off. Android needs nothing here: its
+/// foreground service (type `location`) already keeps the fixes coming.
+abstract interface class BackgroundLocation {
+  /// Turns background fixes on or off; false when the phone cannot.
+  Future<bool> setBackground(bool on);
+}
+
+class ChannelLocationService implements LocationService, BackgroundLocation {
   static const _ch = MethodChannel('org.atalaia.app/location');
   static const _events = EventChannel('org.atalaia.app/location/fixes');
 
@@ -99,6 +112,17 @@ class ChannelLocationService implements LocationService {
 
   @override
   Future<bool> granted() => _bool('granted');
+
+  @override
+  Future<bool> setBackground(bool on) async {
+    try {
+      return await _ch.invokeMethod<bool>('background', {'on': on}) ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
 
   @override
   Stream<LocationFix> fixes(Duration interval) => _events

@@ -223,6 +223,9 @@ class AppServices {
   Future<WidgetBuilder?> historyLinkFor(GameSession session) =>
       sessionHistoryLink(sites, session);
 
+  /// The signed-in account's call sign for the share card (null: none).
+  Future<String?> callSignFor() => accountCallSign(sites);
+
   /// The share sheet, for a replica's QR label as a PNG (null: none).
   final FileSharer? share;
 

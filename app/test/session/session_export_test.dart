@@ -23,12 +23,12 @@ final _vectors = jsonDecode(
 List<TrackPoint> _track(Object? json) => [
   for (final p in (json! as List).cast<Map<String, Object?>>())
     TrackPoint(
-      atMs: p['at']! as int,
+      tMs: p['at']! as int,
       lat: (p['lat'] as num?)?.toDouble(),
       lon: (p['lon'] as num?)?.toDouble(),
-      ele: (p['ele'] as num?)?.toDouble(),
+      altitudeM: (p['ele'] as num?)?.toDouble(),
       level: p['level'] as int?,
-      beacon: p['beacon'] as String?,
+      beaconId: p['beacon'] as String?,
       hr: p['hr'] as int?,
     ),
 ];
@@ -79,11 +79,11 @@ void main() {
       final gpx = gpxText(
         _session(),
         track: const [
-          TrackPoint(atMs: 1000, lat: 38.5, lon: -9.5, level: 0),
-          TrackPoint(atMs: 2000, beacon: 'stairs', level: 1),
-          TrackPoint(atMs: 3000, lat: 38.6, lon: -9.4, level: 2, hr: 120),
-          TrackPoint(atMs: 4000, lat: double.nan, lon: 0),
-          TrackPoint(atMs: 5000, lat: 38.7, lon: -9.3, level: 0),
+          TrackPoint(tMs: 1000, lat: 38.5, lon: -9.5, level: 0),
+          TrackPoint(tMs: 2000, beaconId: 'stairs', level: 1),
+          TrackPoint(tMs: 3000, lat: 38.6, lon: -9.4, level: 2, hr: 120),
+          TrackPoint(tMs: 4000, lat: double.nan, lon: 0),
+          TrackPoint(tMs: 5000, lat: 38.7, lon: -9.3, level: 0),
         ],
       );
       checkGpx11(gpx);
@@ -184,8 +184,8 @@ void main() {
       final csv = csvText(
         _session(),
         track: const [
-          TrackPoint(atMs: 1000, lat: 95, lon: 0),
-          TrackPoint(atMs: 2000, beacon: 'hall', level: 0),
+          TrackPoint(tMs: 1000, lat: 95, lon: 0),
+          TrackPoint(tMs: 2000, beaconId: 'hall', level: 0),
         ],
       );
       expect(csv.split('\r\n'), hasLength(3)); // header, one row, ''

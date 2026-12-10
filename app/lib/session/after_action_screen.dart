@@ -19,9 +19,10 @@
 ///   exports through the system share sheet (share_card.dart,
 ///   session_export.dart): the only way anything leaves the phone from here.
 ///
-/// No map and no heart rate yet (the track is increment 5; health is held):
-/// [AfterActionView.extraSections] and [mergeTimeline]'s `extra` are where
-/// they go, so nothing here is a placeholder.
+/// The player's own track (increment 5) is drawn by [TrackSection] and its
+/// beacon and room changes join the timeline through [mergeTimeline]'s
+/// `extra` ([trackTimeline]); no heart rate yet (health is held):
+/// [AfterActionView.extraSections] is where it goes.
 library;
 
 import 'dart:async';
@@ -36,9 +37,9 @@ import '../prop/game_timer.dart';
 import '../ui/widgets.dart';
 import 'after_action.dart';
 import 'deploy_screen.dart' show EntryTile;
-import 'session_export.dart' show TrackPoint;
 import 'session_model.dart';
 import 'share_card.dart';
+import 'track_view.dart';
 
 /// The after-action of one session as a page, from "My games".
 class AfterActionScreen extends StatelessWidget {
@@ -67,23 +68,20 @@ class AfterActionView extends StatefulWidget {
     this.session, {
     this.teams = TeamBranding.none,
     this.findHistory,
+    this.findCallSign,
     this.extraSections = const [],
-    this.track = const [],
-    this.cardTrackLayer,
     super.key,
   });
   final GameSession session;
   final TeamBranding teams;
   final Future<WidgetBuilder?> Function(GameSession session)? findHistory;
 
+  /// The signed-in account's call sign for the share card (tests give one).
+  final Future<String?> Function()? findCallSign;
+
   /// Sections a later increment adds between the summary and the timeline
   /// (the map on the kept plan), each a titled block of its own.
   final List<Widget> extraSections;
-
-  /// The phone's own track for the GPX and CSV exports (increment 5: none
-  /// yet) and the widget that draws it on the share card.
-  final List<TrackPoint> track;
-  final Widget? cardTrackLayer;
 
   @override
   State<AfterActionView> createState() => _AfterActionViewState();
@@ -93,6 +91,7 @@ class _AfterActionViewState extends State<AfterActionView> {
   WidgetBuilder? _history;
   String? _fieldName;
   FieldBranding? _branding;
+  String? _callSign;
 
   @override
   void initState() {
@@ -112,6 +111,14 @@ class _AfterActionViewState extends State<AfterActionView> {
         if (mounted && b != null) setState(() => _branding = b);
       } on Object {
         // the card then has no logo: no branding is not an error
+      }
+    }
+    if (session.ended) {
+      try {
+        final cs = await (widget.findCallSign ?? services.callSignFor)();
+        if (mounted && cs != null) setState(() => _callSign = cs);
+      } on Object {
+        // the card then has no call sign
       }
     }
     if (!session.ended || session.manual || session.fieldId == null) return;
@@ -152,7 +159,7 @@ class _AfterActionViewState extends State<AfterActionView> {
     final counts = recordedCounts(session);
     final mine = selfCounts(session);
     final played = timePlayed(session);
-    final timeline = mergeTimeline(session);
+    final timeline = mergeTimeline(session, extra: trackTimeline(session));
     final teamNames = <String>[...?totals?.keys]
       ..sort((a, b) => (totals![b] ?? 0).compareTo(totals[a] ?? 0));
     return Column(
@@ -261,6 +268,11 @@ class _AfterActionViewState extends State<AfterActionView> {
                 ),
             ],
           ),
+        if (session.hasTrack || session.trackOn)
+          TrackSection(
+            session,
+            onDelete: session.hasTrack ? _deleteTrack : null,
+          ),
         ...widget.extraSections,
         if (_history != null) ...[
           const SizedBox(height: 16),
@@ -281,8 +293,8 @@ class _AfterActionViewState extends State<AfterActionView> {
             logo: _branding?.logo?.bytes,
             accent: _branding?.accent,
             teams: widget.teams,
-            track: widget.track,
-            trackLayer: widget.cardTrackLayer,
+            track: session.trackPoints,
+            callSign: _callSign,
           ),
         SectionTitle(s.t('deploy.timeline')),
         Text(
@@ -295,13 +307,59 @@ class _AfterActionViewState extends State<AfterActionView> {
         else
           for (var i = 0; i < timeline.length; i++)
             if (timeline[i].entry case final e?)
-              EntryTile(
-                key: Key('aar-entry-$i'),
-                entry: e,
-                teams: widget.teams,
-              ),
+              EntryTile(key: Key('aar-entry-$i'), entry: e, teams: widget.teams)
+            else if (timeline[i].point case final p?)
+              _positionTile(i, p, s),
       ],
     );
+  }
+
+  /// A change of beacon or room on the player's own track.
+  Widget _positionTile(int i, TrackPoint p, Strings s) {
+    final time = DateTime.fromMillisecondsSinceEpoch(p.tMs);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return ListTile(
+      key: Key('aar-position-$i'),
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.place_outlined, size: 20),
+      title: Text(
+        p.room != null
+            ? s.t('aar.track_room', {'room': p.room})
+            : s.t('aar.track_beacon', {'id': p.beaconId}),
+      ),
+      trailing: Text(
+        '${two(time.hour)}:${two(time.minute)}:${two(time.second)}',
+      ),
+    );
+  }
+
+  /// The player's button: the track leaves the session on the phone.
+  Future<void> _deleteTrack() async {
+    final s = context.s;
+    final services = context.services;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(s.t('aar.track_delete')),
+        content: Text(s.t('aar.track_delete_text')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(s.t('common.cancel')),
+          ),
+          FilledButton(
+            key: const Key('aar-track-delete-yes'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(s.t('aar.track_delete_yes')),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    widget.session.clearTrack();
+    await services.sessions.save(widget.session);
+    if (mounted) setState(() {});
   }
 
   Widget _chip(String label, int n, String id) => Chip(

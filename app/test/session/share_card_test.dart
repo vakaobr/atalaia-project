@@ -97,6 +97,15 @@ Widget card(
   return (w: d.getUint32(16), h: d.getUint32(20));
 }
 
+final _walk = [
+  for (var i = 0; i < 5; i++)
+    TrackPoint(
+      tMs: t0.millisecondsSinceEpoch + i * 10000,
+      lat: 38.7 + i * 0.0001,
+      lon: -9.1 + i * 0.0001,
+    ),
+];
+
 void main() {
   const s = Strings(AppLanguage.en);
 
@@ -277,6 +286,42 @@ void main() {
       expect(find.byKey(const Key('card-self')), findsOneWidget);
     });
 
+    testWidgets('the track is drawn on the card only when ticked (off)', (
+      tester,
+    ) async {
+      await view(tester, const Size(500, 1900));
+      final h = harness(language: AppLanguage.en);
+      await tester.pumpWidget(h.app(home: ShareCardScreen(finished())));
+      // no track recorded: no tick at all
+      expect(find.byKey(const Key('share-track')), findsNothing);
+      await tester.pumpWidget(
+        h.app(home: ShareCardScreen(finished(), track: _walk)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('share-track')))
+            .value,
+        isFalse,
+      );
+      expect(find.byKey(const Key('card-track')), findsNothing);
+      await tester.tap(find.byKey(const Key('share-track')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('card-track')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('share-track')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('card-track')), findsNothing);
+    });
+
+    testWidgets('the call sign is on the card', (tester) async {
+      await view(tester, const Size(500, 1700));
+      final h = harness(language: AppLanguage.en);
+      await tester.pumpWidget(
+        h.app(home: ShareCardScreen(finished(), callSign: 'Vigia')),
+      );
+      expect(find.text('Vigia'), findsOneWidget);
+    });
+
     testWidgets('no share sheet, or one that fails, says so', (tester) async {
       await view(tester, const Size(500, 1700));
       final h = harness(language: AppLanguage.en);
@@ -338,6 +383,52 @@ void main() {
       // the player's own note is in their own file, kind self
       expect(utf8.decode(csv.bytes), contains(',self,note,,sprained ankle,'));
       expect(sharer.cleared, greaterThan(0));
+    });
+
+    testWidgets('the recorded track goes into the GPX and the CSV', (
+      tester,
+    ) async {
+      final g = finished();
+      _walk.forEach(g.addTrackPoint);
+      final sharer = await open(tester, g);
+      expect(find.byKey(const Key('share-no-track')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('share-gpx')));
+      await tester.tap(find.byKey(const Key('share-gpx')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('share-csv')));
+      await tester.tap(find.byKey(const Key('share-csv')));
+      await tester.pumpAndSettle();
+      final gpx = utf8.decode(sharer.shared[0].$1.bytes);
+      expect(RegExp('<trkpt ').allMatches(gpx), hasLength(5));
+      final csv = utf8.decode(sharer.shared[1].$1.bytes);
+      expect(RegExp(',position,gps,').allMatches(csv), hasLength(5));
+    });
+
+    testWidgets('the account\'s call sign reaches the card screen', (
+      tester,
+    ) async {
+      await view(tester, const Size(400, 3200));
+      final h = harness(
+        language: AppLanguage.en,
+        sessionShare: FakeSessionSharer(),
+      );
+      await tester.pumpWidget(
+        h.app(
+          home: Scaffold(
+            body: AfterActionView(
+              finished(),
+              findHistory: (_) async => null,
+              findCallSign: () async => 'Vigia',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('share-card')));
+      await tester.tap(find.byKey(const Key('share-card')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('card-callsign')), findsOneWidget);
+      expect(find.text('Vigia'), findsOneWidget);
     });
 
     testWidgets('a game not ended has no share buttons', (tester) async {

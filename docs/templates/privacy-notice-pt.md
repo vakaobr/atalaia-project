@@ -132,6 +132,7 @@ acima, cada uma separada, granular e revogável.
 | **App de autenticação (TOTP)**: se está ativa e o segredo, guardado cifrado. Obrigatória para quem é marshal, da organização ou da administração | Um segundo passo no início de sessão; protege as contas da equipa | f) segurança (e art. 32.º); b) contrato |
 | **Chaves de acesso** (passkeys, WebAuthn): um nome (teu, ou dado pelo servidor), o nome do anfitrião e as datas. O servidor guarda só a parte pública; **nunca** a chave privada nem o identificador da chave de acesso | Iniciar sessão sem palavra-passe | b) contrato |
 | **Início de sessão com Google, Microsoft ou Apple**: **só o nome do fornecedor e o identificador opaco ("subject") que o fornecedor dá para ti, e quando o ligaste**. O servidor não pede email, fotografia nem mais nada ao iniciares sessão. **Uma exceção, só quando carregas em "Usar o meu nome de Google" ou "Usar o meu nome de Microsoft" na página da tua conta**: o fornecedor diz então também o teu nome ao servidor, uma vez, para te sugerir um nome de utilizador. **Esse nome só é lido porque o pediste, é transformado numa sugestão que podes editar e não fica guardado**: só se guarda o nome de utilizador que confirmares. O fornecedor fica a saber em que site estás a entrar, como em qualquer início de sessão social | Iniciar sessão sem palavra-passe | b) contrato, pelo início de sessão. **Ler o teu nome para sugerir um nome de utilizador: a) o teu consentimento**, dado ao carregares no botão |
+| **Perfil de jogador (opcional)**: um **indicativo** (o nome que as outras pessoas veem; não é o teu nome de utilizador), uma **fotografia**, se a enviares (um rosto reconhecível é um dado pessoal), e os teus interruptores: se podes dar e receber kudos, se apareces nas classificações dos eventos (desligado por omissão) e que conquistas escondes. Nada disto é pedido nem preciso para jogar. A fotografia e o indicativo são mostrados **só às contas com sessão iniciada neste servidor**; as páginas públicas e as classificações mostram indicativos, **nunca fotografias**. Um indicativo é único no servidor; a equipa pode retirar um ofensivo (a página da conta avisa-te). A fotografia é verificada e os seus metadados (local, câmara) são retirados no servidor, e nunca é partilhada com outro servidor nem ligada à de outra conta | Dar-te um nome público que não é o teu nome de utilizador, e mostrar a tua fotografia a quem joga, se quiseres | b) contrato: o serviço a que te inscreveste. **[ADVOGADA: art. 6.º, n.º 1, alínea b), ou um consentimento separado para cada um (alínea a))? Em aberto, decisão PRF-43. Até ela responder, este aviso diz contrato para o perfil; as classificações continuam a ser opcionais.]** |
 | Os teus **papéis** no campo (participante, líder de squad, VIP, marshal, organização, espectador, administração) | Deixar-te fazer o que o papel permite | b) contrato; para a equipa também f) |
 | Sessões: um hash do token de renovação, o endereço e o navegador ou app de cada início de sessão, as horas | Manter a sessão e a conta seguras | f) segurança do serviço |
 | **Registo de segurança**: inícios de sessão, falhados, bloqueios, alterações à conta, papéis atribuídos, com o endereço. Nunca uma palavra-passe nem um código | Segurança e responsabilização | f) |
@@ -403,6 +404,11 @@ apagamento deve tratar estes registos.]
 - **Quem joga**: a tua posição como em 2.5 apenas, e o que as regras
   do jogo do campo tornam visível (por exemplo a tua equipa e alcunha num
   jogo).
+- **Outras contas do mesmo servidor**: o indicativo e a fotografia do teu
+  perfil de jogador (2.1), só se os definires, e só as contas com sessão
+  iniciada **deste** servidor (num hub alojado, deste campo) veem a
+  fotografia. As páginas públicas e as classificações mostram o indicativo e
+  nunca a fotografia.
 - **O operador do hub**, só se o servidor for alojado: guarda e faz cópias
   de segurança dos dados como subcontratante do campo, ao abrigo do acordo.
   Os seus subcontratantes: [LISTAR NO ANEXO DO ACORDO: FORNECEDOR DE
@@ -515,6 +521,7 @@ DO CAMPO]** é um que o campo pode alterar; os outros estão fixos no código.
 | Dados | Onde | Guardados durante |
 | --- | --- | --- |
 | Conta (nome de utilizador, email, métodos de início de sessão, papéis, consentimentos) | servidor | Até apagares a conta |
+| Perfil de jogador: indicativo, fotografia, interruptores dos kudos e das classificações (2.1) | servidor | Até os alterares ou removeres, ou apagares a conta (ambos são apagados logo; o indicativo fica livre) |
 | Sessões | servidor | 30 dias depois de terminarem ou caducarem; um início de sessão nunca concluído: 10 minutos |
 | Registo de segurança | servidor | 36 meses; o **endereço de rede** de cada entrada só **180 dias** (quem gere o servidor pode definir 90 a 365), depois a entrada fica sem ele. Apagar a conta tira-lhe logo os teus endereços |
 | Uma conta que ninguém usa há **24 meses** (sem início de sessão, chave de acesso ou login social, sem sessão, sem inscrição em jogo futuro; contas com papel num campo e administradores do servidor ficam de fora) | servidor | Um aviso na página da conta quando voltares, e 30 dias depois a conta é anonimizada (como se a tivesses apagado). O servidor não envia email, por isso **o aviso só chega se iniciares sessão**; quem gere o servidor pode desligar isto ou mudar os prazos |
@@ -866,3 +873,11 @@ parecer aprovado:
    antes do check-in (o aviso de check-in do controlador por omissão diz que
    o nome nunca é enviado; um campo que ligue isto dá o seu, `[checkin]
    notice_pt`/`notice_en`), e a redação ficam para o advogado.
+7. **O fundamento do perfil de jogador** (2.1, decisão PRF-43, acrescentado a
+   2026-12-10): neste texto o indicativo, a fotografia e os interruptores
+   assentam em contrato (art. 6.º, n.º 1, alínea b)); se a advogada quer um
+   consentimento separado e revogável (alínea a)) para o perfil, as
+   estatísticas, os kudos e as classificações, está em aberto. As
+   classificações são opcionais em qualquer caso; o ecrã de envio da
+   fotografia já diz que um rosto reconhecível é um dado pessoal mostrado a
+   outras pessoas que jogam.

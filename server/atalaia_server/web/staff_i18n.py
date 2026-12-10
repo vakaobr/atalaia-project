@@ -3343,3 +3343,11 @@ for _lang, _texts in _HUB_HISTORY.items():
     _clash = set(STRINGS[_lang]) & set(_texts)
     assert not _clash, sorted(_clash)
     STRINGS[_lang].update(_texts)
+
+# RFC 0000 increment 9: the player's profile page (``/staff/account/profile``); every key is new.
+from .staff_i18n_profile import STAFF as _PROFILE  # noqa: E402
+
+for _lang, _texts in _PROFILE.items():
+    _clash = set(STRINGS[_lang]) & set(_texts)
+    assert not _clash, sorted(_clash)
+    STRINGS[_lang].update(_texts)

@@ -58,6 +58,14 @@ The page says in words why it refuses something, for example that it is your las
 
 If you link a login that already belongs to another account of yours, the page offers **Merge the other account into this one**: its logins, passkeys and roles move here, its password does not, and it is closed. Accounts with a staff role cannot be merged this way.
 
+### Players' call signs and photos
+
+Each account can have an optional **player profile** (`/staff/account/profile`, and in the app): a **call sign**, one **photo** and the switches for kudos and leaderboards. The call sign is unique on the server, ignoring capitals and width (compared after Unicode NFKC and case folding); **on a hosted hub that is per field**, because each field has its own database schema, so two fields may both have a *Lobo*. Signed-in accounts of the server see call signs and photos; public pages and leaderboards will show call signs and never photos. Photos are checked on upload (PNG, JPEG or WebP, up to 1 MiB, 64 to 2048 pixels a side, metadata stripped) and kept in their own table, never shared by hash.
+
+**Clearing an offensive call sign**: a field's `admin` (with the TOTP session) calls `DELETE /api/v1/fields/<field>/profiles/<user>/call-sign`. The call sign becomes free, the player's leaderboard switch goes off, the audit log gets `call_sign_cleared` (who and which account, never the text), and the player's account page says staff removed it. There is no page for this yet.
+
+The profile is in a player's personal-data access and export (`player_profile.json` and the photo file), is deleted when the account is erased and is not part of the field export (it is the person's own).
+
 ## The field's settings
 
 The field's `admin` opens **Settings** at `/staff/fields/<field>/settings` (the **Settings** link in the field's sections, or on `/staff/`). Each section is saved on its own, and a refused value is explained and nothing of it kept.

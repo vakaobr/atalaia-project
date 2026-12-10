@@ -244,9 +244,26 @@ When you are checked in at a field and the game is **running**, the app starts y
 - **Yours alone.** What you tap **stays on this phone**. It is never sent to the field's controller, never changes the game, and never counts in a score, a ranking or a result. Only what the boxes record counts.
 - **The timer.** After you tap **Hit**, a **Timer** card counts down and the phone **vibrates at 10 seconds left and at zero** (when *Vibrate on game events* is on in the settings). It says where its time comes from, and it takes it in this order: the game's own rules (the respawn wait of Respawn and Lives; the Medic Kit's hold time, its wait between heals and the heals you have left; a bleed-out time the game mode sets), then the **field's bleed-out time**, if the organisers set one, then **your own time**, which the card marks as *your setting, not the field's rule*. Tap **Your own time** on the card to change it (1 to 1800 seconds, five minutes to start with). The timer stops by itself when the game records your respawn or your heal, and when you tap **Respawned** or **Healed**; it says which. **It is advice only**: the boxes decide who is out, and the timer sends nothing to the field.
 - **The session ends** with the game, or when you tap **End the session**.
-- **The phone locked.** On Android the app keeps recording with the screen off, behind a notification (the same one the buzzes and position sharing use). On iPhone the session is recorded **only while the app is on screen**. **Keep the screen on** is a switch you choose; it is off by default.
+- **The phone locked.** On Android the app keeps recording with the screen off, behind a notification (the same one the buzzes and position sharing use). On iPhone the session is recorded **only while the app is on screen** (your own track, below, is the exception, if you switch it on). **Keep the screen on** is a switch you choose; it is off by default.
 
 **Player › My games** lists the games kept on this phone (they are the sessions above): tap one to read it, the bin deletes it. **Keep the sessions** sets how long the phone keeps them: until you delete them (the default), or 30, 90 or 365 days; an older session is deleted from the phone. Nothing is uploaded: sessions are only on this phone.
+
+### Record your own track
+
+Next to **Share my position** there is a separate switch, **Record my track on this phone**. It is **off** unless you turn it on, it is **never ticked for you**, and it is asked **game by game**: it can be turned on only while your session is running, and each new session starts with it off. It works **with or without** sharing your position. (Also with **Deploy with no field**: the switch is on that screen.)
+
+1. Turn the switch on. The app explains what it will do (below) and asks **Start recording**; tap **Cancel** and nothing changes.
+2. Allow the **location** when the phone asks. On an iPhone it also asks to keep using the location in the background, and shows its **blue indicator** while it records; **only now**, never before.
+3. If the field has Bluetooth beacons and you do not share your position, the app asks, once, whether to listen for them (the same question as for sharing, worded for the track).
+
+What it does:
+
+- Every 10 seconds the phone saves a **point**: the time, the place (latitude, longitude), the accuracy and the altitude from the GPS; indoors, in a field with beacons, **which beacon it hears strongest** and the room, if the field's controller has given it. The floor too, if you said which floor you are on.
+- Points are saved **inside the session on your phone**, in the app's private folder, outside any backup. **Nothing is sent to the field's controller, to other players or to the staff.** The track leaves the phone only if **you** press an export or upload button, in the later versions that have them; it is never uploaded by itself.
+- Only **between the start and the end of the session**. And only **inside the field's boundary**, when the field has one: a point outside is dropped, so the way to and from the field is never recorded. The app reads the boundary from the controller (a read, nothing written); until it has, it keeps nothing.
+- **With the phone locked.** On Android the same notification as for sharing stays on (**Atalaia: recording the track**) and the recording goes on. On an iPhone it goes on in the background, with the blue indicator, **while the switch is on**; without the track switch an iPhone still records only with the app on the screen. Beacons work only with the app on the screen on an iPhone.
+- Switch it off at any time: what was recorded stays in the session. **Delete the track** (in the after-action, below) removes it from the session.
+- If you leave the screen of a session started with **Deploy with no field**, the recording stops.
 
 ### After-action: what the game was like
 
@@ -255,16 +272,17 @@ When a session ends, the deploy screen turns into the **after-action**; later, t
 - **The summary.** The game's name, the field and the mode, **the time you played**, your replica and loadout if you chose one, and **the teams' result**, as the game's final scores (your team in bold). If the game gave no final scores, it says so.
 - **Two sets of counts, kept apart.** *Recorded by the game* (respawns, heals received, tags, money: what the boxes and the controller recorded about you and your team) and *Self-reported* (what you tapped: hits, respawns, heals, kills claimed, notes), marked as yours alone. The self-reported counts are never added to the recorded ones.
 - **The timeline.** Everything on one time axis, oldest first, the recorded events with the box icon and your own entries with the hand icon, as during the game.
+- **Your track**, if you recorded one: the number of points and about how far you went, a **drawing** of the GPS points (north up, start in green, end in red; a pause or a stretch indoors breaks the line), and **Delete the track**, which removes the points from this session on the phone after a confirmation. The drawing is the track alone: the session keeps no copy of the field's plan. The rooms you passed (by beacon) appear in the timeline. If you recorded and nothing was inside the field's boundary, it says so.
 - **A link to your game history**, **only when** a site server you are signed in to already has this game (after the field's controller has synced it). With no site, offline, or a game the server does not have, the link is not shown.
 
-There is no map of your track and no heart rate yet.
+There is no heart rate yet.
 
 ### Share and export a game
 
 At the foot of the summary of a **finished** game, **Share and export** has three buttons. Nothing is uploaded: the picture and the files are made on your phone and go only where you send them with the phone's share sheet. The game keeps no copy.
 
-- **Share card** shows a picture (portrait 1080 × 1350, or 1080 × 1920 for stories) with the field's name and logo, the game, the mode, the date, the time you played, the teams' scores and the recorded counts. It never shows a heart rate or anything about another player. The tick **Include my self-reported counts** is off; when you switch it on, they appear apart, in a dashed frame marked *Self-reported*, as your own notes and never as the game's result. Tap **Share** to choose the app.
-- **Export GPX** and **Export CSV** share a file named `atalaia-<date>-<game>.gpx` or `.csv` (the date of the start; nothing that names you). The CSV has one row per timeline entry (`time_utc, game_time_ms, kind, type, team, detail, lat, lon, level, beacon, hr`; `kind` is `recorded` or `self`, so your own entries are never mistaken for the game's); a note you wrote is in `detail`, and a text that a spreadsheet could run as a formula gets a leading apostrophe. The GPX holds the game's name, start and description. **There is no route in it yet**, because the phone does not record your track in this version; once it does, the GPX will have one track per floor and the CSV your positions, and the exports will be the only way they leave the phone.
+- **Share card** shows a picture (portrait 1080 × 1350, or 1080 × 1920 for stories) with the field's name and logo, the game, the mode, the date, the time you played, the teams' scores and the recorded counts. It never shows a heart rate or anything about another player. The tick **Include my self-reported counts** is off; when you switch it on, they appear apart, in a dashed frame marked *Self-reported*, as your own notes and never as the game's result. The tick **Include my track** (shown only if you recorded one) is **off**; when you switch it on, the card draws the route on its own, without a map. If you are signed in to a site server and your account has a call sign, the card shows it; the photo is not used. Tap **Share** to choose the app.
+- **Export GPX** and **Export CSV** share a file named `atalaia-<date>-<game>.gpx` or `.csv` (the date of the start; nothing that names you). The CSV has one row per timeline entry (`time_utc, game_time_ms, kind, type, team, detail, lat, lon, level, beacon, hr`; `kind` is `recorded` or `self`, so your own entries are never mistaken for the game's); a note you wrote is in `detail`, and a text that a spreadsheet could run as a formula gets a leading apostrophe. The GPX holds the game's name, start and description. If you recorded your track, the GPX has **one track per floor** (indoor beacon points are not GPS and are left out, and the description says so) and the CSV has your positions as `position` rows among the timeline entries, in time order; with no track, the GPX has no route and says so. These buttons and the card's tick below are the only ways the track leaves the phone.
 
 ## 6. Share your position and the field boundary
 
@@ -352,6 +370,16 @@ Come back to the same page to see, change or cancel your registration. If you lo
 
 After you log in, tap **Ways to log in to the account** to link or unlink Google, Microsoft or Apple, add, rename or remove passkeys, set, change or remove your password, and turn the authenticator code on or off. The account keeps at least one way to log in, and the app tells you in words when something is refused. An account with a password asks for it at the top of the screen before each change; an account without one asks you to confirm first with an authenticator code, a passkey or the provider, then repeat the action. If a social login opens the phone's browser but never comes back to the app, the site was not set up for the app yet: use the password, and tell the organisers.
 
+### Your player profile: call sign and photo
+
+After you log in, tap **My player profile**. It is optional, and nothing in a game needs it.
+
+- **Call sign**: the name other people see. It is not your username, which stays a private login name. It is 2 to 24 characters (letters and digits of any script, space, `-`, `_` and `.`; no space at the start or the end, no two spaces in a row), and a site server holds only one of each: capitals and small letters count as the same, so *Lobo* and *LOBO* clash. Without a call sign you have no public presence: no kudos received and no leaderboards. If the field's staff removed an offensive call sign, the screen says so until you choose another.
+- **Photo**: take one or choose one from the gallery. On an iPhone with iOS 17 or later you can **cut out the background**; it is done on the phone, nothing is sent for it, and if no person is found the photo stays as it is. The photo stays on the phone until you tap **Upload**, after the notice: **a recognisable face is personal data**, and once uploaded the photo is shown to the other accounts on this site server that see your call sign (and to no one else; public pages and leaderboards show call signs, never photos). PNG, JPEG or WebP, up to 1 MiB. You can remove it at any time, and erasing your account deletes it.
+- **Kudos and leaderboards**: three switches. Leaderboards need a call sign and are off until you turn them on.
+
+The staff page `/staff/account/profile` (linked from **Account**) does the same in a browser.
+
 ### Your game history
 
 After you log in, tap **Game history** to see the games you played, newest first. Tap a game for its scores, the winner and your own events. The app keeps nothing: it asks the site each time. The same housekeeping events are left out of a game's list there too.
@@ -373,7 +401,7 @@ Only on a server that hosts several fields: **Chrono sharing between fields** (o
 - **Leave the game** in the app (on **My check-in**) erases your name and federation number from this game. Replicas already chronographed stay on record. It is not the **Leave the game** in a box's admin menu, which takes a box out of its game (for box operators).
 - The organisers and marshals see your name. It never goes in the game's events, the scoreboard or other players' views.
 - The controller erases the APD membership number as soon as a marshal has compared your card (the APD, the expiry and the result stay with the check-in), and the names and federation numbers some days after the game (30 by default).
-- Your position is shared only if you ticked the separate box at check-in, and the controller keeps only your latest position, for that game.
+- Your position is shared only if you ticked the separate box at check-in, and the controller keeps only your latest position, for that game. Your own track, if you record it, is only on your phone, in the session.
 
 ## Troubleshooting
 

@@ -12,6 +12,7 @@
 !protocol/vectors/sync.json
 !protocol/vectors/chrono_record.json
 !protocol/vectors/apd.json
+!protocol/vectors/call_sign.json
 !registry/apds/apds.json
 !server/requirements.txt
 !server/requirements-test.txt

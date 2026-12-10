@@ -22,13 +22,45 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
   **GPX 1.1** and a **CSV** file named `atalaia-<date>-<game>.<ext>`. All three go to the system share sheet through new
   native plugins (`SharePlugin.kt` with a `FileProvider` on `cache/shares/`, `SharePlugin.swift` with
   `UIActivityViewController`; channel `org.atalaia.app/sharesheet`) and are the only way anything leaves the phone from
-  the view. There is no track yet (increment 5): the GPX is valid with its metadata and no route, and says so; the writers
-  and the card take the track's points and map when it exists. The CSV's `detail` leaves out player ids and guards text
+  the view. The recorded track (increment 5, `TrackPoint` of the session model as the one type; `hr` stays unused while
+  health data is on hold) goes into the GPX (one `trk` per level, beacon points left out with a note) and the CSV
+  (`position` rows merged by time); the card draws it only when the player ticks **Include my track** (off by default,
+  INT-1 to INT-4), and shows the account's call sign when the player is signed in to a site server (no photo). The CSV's `detail` leaves out player ids and guards text
   a spreadsheet would run as a formula. Shared vectors `protocol/vectors/session_export.json` written by a second
   writer in Python (`tools/session_export_vectors.py`, in `check.sh` and CI) and checked byte for byte by the Dart
   writers, which a hand-written GPX 1.1 structure check also validates. Texts in pt-PT, en, de and zh-TW (the zh-TW test
   fonts regenerated); the player manuals (en, pt); golden tests of the card in the four languages and plugin channel
   tests with a fake.
+
+- **The player's own track, recorded on the phone** (draft RFC "player profile, game session and after-action",
+  increment 5; PRF-14 to PRF-17, TRC-1 to TRC-11). A separate switch, **Record my track on this phone** (pt-PT
+  "Gravar o meu trajeto neste telemóvel"), next to position sharing and in the deploy screen of a session started by
+  hand: **off by default, never pre-ticked, asked per session**, and it works without sharing. It saves a point (time,
+  latitude, longitude, accuracy, altitude, the floor if given; indoors the beacon and room) every 10 s into the session
+  file in the app's private folder, **only between the session's start and end and only inside the field's boundary**
+  (`field_bounds.dart`; fixes wait in memory until the boundary is read, and an outside point is dropped). It sends
+  nothing to the controller or anyone (`deploy_sends_nothing_test` covers it). Android records in the existing foreground
+  service (type `location`); on iOS `UIBackgroundModes` `location` is declared and background updates (with the blue
+  indicator) are turned on through a new `background` method of the location channel **only while the switch is on**.
+  The after-action gains a **track section** (point count, distance, a drawing of the track, delete the track) and the
+  beacon and room changes join its timeline (`mergeTimeline(extra:)`); `GameSession.trackPoints` is there for the
+  GPX/CSV export. Session files from before tracks load as before. Texts in pt-PT, en, de and zh-TW (the zh-TW test
+  font subset made again for nine characters); the player manuals (en, pt). Recorder, boundary cut, permission flow,
+  session round trip and golden tests. Not yet tried on a real Android or iPhone.
+- **The player profile on the site server: call sign and photo** (draft RFC "player profile, game session and after-action",
+  increment 9; PRF-3 to PRF-5; PRO-1 to PRO-9). An account can set a **call sign** (2-24 characters, letters and digits of any
+  script, space, `-`, `_`, `.`; unique on the server, per field on a hosted hub, ignoring case and width after Unicode NFKC),
+  one **photo** (PNG, JPEG or WebP, up to 1 MiB, metadata stripped, in its own table, never shared by hash) and switches for
+  kudos and event leaderboards (off by default). Signed-in accounts of the server see call signs and photos; public pages
+  and leaderboards will show call signs and never photos. New: migration `0033_player_profiles`; `GET`/`PATCH
+  /api/v1/me/profile`, `PUT`/`DELETE /api/v1/me/profile/photo`, `GET /api/v1/profiles/{user}/photo` and, for a field's admin,
+  `DELETE /api/v1/fields/{field}/profiles/{user}/call-sign` (audit `call_sign_cleared`; the player is told on the account
+  page); the profile is in the personal-data access and export (`player_profile.json` and the photo), deleted at erasure
+  and kept by an account merge for the surviving account only. The app has **My player profile** on the field screen, with
+  **background removal on the phone** on iOS 17+ (Vision; Android stays off behind a build constant until a model's licence
+  is checked), and the web page `/staff/account/profile`; texts in pt-PT, en, de and zh-TW; shared vectors
+  `protocol/vectors/call_sign.json`; manuals en and pt (player, site administration); the privacy notice templates list the
+  profile (basis: contract, until the lawyer answers PRF-43). Tested on a computer only, not on a phone.
 
 - **After-action view and My games on the phone** (draft RFC "player profile, game session and after-action",
   increment 6; PRF-18, AAR-1 to AAR-7). When a session ends the deploy screen becomes the **after-action**, and a
