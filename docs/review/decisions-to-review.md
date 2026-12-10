@@ -4631,3 +4631,50 @@ Increment 1 of the draft RFC `docs/rfcs/0000-player-profile-session-and-after-ac
 | ARS-8 | The 50 replicas / 8 loadouts caps? | **`CheckinStore.saveReplica` refuses a 51st; the add-loadout button stops at 8.** | One rule for every path. | open |
 | ARS-9 | May the arsenal edit type, class or make and model? | **No: read-only, "what a field gets".** | The declared fields stay in step with field registries (PRF-2, PRF-6). | open |
 | ARS-10 | Entry point and permission texts? | **A "My replicas" button on the player start screen; iOS camera text in 4 languages; no photo library text and no new Android permission.** | Reachable without a field; ask only for what is used. | open |
+
+## The player profile, game session and after-action view, a design (PRF-1 to PRF-40, 2026-12-10)
+
+Draft RFC `docs/rfcs/0000-player-profile-session-and-after-action.md`, inspired by a commercial airsoft app shown at MOA 2026: profile and arsenal, a personal game session with a timer, an after-action view with a share card and GPX/CSV export, stats, achievements, kudos and event leaderboards, and watch and health data. The maintainer chose the scope (all of it, health data in full) and that self-reported stats stay personal. Everything on health data (section 8, increments 13 to 17) waits for the maintainer's lawyer.
+
+| # | Question | Answer chosen | Why | Status |
+| --- | --- | --- | --- | --- |
+| PRF-1 | How are recorded, self-reported and health data kept apart? | **Three kinds, each shown differently; only recorded data counts in stats, achievements and leaderboards; health data only on an opted-in health board.** | The maintainer's decision; results come from the boxes. | confirmed by the maintainer (2026-12-10) |
+| PRF-2 | Where does the new data live? | **On the phone by default; on the site server only by the player's action or switch; nothing new on the controller.** | Offline first; the controller holds only what a game needs. | open |
+| PRF-3 | Is the call sign unique? | **Per site server (per field when hosted), NFKC and case-folded, 2-24 characters, optional; staff can clear it.** | Accounts are per server and per hosted field. | open |
+| PRF-4 | Is the username the call sign? | **No; the username stays a private login name.** | Usernames may look like e-mails. | open |
+| PRF-5 | Photo and background removal? | **Optional, cut out on the phone (iOS Vision 17+, an open model on Android), never ML Kit; own `profile_photos` table, never shared by hash.** | Privacy, PD5, F-Droid. | open |
+| PRF-6 | What is the arsenal? | **"My replicas" with nickname, notes, photo, BB weight, weight and loadouts; declarations unchanged.** | Builds on ADR-P3-13; nothing new reaches controllers. | open |
+| PRF-7 | Loadouts? | **Named presets per replica; an energy estimate marked as not a chrono reading.** | CQB vs outdoor without passing for a reading. | open |
+| PRF-8 | Replica electronics? | **Not touched: records and photos only.** | Closed protocols, safety-relevant devices. | open |
+| PRF-9 | Arsenal on the account? | **An optional copy without photos; the latest edit wins; deleted replicas remembered 30 days.** | A second phone or a reinstall, minimal data. | open |
+| PRF-10 | When does a session start? | **By itself when the player's stream shows a running game; by hand with no field.** | No extra step on game day. | open |
+| PRF-11 | Where do the timer's times come from? | **Mode params, then `bleed_out_s`, then the player's own labelled setting; advice only; a recorded event stops it.** | Respects each mode's rules. | open |
+| PRF-12 | A bleed-out time? | **New optional standard param `bleed_out_s` and a field default `[checkin] bleed_out_s`, sent as `house_rules`.** | No mode defines one today. | open |
+| PRF-13 | Can the deploy screen send anything to the controller? | **No, and a test enforces it.** | The maintainer's decision. | confirmed by the maintainer (2026-12-10) |
+| PRF-14 | Recording with the phone locked? | **Android's existing foreground service; iOS on screen, in the background only with the track switch.** | Reuses position sharing. | open |
+| PRF-15 | How is a track kept? | **A separate switch, off, asked per session; on the phone only; cut to the field boundary.** | Sharing stays live-only. | open |
+| PRF-16 | Does the track upload by itself? | **Never; only when the player presses the button.** | The most sensitive non-health data. | open |
+| PRF-17 | Notice and DPIA before tracks? | **Yes: notice 2.5, 7 and 9 and DPIA section 5 first (increment 4).** | Today's texts promise no track. | open |
+| PRF-18 | The after-action view? | **Summary, timeline, map on the kept plan, a link to the server's history.** | From Atalaia's own data. | open |
+| PRF-19 | The share card? | **A PNG drawn on the phone; self-reported counts, the track and health only when ticked; native share.** | No third party sees what the player did not choose. | open |
+| PRF-20 | Export formats? | **GPX 1.1 (heart rate in Garmin's TrackPointExtension) and CSV with a `kind` column.** | Open, widely read formats. | open |
+| PRF-21 | How is an upload linked to its game? | **Field, game id, start time ± 10 min and the player's id in the events; never the game seed.** | LIVE2-2. | open |
+| PRF-22 | Which stats? | **From an ended game's synced events only; recomputed when late events arrive.** | Recorded data; no "final" flag. | open |
+| PRF-23 | How long are stats kept? | **Counters without events until erasure or reset; the per-game record goes with the game.** | Lifetime stats (open question 8). | open |
+| PRF-24 | Leaderboards? | **Event boards published by staff, recorded metrics only, opt-in accounts with a call sign, frozen at the 90-day purge, kept 365 days.** | Fair rankings players agreed to. | open |
+| PRF-25 | Achievements? | **A catalogue in code, four languages, from recorded stats.** | Rules anyone can check. | open |
+| PRF-26 | Milestones from self-reported data? | **On the phone only, drawn differently, never uploaded.** | Personal only. | open |
+| PRF-27 | Kudos? | **Same game, within 7 days, once per giver, receiver and game, no text, opt-out either side, call-sign accounts only.** | Nothing to moderate. | open |
+| PRF-28 | Notifications? | **A server inbox the app polls, and local notifications; no FCM or APNs.** | No third-party servers or Play services. | open |
+| PRF-29 | Languages? | **pt-PT, en, de and zh-TW in the app and server; Polish only on the project page.** | The components' languages. | open |
+| PRF-30 | The gate for health data? | **The lawyer reviews section 8 before anything of it is built or offered.** | Art. 9 special-category data. | open |
+| PRF-31 | Health sources? | **Health Connect, HealthKit, Bluetooth heart-rate straps (0x180D), Garmin by broadcast, the phone's store or later Connect IQ, Apple Watch by HealthKit; read-only.** | Open or OS-provided, offline. | open |
+| PRF-32 | Calories and carried weight? | **The source's figure; an optional Pandolf estimate with the load; body weight stays on the phone; never on a board.** | Honest labels, minimal data. | open |
+| PRF-33 | Health consents? | **Three separate explicit consents (read on the phone, keep on the account, show on boards), unticked, each withdrawable.** | Art. 9(2)(a), Art. 7. | open |
+| PRF-34 | Withdrawing a consent? | **Deletes what it covered, at once.** | What players expect. | open |
+| PRF-35 | Who sees health data? | **The player only; encrypted at rest with `ATALAIA_HEALTH_KEY`.** | Least access. | open |
+| PRF-36 | Field vs hosted mode? | **Never on the controller; the field is the controller of the data, the hub its processor with the DPA's special-category entry restored.** | ADR-P4-4, LEG-40, LEG-44. | open |
+| PRF-37 | Health on by default? | **Off per field (`health_enabled = false`).** | Each field adapts its notice first. | open |
+| PRF-38 | Minors? | **Account consents need an account (16+); the phone's consent asks for a 16+ confirmation; the Portuguese age question to the lawyer.** | LEG-61. | open |
+| PRF-39 | Health retention and erasure? | **Heart-rate series 90 days; summaries until deleted, withdrawn or 365 days; erasure deletes.** | A series is not made anonymous by removing the account. | open |
+| PRF-40 | Impact on the radio? | **None; only optional JSON fields on the controller's HTTP API.** | Airtime is for game frames. | open |
