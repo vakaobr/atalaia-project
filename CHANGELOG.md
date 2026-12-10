@@ -40,6 +40,17 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
   goldens); the privacy notice templates (en, pt) gain the rows, with the legal basis still open (PRF-43: consent for
   leaderboards, contract for kudos). Tests: `server/tests/test_kudos.py`, `test_leaderboards.py`,
   `test_leaderboards_page.py`, `test_tenants.py`, `app/test/site/kudos_inbox_test.dart`.
+- **Keep the field plan with the game and draw the track on it** (accepted RFC "player profile, game session and
+  after-action", sections 5 and 9, answer to question 6; PLN-1 to PLN-8). The phone now keeps in the game's session the
+  plan the player was shown: the levels with their map position and the map features and boundary the player's own token
+  saw (no plan image, no note, no position of anybody), taken when the session starts and again if the stream says the
+  plan changed. It costs about 0.5 KB for a small field and 64 KB at the controller's limit of 200 features (a full track
+  is 1.3 MB); a session file without it still loads. The after-action's track section and, when **Include my track** is
+  ticked (off by default), the share card draw the track **over the kept plan, level by level**, and the track alone
+  when there is none. The GPX and CSV exports are unchanged and the session upload never carries the plan. The
+  controller setting `[checkin] keep_plan = false` of the RFC's answer is left for a field that asks. Texts in pt-PT,
+  en, de and zh-TW; the player manuals (en, pt) and the app README say it.
+
 - **Upload a game session, and by its own button the track, to the player's account** (draft RFC "player profile, game
   session and after-action", increment 10; PRF-16, PRF-21; UPL-1 to UPL-12). A finished game's after-action view gains
   **My account**: *Upload to my account* sends the summary, the player's own entries and the events the phone saw (never the
