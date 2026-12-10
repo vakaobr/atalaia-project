@@ -399,6 +399,70 @@ servidor sossegado. [ANFITRIÃO: indicar aqui o prazo real e quem tem acesso. AD
 al. f), segurança), se o anfitrião é subcontratante do campo (acordo de subcontratação) e como um pedido de
 apagamento deve tratar estes registos.]
 
+<!-- BEGIN texto dos dados de saúde (RFC 0000 secção 8, incremento 13, decisões HLT-*). Bloco à parte: manter separado das linhas dos kudos e das classificações. -->
+### 2.12 Dados de saúde do teu telemóvel ou relógio (opcional) [RASCUNHO: a aguardar a revisão da advogada]
+
+**[ESCOLHA DO CAMPO: as funcionalidades de saúde são opcionais e vêm desligadas por omissão em cada campo (`[health]
+enabled = false`). Manter toda a 2.12 só quando o campo as liga (`enabled = true`) e adaptou este aviso ao seu caso
+(quem é o responsável pelo tratamento, o contacto, os prazos de conservação). Se o campo as deixar desligadas, manter
+apenas o parágrafo «Só no teu telemóvel» abaixo, apagar o resto da 2.12 e as linhas de saúde das secções 3, 7 e 8; a
+app esconde então, para este servidor, as opções de envio e de classificações.]**
+
+O Atalaia pode mostrar-te a frequência cardíaca e as calorias de um jogo. **Os dados sobre a tua frequência cardíaca e o teu
+corpo são dados relativos à saúde, uma categoria especial (art. 4.º, n.º 15, e art. 9.º do RGPD).** Por isso são tratados
+com mais rigor do que o resto deste aviso. Nada disto é preciso para jogar, para fazer check-in ou para ter uma conta, e
+**nada disto está ligado, a não ser que o ligues tu.**
+
+**De onde vêm.** Só de fontes que escolhas, e só para leitura: o Health Connect (Android) ou o HealthKit (iPhone), que guardam
+o que o teu relógio ou telemóvel registou (um Apple Watch, ou um relógio Garmin, se deixares o Garmin Connect sincronizar para
+eles); ou uma cinta ou relógio Bluetooth que emite a tua frequência cardíaca (o «Heart Rate Service» padrão), em direto durante
+o jogo. O Atalaia nunca escreve no Health Connect nem no HealthKit. Não usa a API Garmin Health nem outro serviço de nuvem
+para nuvem.
+
+**O que é lido.** A frequência cardíaca e as calorias ativas e totais gastas, **só na janela de tempo da sessão de jogo (do
+início ao fim), nunca fora dela.** Se indicares o teu peso corporal, a app pode calcular uma estimativa de calorias para o
+peso que levaste; a estimativa vem identificada como tal, e **o teu peso corporal fica só no teu telemóvel e nunca sai dele.**
+
+**Três consentimentos separados.** Cada um tem o seu ecrã, **nunca vem marcado por ti**, está escrito em palavras simples e
+pode ser retirado no mesmo ecrã. **Cada um assenta no teu consentimento explícito (art. 9.º, n.º 2, alínea a), do RGPD),
+juntamente com o art. 6.º, n.º 1, alínea a).** Nenhum está agregado à tua conta, ao check-in, à partilha da posição nem a outro
+consentimento. **Recusar qualquer um deles não bloqueia mais nada** (art. 7.º, n.º 4).
+
+| Consentimento | O que permite | Onde fica | Se o retirares |
+| --- | --- | --- | --- |
+| **1. Ler dados de saúde neste telemóvel** (`health_read`) | A app lê a frequência cardíaca e as calorias acima, na janela de uma sessão de jogo, e mostra-as no telemóvel | **Só no teu telemóvel**, com a data e a versão do ecrã. Nada é enviado para lado nenhum | A app deixa de ler. O que já está numa sessão no telemóvel fica até apagares essa sessão |
+| **2. Guardar os meus resumos de saúde na minha conta** (`health_history`) | Quando envias uma sessão, o servidor guarda, para essa sessão: a frequência cardíaca média, máxima e mínima, o tempo em cinco zonas de frequência cardíaca, as calorias (o valor da fonte e a estimativa à parte) e uma série de frequência cardíaca com um valor a cada 30 segundos, para o gráfico | O servidor, **cifrado**, com o registo do teu consentimento e da versão do aviso | **Tudo é apagado logo** (não só deixa de se guardar daqui em diante). A app di-lo antes de confirmares |
+| **3. Mostrar os meus valores de saúde nas classificações deste campo** (`health_leaderboard`) | Só as **calorias e o tempo nas duas zonas mais altas**, nunca valores de frequência cardíaca, e só em classificações em que a equipa ligou uma medida de saúde | O servidor, com o registo do teu consentimento | As tuas linhas nessas classificações são **removidas logo** |
+
+Os consentimentos 2 e 3 precisam de uma conta (secção 11). O 1 não: é só no telemóvel.
+
+**Quem vê.** **Só tu.** Nenhuma página da equipa mostra dados de saúde: nem a página de dados da administração, nem o
+registo do jogo, nem a organização remota. Quem joga só vê o que puseres numa classificação com o consentimento 3. No
+servidor os valores são **cifrados** na aplicação com uma chave que o servidor guarda fora da base de dados, pelo que uma
+cópia da base de dados, só por si, não os revela; o servidor só os decifra para a tua própria conta, para a tua própria
+exportação e para uma medida de saúde numa classificação a que deste consentimento. A exportação de dados do campo e as
+cópias de segurança do operador do hub contêm só a forma cifrada, e as ferramentas da equipa nunca a decifram.
+
+**O que não acontece.** Os dados de saúde nunca vão para o controlador do campo, as caixas, o rádio nem o MQTT; nunca para
+outro campo; nunca para a Garmin, a Google ou a Apple por iniciativa do Atalaia; nunca para estatísticas nem publicidade; e
+o campo não os transfere para fora da UE/EEE (secção 5). Não são usados para te avaliar, ordenar ou excluir, a não ser como
+os mostra uma classificação que escolheste. Nenhuma decisão sobre ti é tomada a partir deles.
+
+**Quem é responsável.** Num servidor que o campo gere por si, **o campo é o responsável pelo tratamento** dos teus dados de
+saúde aqui. Num hub alojado, o operador do hub guarda-os só como subcontratante do campo, ao abrigo do acordo que os lista
+como dados de categoria especial. O projeto que escreve o Atalaia não recebe nenhum.
+
+**Só no teu telemóvel: a leitura e a pasta privada.** Antes de a app pedir ao telemóvel autorização para ler, mostra o seu
+próprio ecrã a dizer o que é lido, em que janela e que fica no teu telemóvel. Segue-se a caixa de autorização do próprio
+telemóvel (da Google ou da Apple). **Como o consentimento 1 está fora de qualquer conta, a app pede-te que confirmes nesse
+ecrã que tens 16 anos ou mais antes de o mostrar.** As leituras ficam no ficheiro da sessão de jogo, na pasta privada da app
+(secção 9).
+
+**Retirar, apagar, direitos.** Ver as secções 7 e 8. Retirar é tão fácil como consentir e apaga o que o consentimento cobria;
+apagar a conta apaga também as linhas de saúde (**não são anonimizadas**: uma série de frequência cardíaca não fica anónima
+por se tirar o nome da conta).
+<!-- END texto dos dados de saúde -->
+
 ## 3. Quem vê os teus dados (destinatários)
 
 - **A equipa do campo**: administração, organização e marshals, conforme
@@ -431,6 +495,11 @@ apagamento deve tratar estes registos.]
   filiação ou enviar inscrições, este aviso tem de ser alterado primeiro,
   antes de enviar quaisquer dados: dizer o que se envia, com que fundamento,
   ao abrigo de que acordo e durante quanto tempo o parceiro o guarda.]**
+<!-- BEGIN texto dos dados de saúde: destinatários -->
+- **Dados de saúde (2.12): só tu.** Nenhum elemento da equipa, outra pessoa que joga, outro campo nem a equipa do operador do
+  hub os vê. Quem joga só vê as calorias e o tempo nas zonas altas que escolheste pôr numa classificação (consentimento 3).
+  O operador do hub, se o servidor for alojado, guarda-os cifrados como subcontratante do campo e não tem uso para os valores.
+<!-- END texto dos dados de saúde: destinatários -->
 - **Autoridades**, se a lei o exigir.
 
 Não damos os teus dados a mais ninguém.
@@ -511,6 +580,12 @@ CDN; se a obtenção de mapas está ligada.]
   ou o Porta-chaves do iCloud, se usares um); o Atalaia nunca vê a chave
   privada.
 - **jogarairsoft.pt**: **[MARCADOR: ver 3.]**
+<!-- BEGIN texto dos dados de saúde: terceiros -->
+- **Health Connect (Google), HealthKit (Apple) e a app do teu relógio.** Estão **no teu telemóvel**: aplicam-se os termos
+  próprios da Google e da Apple ao que lá guardas, e o Atalaia só lê deles, com o teu consentimento, e nunca escreve neles.
+  O **Garmin Connect**, se o usares, é a tua própria relação com a Garmin; o Atalaia nunca contacta a Garmin. Uma cinta ou
+  relógio Bluetooth que emita a tua frequência cardíaca envia-a diretamente para o teu telemóvel.
+<!-- END texto dos dados de saúde: terceiros -->
 - **ATAK**, se usado, é uma app de terceiros nos dispositivos da equipa;
   guarda o que mostra segundo as suas próprias definições. [ESCOLHA DO
   CAMPO: a regra do campo para dispositivos ATAK da equipa.]
@@ -558,6 +633,11 @@ DO CAMPO]** é um que o campo pode alterar; os outros estão fixos no código.
 | Uma sessão de jogo ou um trajeto que enviaste para a tua conta | servidor | Até o apagares, no máximo o prazo pessoal do campo: **[ESCOLHA DO CAMPO:]** 365 dias por omissão; apagado com a tua conta. As páginas da equipa nunca o mostram; a exportação de dados do campo inclui-o |
 | Eventos de jogo, pontuações, nós e a lista dos dispositivos de um jogo | controlador | **Histórico de jogos com o teu identificador: 90 dias** depois de o jogo terminar, e depois são apagados por inteiro; só nomeiam identificadores pseudónimos. Com um servidor do site configurado, o controlador nunca apaga um jogo antes de o servidor o ter por inteiro, pelo que um jogo que não consiga enviar fica (e o apagamento de uma pessoa feito no controlador chega sozinho ao servidor) |
 | Posição, em memória (organização remota, ATAK remoto) | servidor | Não é guardada. Desaparece quando a ligação termina |
+| **Dados de saúde** (2.12): leituras numa sessão de jogo no telemóvel | telemóvel | Até apagares a sessão ou desinstalares a app. Só saem do telemóvel se deres o consentimento 2 e enviares a sessão |
+| **Dados de saúde**: a série de frequência cardíaca (um valor a cada 30 segundos) de uma sessão enviada | servidor, cifrada | **90 dias** depois da sessão (como o histórico de jogos com o teu identificador), ou logo que retires o consentimento 2 ou apagues a conta |
+| **Dados de saúde**: resumos de uma sessão enviada (média, máxima, mínima, zonas, calorias) | servidor, cifrados | Até os apagares, retirares o consentimento 2 ou apagares a conta; no máximo o prazo pessoal do campo: **[ESCOLHA DO CAMPO:]** 365 dias por omissão |
+| **Dados de saúde**: as tuas calorias e o tempo em zonas numa classificação | servidor | Até aos 365 dias da classificação congelada, ou **logo** que retires o consentimento 3 |
+| O teu peso corporal, se o indicaste | telemóvel | Até o removeres. Nunca sai do telemóvel |
 
 O servidor apaga o que passou destes prazos todos os dias (03:00 UTC); um
 controlador verifica cerca de cada dez minutos. Cópias de segurança de um
@@ -599,6 +679,11 @@ Podes, a partir da tua conta (servidor) ou no controlador:
   interruptor na app. Retirar o consentimento não afeta o que foi feito
   antes. A tua conta assenta em contrato, por isso podes apagá-la a qualquer
   momento (acima).
+- **Dados de saúde** (2.12): a tua exportação (acesso e portabilidade) inclui as tuas linhas de saúde, decifradas, num ficheiro
+  `health.json`. **Retira cada consentimento de saúde em separado**, no ecrã onde o deste (na app, não pelo contacto): retirar o
+  consentimento 2 apaga logo do servidor os teus resumos e séries de saúde, retirar o 3 remove logo as tuas linhas de saúde nas
+  classificações, retirar o 1 faz a app deixar de ler. Retirar não afeta o que foi feito antes. Apagar a conta apaga as linhas de
+  saúde com ela, e não são anonimizadas.
 - **Contestar** um desfecho de infração ou um banimento (2.4): pelo mesmo
   contacto.
 - **Não ficar sujeito a decisões automatizadas** (art. 22.º): não se toma
@@ -630,6 +715,13 @@ Desinstalar a app apaga tudo (num iPhone, o iOS pode manter essa chave, que
 não contém dados pessoais e não abre nada depois de os dados da app serem
 apagados). A app não tem nenhuma biblioteca de análise,
 publicidade ou relatórios de falhas.
+
+**Dados de saúde no telemóvel** (2.12), só se deste o consentimento 1 [ESCOLHA DO CAMPO: apagar se as funcionalidades de
+saúde estiverem desligadas]: a frequência cardíaca e as calorias lidas para uma sessão de jogo, e o teu peso corporal, se o
+indicaste, ficam no ficheiro da sessão e na pasta privada da app, com as mesmas regras do resto desta secção (sem cópia de
+segurança, nenhuma outra app os lê). O repositório de saúde do telemóvel (Health Connect, HealthKit) é da Google ou da Apple,
+não do Atalaia. Apagar a sessão ou a app apaga-os; **nenhum dado de saúde vai para uma cópia de segurança na nuvem** (num
+iPhone, nenhum para o iCloud).
 
 **Num browser, em vez da app** [RASCUNHO: a aguardar jurista]. A inscrição
 num jogo também se pode fazer nas páginas web do campo (decisões WREG-*). A
@@ -671,6 +763,13 @@ conta, com o acordo de quem exerce as responsabilidades parentais que as
 regras do próprio campo pedirem. [ESCOLHA DO CAMPO: a regra do campo para
 quem tem menos de 16 ou de 18 anos.] O software não verifica idades para
 além da caixa de seleção.
+
+<!-- BEGIN texto dos dados de saúde: crianças -->
+**As funcionalidades de saúde exigem que tenhas pelo menos 16 anos.** Os consentimentos 2 e 3 precisam de uma conta, que
+precisa de uma caixa de seleção a confirmar que tens 16 anos ou mais. O consentimento 1 é no telemóvel, fora de qualquer
+conta: a app só o mostra depois de confirmares, nesse ecrã, que tens 16 anos ou mais. Quem for mais novo joga pelo check-in sem
+as funcionalidades de saúde, e nada mais fica bloqueado.
+<!-- END texto dos dados de saúde: crianças -->
 
 ## 12. Reclamações
 
@@ -851,6 +950,13 @@ parecer aprovado:
    apaga um jogo antes de o servidor o ter por inteiro; as leituras de
    cronógrafo guardam-se 365 dias.
 
+Acrescentado a 2026-12-10 (as respostas da advogada):
+
+10. **Dados de saúde** (2.12, as respostas da advogada de 2026-12-10, decisão PRF-42): uma confirmação de 16 anos ou mais
+    basta para o consentimento explícito; o art. 9.º, n.º 2, alínea a), é a condição de cada um dos três consentimentos de
+    saúde; uma classificação de saúde é aceitável, incluindo à luz da regra 5.1.3 da App Store e da política do Health Connect
+    da Google Play; o hub alojado só precisa da entrada de categoria especial no seu acordo de subcontratação.
+
 ## Ainda em aberto
 
 1. O **apagamento** (8): que as leituras de cronógrafo assinadas e os
@@ -885,3 +991,7 @@ parecer aprovado:
    classificações são opcionais em qualquer caso; o ecrã de envio da
    fotografia já diz que um rosto reconhecível é um dado pessoal mostrado a
    outras pessoas que jogam.
+8. **A redação do texto de saúde** (2.12 e as linhas de saúde em 3, 6, 7, 8, 9 e 11, decisões HLT-*, acrescentado a
+   2026-12-10): as posições do ponto 10 acima são da advogada; o que se pede agora é a sua revisão da *redação*, com a secção
+   5A da AIPD e a entrada de categoria especial do acordo de subcontratação. `docs/review/health-texts-for-review.md` lista o
+   que confirmar.

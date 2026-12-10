@@ -43,6 +43,13 @@ suspend, resume, export or delete the controller's field, set quotas, a
 custom host name). No other purpose: the processor does not read the data
 for its own purposes, does not profile, and does not sell or share it.
 
+<!-- BEGIN health data text (RFC 0000 section 8, increment 13, decisions HLT-*). Special-category entry restored (LEG-44 had removed it). -->
+**Health data (optional, off by default).** Only when the controller switches health features on (`[health] enabled =
+true`; the default is `false`), the processor also hosts, stores, backs up and serves the **encrypted** health summaries of
+players who consented (section 3). The controller decides whether to switch it on and adapts its privacy notice first. No
+other purpose.
+<!-- END health data text: purpose -->
+
 **Roles.** The controller is the data controller of the data of each field
 it runs. The processor is its processor (GDPR Art. 28) and keeps a record of
 its processing activities as a processor (Art. 30(2)). **Each hosted field
@@ -84,15 +91,31 @@ purposes or the means of the sharing.
   and their members, ATAK certificates (device names, the issuer, the
   addresses of connections), the remote game master's command log (account
   and command), images the controller uploads.
+<!-- BEGIN health data text: special category -->
+- **Special categories of data (GDPR Art. 9): data concerning health, only when the controller has switched health
+  features on** (`[health] enabled = true`; off by default). Per consenting player and uploaded game session: the
+  average, maximum and minimum heart rate, time in five heart-rate zones, calories (the source's figure and an estimate
+  apart), a heart-rate series of one value every 30 seconds, the records of the player's health consents and the
+  notice version, and, on a leaderboard the player consented to, calories and time in the two highest zones. The
+  controller's condition is Art. 9(2)(a), explicit consent, for each of three separate consents. The data is
+  **encrypted at rest in the application** (a key derived from `ATALAIA_HEALTH_KEY`, which the processor keeps
+  outside the database and the backups), the **player is the only person who sees it**, and the processor, its staff and
+  its sub-processors **have no access to the values**: they handle encrypted columns, backups and exports that contain only the encrypted
+  form, and must not decrypt, read, log or copy them. The controller's staff tools never decrypt it either. Deleting a
+  consent's data, a player's erasure and the retention periods of the controller's notice (the series 90 days after the
+  session, summaries and leaderboard rows as the notice says) are applied by the service and the daily purge, and the
+  processor does not anonymise them instead of deleting. Body weight never reaches the site server, and the health data never reaches
+  the field controller.
+<!-- END health data text: special category -->
 - **Positions** are not stored by the site server. They pass **through its
   memory only** for the remote game master and the remote ATAK relay, when
   the controller has switched them on, and are neither stored nor logged
   (decision PKD-5). The processor must not store, log or copy them, and its
   logging must be set so that they do not appear in any log or trace.
 - Not processed: check-in names, the game key, tokens (a controller's
-  GM and read tokens never reach the site server), and special categories
-  of data (GDPR Art. 9): none of the data above is one (membership of a
-  sports association is not). Also not processed by the processor: what the
+  GM and read tokens never reach the site server), and any special category of
+  data (GDPR Art. 9) **other than the health data above** (membership of a
+  sports association is not one). Also not processed by the processor: what the
   controller's own console fetches from OpenStreetMap, Overpass, Nominatim
   or aerial imagery services when its game master loads a field from a map
   (the browser asks those services itself; the controller can turn that
@@ -128,6 +151,14 @@ periods of the controller's privacy notice applied by the daily purge (03:00
 UTC, once per field); the operator's access to a field's data limited to
 what an instruction needs, and each operator command written to the hub's
 audit log with its reason. [ANNEX: the full list of measures.]
+
+<!-- BEGIN health data text: security -->
+**Health data** (only if the controller switched it on): the health values are encrypted in the application with a key derived
+from the secret `ATALAIA_HEALTH_KEY`, kept outside the database and the backups, separately from the server's
+secret key and with access limited to what operating the service needs; the processor's access to a field's data never includes
+decrypting the values; a database dump or backup alone does not reveal them; the operator's `export` of a field holds only the
+encrypted columns. [ANNEX: where the key is held, who can reach it, how it is rotated.]
+<!-- END health data text: security -->
 
 ## 7. Sub-processors, and where the data is
 

@@ -38,6 +38,12 @@ n.º 1):
 | Partilha de leituras de cronógrafo entre campos (4) | Cruzamento de dados de responsáveis diferentes; dados usados para decidir o acesso a um serviço; possivelmente menores |
 | Posições em direto durante um jogo e trajeto próprio (5) | Controlo sistemático da localização; possivelmente menores |
 
+<!-- BEGIN texto dos dados de saúde (incremento 13): critérios -->
+Uma quarta operação, **dados de saúde de um telemóvel ou relógio (5A)**, é opcional e vem desligada por omissão. Se o campo a
+ligar, cumpre estes critérios: dados sensíveis (art. 9.º); uma tecnologia nova (dispositivos de vestir e sensores de frequência
+cardíaca); possivelmente menores; e, na classificação, a ordenação de pessoas. É por isso precisa uma AIPD antes de a ligar.
+<!-- END texto dos dados de saúde: critérios -->
+
 O campo deve também confirmar a lista da CNPD dos tratamentos que exigem uma
 AIPD (Regulamento n.º 1/2018). [ESCOLHA DO CAMPO: registar aqui o
 resultado.]
@@ -199,6 +205,69 @@ nenhuma finalidade que precise do trajeto, pelo que não tem acesso a ele.
   ao limite do campo e enviado ao servidor só por ação da própria pessoa, com
   um prazo de conservação.
 
+<!-- BEGIN texto dos dados de saúde (RFC 0000 secção 8, incremento 13, decisões HLT-*). Bloco à parte: manter separado das operações dos kudos e das classificações. -->
+## 5A. Dados de saúde de um telemóvel ou relógio (opcional)
+
+**[ESCOLHA DO CAMPO: esta operação só existe se o campo ligar as funcionalidades de saúde (`[health] enabled = true`). O
+valor por omissão é `false`: cada campo decide, e adapta o seu aviso de privacidade (secção 2.12), antes de quem joga poder
+enviar o que quer que seja. Se o campo a deixar desligada, apagar a 5A e as suas linhas na secção 7.]** As posições
+jurídicas abaixo são as que a advogada do responsável pelo projeto deu a 2026-12-10; este texto é para a revisão da redação por
+ela.
+
+### 5A.1 Descrição
+
+- **Fontes, todas opcionais e só de leitura:** o Health Connect (Android) e o HealthKit (iPhone), lidos depois do jogo; uma
+  cinta ou relógio Bluetooth de frequência cardíaca (o Heart Rate Service padrão), em direto durante o jogo. O Atalaia nunca
+  escreve num repositório de saúde, e não usa a API Garmin Health nem outro serviço de nuvem para nuvem.
+- **Dados:** frequência cardíaca e calorias ativas e totais, **só na janela de tempo da própria sessão de jogo**; uma
+  estimativa opcional de calorias para o peso levado, calculada no telemóvel a partir do peso corporal da pessoa, que nunca
+  sai do telemóvel. No servidor, por sessão enviada: frequência cardíaca média, máxima e mínima, tempo em cinco zonas,
+  calorias (a fonte e a estimativa à parte) e um valor de frequência cardíaca a cada 30 segundos para o gráfico. Sem amostras
+  em bruto.
+- **Três consentimentos separados, cada um por marcar, em palavras simples e revogável no mesmo ecrã:** (1) ler neste
+  telemóvel (só no telemóvel); (2) guardar os meus resumos na minha conta; (3) mostrar os meus valores nas classificações
+  deste campo (só calorias e tempo nas duas zonas mais altas, nunca valores de frequência cardíaca, e só em classificações em
+  que a equipa ligou uma medida de saúde). Nenhum está agregado à conta, ao check-in, à partilha da posição nem a outro
+  consentimento.
+- **Fluxos:** do sensor ou do repositório de saúde para o telemóvel; do telemóvel para o servidor só se a pessoa deu o
+  consentimento 2 e carrega em enviar; para uma classificação só com o consentimento 3. **Nunca para o controlador do campo,
+  o rádio, o MQTT nem outro campo.**
+- **Quem vê:** a própria pessoa. **Nenhuma página da equipa os mostra.** A exportação de dados do campo e as cópias de
+  segurança do operador do hub contêm só as colunas cifradas; as ferramentas da equipa nunca as decifram. O servidor só
+  decifra para a própria conta, a sua exportação e uma medida de classificação consentida.
+- **Papéis:** num servidor que o campo gere, o campo é o responsável pelo tratamento. Num hub alojado, o operador do hub é o
+  subcontratante do campo, e o acordo de subcontratação lista os dados de categoria especial com as medidas abaixo.
+
+### 5A.2 Fundamento jurídico
+
+**Art. 9.º, n.º 2, alínea a) (consentimento explícito), juntamente com o art. 6.º, n.º 1, alínea a), para cada um dos três
+consentimentos** (confirmado pela advogada do responsável pelo projeto, 2026-12-10). O consentimento é livre: nada depende dele,
+recusar não bloqueia mais nada (art. 7.º, n.º 4), e cada um é separado e revogável. Uma confirmação de 16 anos ou mais basta
+para o consentimento explícito (a advogada, 2026-12-10); os consentimentos 2 e 3 precisam de uma conta (16 anos ou mais, uma
+caixa de seleção) e o 1 pergunta a idade no seu próprio ecrã.
+
+### 5A.3 Necessidade e proporcionalidade
+
+- Opcional: o jogo, a conta, o check-in e todas as outras funcionalidades funcionam sem isto.
+- Resumos e uma série de 30 segundos em vez de amostras em bruto; janela limitada à sessão; nenhum valor de frequência
+  cardíaca numa classificação; nenhum acesso da equipa.
+- **Cifrados em repouso** na aplicação com uma chave derivada do segredo `ATALAIA_HEALTH_KEY`, guardado fora da base de dados e
+  das suas cópias de segurança, pelo que uma cópia da base de dados, só por si, não revela os valores.
+- **Desligado por omissão no campo** (`health_enabled = false`), para que o campo adapte o seu aviso antes de quem joga poder
+  enviar.
+- **Conservação:** a série de 30 segundos 90 dias depois da sessão; os resumos até a pessoa os apagar, retirar o consentimento
+  2 ou apagar a conta, no máximo o prazo pessoal do campo (365 dias por omissão); as linhas de classificação até aos 365 dias
+  da classificação congelada ou à retirada do consentimento.
+- **Retirar apaga** o que o consentimento cobria, logo. **Apagar a conta apaga as linhas de saúde e não as anonimiza:** uma
+  série de frequência cardíaca não fica anónima por se retirar a conta.
+- O peso corporal e a estimativa de calorias ficam no telemóvel e nunca aparecem numa classificação.
+
+### 5A.4 Papéis e subcontratantes
+
+O Health Connect e o HealthKit são os repositórios do próprio telemóvel (aplicam-se os termos da Google e da Apple ao que a
+pessoa lá guarda); o Garmin Connect, se usado, é a relação da própria pessoa com a Garmin. O operador do hub, num hub alojado,
+não dá a subcontratantes ulteriores acesso aos valores (o acordo de subcontratação, secções 3 e 6).
+
 ## 6. Avaliação do interesse legítimo (registo de infrações e banimentos)
 
 | Passo | Avaliação |
@@ -228,6 +297,13 @@ Classifique cada risco antes e depois das medidas (baixo, médio, alto).
 | Fuga de dados de um telemóvel, do controlador ou do servidor | todas | HTTPS em tudo; dados do campo separados por segurança ao nível da linha; papéis da equipa exigem início de sessão em dois passos; segredos selados no dispositivo; cópias de segurança do servidor alojado durante [PRAZO]; rotina de violações (secção 8) | [ ] | [ ] |
 | Uma pessoa mais nova é tratada sem a palavra de quem exerce as responsabilidades parentais | 3, 4, 5 | Contas a partir dos 16 anos, confirmadas por uma caixa de seleção; quem for mais novo joga pelo check-in sem conta, com as regras parentais do próprio campo [ESCOLHA DO CAMPO] | [ ] | [ ] |
 | Dados saem da UE/EEE | alojado | Só centros de dados na UE; qualquer CDN ao abrigo do Quadro de Privacidade de Dados UE-EUA ou de cláusulas-tipo; os fornecedores de início de sessão são escolhidos pela pessoa; a obtenção de mapas pode ser desligada | [ ] | [ ] |
+| Os dados de saúde são vistos pela equipa ou por outra pessoa que joga | 5A | Nenhuma página da equipa os mostra; API só da própria pessoa; colunas cifradas que as ferramentas da equipa nunca decifram; a exportação de dados do campo e as cópias de segurança do hub só têm a forma cifrada; quem joga só vê as medidas de classificação consentidas | [ ] | [ ] |
+| Infere-se uma condição de saúde a partir da frequência cardíaca | 5A | Sem amostras em bruto, só resumos e uma série de 30 segundos; janela limitada à sessão; nenhum valor de frequência cardíaca em classificações (só calorias e tempo nas zonas altas); os dados de saúde nunca servem para decidir sobre uma pessoa | [ ] | [ ] |
+| Quem joga sente-se pressionado a consentir em grupo | 5A | Três consentimentos separados, por marcar; nada depende deles e recusar não bloqueia nada; equipa instruída a não pedir que consintam [ESCOLHA DO CAMPO] | [ ] | [ ] |
+| Tratam-se dados de saúde de uma pessoa menor | 5A | Os consentimentos da conta precisam de uma conta (16 anos ou mais, uma caixa de seleção); o consentimento do telemóvel pede a confirmação de 16 anos ou mais no seu próprio ecrã; quem for mais novo joga pelo check-in sem funcionalidades de saúde | [ ] | [ ] |
+| A base de dados sofre uma fuga e revela dados de saúde | 5A | Cifragem ao nível da aplicação com `ATALAIA_HEALTH_KEY` guardada fora da base de dados e das cópias de segurança; o controlador nunca tem dados de saúde; a equipa e o operador do hub não podem ler os valores | [ ] | [ ] |
+| Os dados de saúde saem da UE/EEE | 5A | Nenhuma API Garmin Health nem outro serviço de nuvem para nuvem; o hub só na UE; o Health Connect e o HealthKit ficam no telemóvel; nenhum dado de saúde em cópias de segurança na nuvem nem no iCloud | [ ] | [ ] |
+| Um consentimento de saúde é retirado mas os dados ficam, ou uma conta apagada deixa dados de saúde para trás | 5A | Retirar os consentimentos 2 e 3 apaga logo; apagar a conta apaga as linhas de saúde sem as anonimizar; a limpeza diária aplica a conservação; o interruptor do campo (`health_enabled = false`) esconde as opções de envio e de classificações | [ ] | [ ] |
 
 ## 8. Violações de dados
 
@@ -246,6 +322,8 @@ isto no campo.]
 - **Encarregado de proteção de dados:** nenhum (secção 2).
 - **Consulta prévia da CNPD (art. 36.º):** só é precisa se um risco continuar
   **elevado** depois das medidas. [ESCOLHA DO CAMPO: sim / não, porquê.]
+- **Dados de saúde (5A):** [ESCOLHA DO CAMPO: se é precisa a consulta prévia da CNPD caso, depois das medidas acima, um
+  risco da 5A continue **elevado**; sim / não, porquê.]
 - **Decisão:** [APROVADA / APROVADA COM CONDIÇÕES / NÃO APROVADA], por
   [NOME, FUNÇÃO], em [DATA].
 - **Revisão:** quando o software ou as regras do campo mudarem (nova versão
