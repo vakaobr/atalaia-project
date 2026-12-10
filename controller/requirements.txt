@@ -11,7 +11,7 @@
 #   --exclude-newer-package fastapi=2026-10-23T19:00:00Z
 #   --exclude-newer-package httpx2=2026-10-21T08:00:00Z
 #   --exclude-newer-package httpcore2=2026-10-21T08:00:00Z
-#   --exclude-newer-package websockets=2026-10-19T17:00:00Z
+#   --exclude-newer-package websockets=2026-10-30T16:00:00Z
 #   --exclude-newer-package paho-mqtt=2026-11-04T21:00:00Z
 # On a Raspberry Pi or Ubuntu the distribution packages are enough (CI tests them and this file):
 #   sudo apt install python3-fastapi python3-uvicorn python3-websockets \
