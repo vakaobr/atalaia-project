@@ -86,7 +86,8 @@ class AccessTests(PersonalDataTestCase):
         self.assertEqual(set(data), {"format", "generated_at", "user", "field_roles", "sessions", "audit_log",
                                      "audit_log_about_you", "consents", "notices", "games", "player_ids", "chrono_records",
                                      "marshal_keys", "scheduled_games", "registrations", "player_id_claims",
-                                     "clubs", "club_reports", "game_history", "player_profile", "atak_certificates", "identities",
+                                     "clubs", "club_reports", "game_history", "player_profile", "player_stats", "player_achievements",
+                                     "atak_certificates", "identities",
                                      "passkeys"})
         self.assertEqual(data["format"], "atalaia-personal-data/1")
         self.assertEqual((data["user"]["id"], data["user"]["username"], data["user"]["email"]),
@@ -138,7 +139,8 @@ class AccessTests(PersonalDataTestCase):
                 "profile.json", "field_roles.json", "sessions.json", "audit_log.json", "audit_log_about_you.json",
                 "consents.json", "notices.json", "games.json", "player_ids.json", "chrono_records.json", "marshal_keys.json",
                 "scheduled_games.json", "registrations.json", "player_id_claims.json", "clubs.json",
-                "club_reports.json", "game_history.json", "player_profile.json", "atak_certificates.json", "identities.json",
+                "club_reports.json", "game_history.json", "player_profile.json", "stats.json", "achievements.json",
+                "atak_certificates.json", "identities.json",
                 "passkeys.json", "README.txt")))
             files = {n: zf.read(n).decode("utf-8") for n in names}
         self.assertEqual(json.loads(files["export/profile.json"]), data["user"])

@@ -55,6 +55,7 @@ from ..audit import record
 from ..auth import Principal, current_principal
 from ..db import get_session
 from ..profile_models import PlayerProfile, ProfilePhoto
+from ..services import stats as stats_svc
 from ..models import (Base, Consent, GameRegistration, HubShareLink, Passkey, User, UserFieldRole, UserGameRole,
                       UserIdentity, UserSession)
 from ..oidc import PROVIDER_LABELS
@@ -176,6 +177,8 @@ async def merge_into(db: AsyncSession, a: User, b: User) -> dict[str, int]:
     if await db.get(PlayerProfile, a.id) is not None:
         await db.execute(delete(ProfilePhoto).where(ProfilePhoto.user_id == b.id))
         await db.execute(delete(PlayerProfile).where(PlayerProfile.user_id == b.id))
+    # Lifetime stats: B's counters, per-game ledger and achievements are added to A's before the rows are moved.
+    await stats_svc.merge(db, a.id, b.id)
     mine = {(c.purpose, c.field_id) for c in await db.scalars(select(Consent).where(
         Consent.user_id == a.id, Consent.withdrawn_at.is_(None)))}
     for consent in await db.scalars(select(Consent).where(Consent.user_id == b.id, Consent.withdrawn_at.is_(None))):

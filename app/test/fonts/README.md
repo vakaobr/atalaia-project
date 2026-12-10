@@ -24,11 +24,12 @@ They are subsets of Noto Sans TC 2.004 from
 
 Each subset has the characters of `lib/l10n/strings_zh_tw.dart` and of the built-in modes'
 files, `lib/modes/builtin_modes.g.dart` (their zh-tw names, labels and screens, which the prop
-and setup goldens show; decision P5H-12). When a Chinese text gains a character they lack, `test/l10n/cjk_font_test.dart` names it; make them again from `app/` with
+and setup goldens show; decision P5H-12), and of the site stand-in `test/support/fake_site.dart` (the
+achievements' zh-tw texts the stats golden shows: on a phone they come from the site server). When a Chinese text gains a character they lack, `test/l10n/cjk_font_test.dart` names it; make them again from `app/` with
 fontTools 4.55 (`pip install fonttools==4.55.3`):
 
 ```sh
-cat lib/l10n/strings_zh_tw.dart lib/modes/builtin_modes.g.dart > /tmp/zh-tw-chars.txt
+cat lib/l10n/strings_zh_tw.dart lib/modes/builtin_modes.g.dart test/support/fake_site.dart > /tmp/zh-tw-chars.txt
 for w in Regular Bold; do
   pyftsubset NotoSansTC-$w.otf --text-file=/tmp/zh-tw-chars.txt \
     --layout-features='*' --no-hinting --desubroutinize \

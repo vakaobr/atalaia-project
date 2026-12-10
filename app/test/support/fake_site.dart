@@ -305,6 +305,22 @@ class FakeSite {
   Uint8List? profilePhoto;
   String profilePhotoType = 'image/png';
 
+  /// The achievements the profile hides (`hidden_achievements`).
+  final profileHidden = <String>{};
+
+  // --- the player's stats and achievements (RFC 0000 increment 11; api/stats.py) -
+  /// The counters `GET /me/stats` says, by the server's names (zero when absent).
+  final statsCounters = <String, int>{};
+  String? statsFirstGameAt;
+  String? statsLastGameAt;
+  String? statsResetAt;
+
+  /// The achievements earned: id -> when.
+  final achievementsEarned = <String, String>{};
+
+  /// The `lang` of the last `GET /me/achievements`.
+  String? achievementsLang;
+
   /// Call signs other accounts of this site server hold (compared by their
   /// lower-case, as the server's case folding would).
   final profileTaken = <String>{'lobo'};
@@ -749,6 +765,155 @@ class FakeSite {
     return null;
   }
 
+  /// The catalogue the stand-in serves: id, tier, counter rule (stat, need)
+  /// and the name and description in each language (a short copy of the
+  /// server's `achievements.py`).
+  static const _catalogue =
+      <(String, String, String?, int, Map<String, List<String>>)>[
+        (
+          'first_game',
+          'bronze',
+          'games_played',
+          1,
+          {
+            'pt': [
+              'Primeiro jogo',
+              'Um jogo terminado com participação registada.',
+            ],
+            'en': ['First game', 'A finished game the field recorded you in.'],
+            'de': [
+              'Erstes Spiel',
+              'Ein beendetes Spiel mit erfasster Teilnahme.',
+            ],
+            'zh-tw': ['第一場遊戲', '完成一場由場地記錄你參與的遊戲。'],
+          },
+        ),
+        (
+          'games_10',
+          'bronze',
+          'games_played',
+          10,
+          {
+            'pt': [
+              '10 jogos',
+              'Dez jogos terminados com participação registada.',
+            ],
+            'en': ['10 games', 'Ten finished games with your part recorded.'],
+            'de': [
+              '10 Spiele',
+              'Zehn beendete Spiele mit erfasster Teilnahme.',
+            ],
+            'zh-tw': ['10 場遊戲', '完成十場有參與記錄的遊戲。'],
+          },
+        ),
+        (
+          'no_respawn',
+          'silver',
+          null,
+          0,
+          {
+            'pt': [
+              'Sem reentrar',
+              'Um jogo com reentradas terminado sem nenhuma.',
+            ],
+            'en': [
+              'Never respawned',
+              'A game with respawns finished without one.',
+            ],
+            'de': [
+              'Ohne Respawn',
+              'Ein Spiel mit Respawns ohne einen einzigen.',
+            ],
+            'zh-tw': ['不曾重生', '在有重生機制的遊戲中一次都沒有重生。'],
+          },
+        ),
+        (
+          'ten_hours',
+          'silver',
+          'time_played_ms',
+          36000000,
+          {
+            'pt': ['Dez horas em jogo', 'Dez horas de jogos terminados.'],
+            'en': ['Ten hours in the field', 'Ten hours of finished games.'],
+            'de': ['Zehn Stunden im Spiel', 'Zehn Stunden beendeter Spiele.'],
+            'zh-tw': ['十小時', '累計十小時已結束的遊戲時間。'],
+          },
+        ),
+      ];
+
+  /// The stats endpoints (api/stats.py), or null for another path.
+  SiteResponse? _statsRoutes(
+    String method,
+    String path,
+    Map<String, String> query,
+    String? bearer,
+  ) {
+    if (!path.startsWith('/me/stats') && path != '/me/achievements') {
+      return null;
+    }
+    if (bearer == null || !_access.contains(bearer)) {
+      return SiteResponse(401, {'detail': 'not_authenticated'});
+    }
+    Map<String, Object?> statsJson() => {
+      for (final n in const [
+        'games_played',
+        'wins',
+        'losses',
+        'draws',
+        'time_played_ms',
+        'respawns',
+        'heals_received',
+        'tags_lost',
+        'tags_recovered',
+        'vip_extractions',
+        'money_collected',
+        'money_deposited',
+        'chrono_passes',
+      ])
+        n: statsCounters[n] ?? 0,
+      'first_game_at': statsFirstGameAt,
+      'last_game_at': statsLastGameAt,
+      'reset_at': statsResetAt,
+    };
+    switch ('$method $path') {
+      case 'GET /me/stats':
+        return SiteResponse(200, statsJson());
+      case 'POST /me/stats/reset':
+        statsCounters.clear();
+        statsFirstGameAt = statsLastGameAt = null;
+        statsResetAt = '2026-12-10T12:00:00+00:00';
+        return SiteResponse(200, statsJson());
+      case 'GET /me/achievements':
+        final lang = query['lang'] ?? 'en';
+        achievementsLang = lang;
+        return SiteResponse(200, {
+          'language': lang,
+          'achievements': [
+            for (final (id, tier, stat, need, texts) in _catalogue)
+              {
+                'id': id,
+                'tier': tier,
+                'name': (texts[lang] ?? texts['en']!)[0],
+                'description': (texts[lang] ?? texts['en']!)[1],
+                'earned': achievementsEarned.containsKey(id),
+                'earned_at': achievementsEarned[id],
+                'hidden': profileHidden.contains(id),
+                'progress': stat == null
+                    ? null
+                    : {
+                        'stat': stat,
+                        'have': (statsCounters[stat] ?? 0) < need
+                            ? (statsCounters[stat] ?? 0)
+                            : need,
+                        'need': need,
+                      },
+              },
+          ],
+        });
+    }
+    return SiteResponse(405, {'detail': 'method_not_allowed'});
+  }
+
   /// The profile's endpoints (api/profile.py), or null for another path.
   SiteResponse? _profileRoutes(
     String method,
@@ -788,6 +953,11 @@ class FakeSite {
         if (b['leaderboard_opt_in'] == true && profileCallSign == null) {
           return err(422, 'call_sign_required');
         }
+        if (b['hidden_achievements'] is List) {
+          profileHidden
+            ..clear()
+            ..addAll((b['hidden_achievements']! as List).cast<String>());
+        }
         profileKudosReceive =
             b['kudos_receive'] as bool? ?? profileKudosReceive;
         profileKudosGive = b['kudos_give'] as bool? ?? profileKudosGive;
@@ -818,7 +988,7 @@ class FakeSite {
     'kudos_receive': profileKudosReceive,
     'kudos_give': profileKudosGive,
     'leaderboard_opt_in': profileLeaderboard,
-    'hidden_achievements': const <String>[],
+    'hidden_achievements': profileHidden.toList(),
     'photo': profilePhoto == null
         ? null
         : {
@@ -1000,6 +1170,8 @@ class FakeSite {
         SiteResponse(status, {'detail': detail});
     final refused = refusals.remove('$method $path');
     if (refused != null) return err(refused.$1, refused.$2);
+    final stats = _statsRoutes(method, path, query, bearer);
+    if (stats != null) return stats;
     final profile = _profileRoutes(method, path, body, bearer);
     if (profile != null) return profile;
     switch ('$method $path') {
