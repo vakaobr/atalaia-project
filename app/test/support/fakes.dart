@@ -200,6 +200,31 @@ class FakePicker implements FilePicker {
   }
 }
 
+/// The camera and the gallery: hand out [next] (null: the person cancels).
+class FakePhotos implements PhotoSource {
+  FakePhotos({this.next, this.camera = true, this.gallery = true});
+  Uint8List? next;
+  final bool camera;
+  final bool gallery;
+  final asked = <(String, int)>[];
+
+  @override
+  Future<PhotoSources> get sources async =>
+      PhotoSources(camera: camera, gallery: gallery);
+
+  @override
+  Future<Uint8List?> take({required int maxSide}) async {
+    asked.add(('take', maxSide));
+    return next;
+  }
+
+  @override
+  Future<Uint8List?> pick({required int maxSide}) async {
+    asked.add(('pick', maxSide));
+    return next;
+  }
+}
+
 class FakeQr implements QrScanner {
   FakeQr([this.next]);
   String? next;

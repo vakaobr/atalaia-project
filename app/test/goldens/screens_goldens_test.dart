@@ -5,13 +5,16 @@
 // the role selector, a prop's game (Bomb counting down, its team buttons),
 // setting up a prop's game, the player's view (and of a scenario's game,
 // phase 4 plan phase 8), the marshal's chrono with a
-// PASS, and the settings. Drawn with Roboto, as on Android.
+// PASS, the player's replicas (the arsenal) and a replica's energy estimate,
+// and the settings. Drawn with Roboto, as on Android.
 
 @Tags(['golden'])
 library;
 
 import 'dart:io';
 
+import 'package:atalaia_app/arsenal/arsenal_screen.dart';
+import 'package:atalaia_app/checkin/my_replicas.dart';
 import 'package:atalaia_app/chrono/chrono_ui.dart';
 import 'package:atalaia_app/chrono/limit_template.dart';
 import 'package:atalaia_app/chrono/reading.dart';
@@ -73,6 +76,92 @@ void main() {
       await tester.pumpWidget(h.app(home: const PlayerStartScreen()));
       await tester.pumpAndSettle();
       await snap(tester, 'player_start', lang);
+    });
+
+    Future<Harness> arsenal(WidgetTester tester) async {
+      await phone(tester);
+      final h = harness(language: lang, photos: FakePhotos());
+      await h.services.checkins.saveReplica(
+        MyReplica(
+          id: '6f1d2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b',
+          type: 'aeg',
+          replicaClass: 'rifle',
+          makeModel: 'Tokyo Marui M4',
+          nickname: 'Rex',
+          bbWeightG: 0.25,
+          weightKg: 3.2,
+          loadouts: [
+            Loadout(
+              id: 'cqb',
+              name: 'CQB',
+              context: 'cqb',
+              bbWeightG: 0.20,
+              magazines: 4,
+              extraKg: 2,
+            ),
+            Loadout(
+              id: 'woods',
+              name: 'Woods',
+              context: 'outdoor',
+              bbWeightG: 0.30,
+              magazines: 6,
+            ),
+          ],
+        ),
+      );
+      await h.services.checkins.saveReplica(
+        MyReplica(
+          id: 'a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d',
+          type: 'sniper',
+          replicaClass: 'sniper',
+        ),
+      );
+      return h;
+    }
+
+    List<LimitTemplate> portugalOnly() => [
+      LimitTemplate.parse(
+        File('lib/chrono/limit_templates/portugal.yaml').readAsStringSync(),
+      ),
+    ];
+
+    testWidgets('my replicas (${lang.code})', (tester) async {
+      final h = await arsenal(tester);
+      await tester.pumpWidget(
+        h.app(home: ArsenalScreen(templates: portugalOnly())),
+      );
+      await tester.pumpAndSettle();
+      await snap(tester, 'arsenal', lang);
+    });
+
+    testWidgets('a replica of mine, with an estimate (${lang.code})', (
+      tester,
+    ) async {
+      final h = await arsenal(tester);
+      await tester.pumpWidget(
+        h.app(
+          home: ReplicaScreen(
+            replicaId: '6f1d2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b',
+            templates: portugalOnly(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('estimate-speed')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(find.byKey(const Key('estimate-speed')), '330');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('estimate-row-woods')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await snap(tester, 'arsenal_estimate', lang);
     });
 
     testWidgets('GM console address, prefilled (${lang.code})', (tester) async {

@@ -14,7 +14,8 @@ import io.flutter.embedding.engine.FlutterEngineCache
  * phase D) on the Flutter engine, each on its own channel (lib/platform/
  * channels.dart, lib/pod/pod_transports.dart), and forwards the activity
  * events they need: resume and pause (NFC reader mode), permission answers
- * and activity results (the QR scanner, the file chooser), and links that open the app
+ * and activity results (the QR scanner, the file chooser, a replica's photo
+ * from the camera or the gallery), and links that open the app
  * (LinkPlugin: the site server's register page, decision S16-13, and a
  * social login's return, decision PKA-1).
  *
@@ -32,6 +33,7 @@ class MainActivity : FlutterActivity() {
     private var nfc: NfcPlugin? = null
     private var qr: QrScanPlugin? = null
     private var files: FilePickerPlugin? = null
+    private var photos: PhotoPlugin? = null
     private var usb: UsbPodPlugin? = null
     private var ble: BlePodPlugin? = null
     private var links: LinkPlugin? = null
@@ -62,6 +64,7 @@ class MainActivity : FlutterActivity() {
         links = LinkPlugin(messenger, intent)
         ShareFilePlugin(this, messenger)
         files = FilePickerPlugin(this, messenger)
+        photos = PhotoPlugin(this, messenger)
         BrowserPlugin(this, messenger)
         PasskeyPlugin(this, messenger)
         // The pod's links and the local hotspot belong to the engine: an
@@ -115,12 +118,14 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         device?.onPermissionsResult(requestCode, grantResults)
+        photos?.onPermissionsResult(requestCode, grantResults)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         qr?.onActivityResult(requestCode, resultCode, data)
         files?.onActivityResult(requestCode, resultCode, data)
+        photos?.onActivityResult(requestCode, resultCode, data)
     }
 
     private class EngineLinks(

@@ -14,6 +14,16 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **My replicas, the player's arsenal on the phone** (draft RFC "player profile, game session and after-action",
+  increment 1; PRF-6 to PRF-8, ARS-1 to ARS-10). From the player start screen, each replica the phone keeps for
+  check-in gets a nickname, notes, a photo from the camera or the gallery (kept in the app's private storage, redrawn
+  without its metadata; new `PhotoPlugin` on Android and iOS, no Google Play services), the usual BB weight, its own
+  weight and up to 8 named loadouts (CQB, outdoor, milsim, other; BB weight, magazines, extra kg). An energy estimate
+  per loadout, from a typed speed or the latest field chrono reading on a logged-in site, sits next to a limit
+  template's class limit and is labelled as an estimate, not a chrono reading. Declarations, check-ins and site
+  registrations are unchanged byte for byte (tested); nothing is synced to the account yet. Texts in pt-PT, en, de and
+  zh-TW.
+
 - Docs: draft RFC for the player's profile and arsenal, a personal game session ("deploy"), the after-action view with a share card and GPX/CSV export, achievements, kudos and leaderboards from recorded data only, and watch/health data behind separate explicit consents and a lawyer's review (`docs/rfcs/0000-player-profile-session-and-after-action.md`, decisions PRF-1 to PRF-40). Nothing is built.
 
 ## [0.12.0](https://github.com/vakaobr/atalaia-project/compare/v0.11.0...v0.12.0) (2026-11-10)

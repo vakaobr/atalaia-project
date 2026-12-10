@@ -64,6 +64,9 @@ process.
 | chrono (power check) | cronografagem, cronógrafo | Chrono, chronen | 測速 | "Chrono-Wert", "gechront"; zh-tw: 「過測速」「測速值」 |
 | replica | réplica | Replik | 槍、生存槍 | *(check: many players just say "Airsoft" or "Waffe")*; zh-tw: *(check)* |
 | joule limit | limite em joules | Joule-Limit | 焦耳限制 | |
+| my replicas (the arsenal) | as minhas réplicas (arsenal) | meine Repliken (Arsenal) | 我的槍（裝備庫） | the app's list of the player's replicas (draft RFC on the player profile, ARS-*) *(check)* |
+| loadout | loadout | Loadout | 配置 | a named preset of one replica (CQB, outdoor...); kept as a loanword in pt and de *(check)* |
+| energy estimate | estimativa de energia | Energie-Schätzung | 能量估算 | never a chrono reading; the app says so next to it |
 | game prop | dispositivo de jogo | Spielprop, Prop | 遊戲道具 | *(check)* |
 | Field Box | Field Box, caixa | Field Box, Box | Field Box、盒子 | product name kept; zh-tw: 產品名不譯 |
 | box (any game device) | caixa | Box | 盒子 | |

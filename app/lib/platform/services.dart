@@ -209,6 +209,32 @@ abstract interface class FilePicker {
   });
 }
 
+/// Where a photo can come from on this phone.
+final class PhotoSources {
+  const PhotoSources({this.camera = false, this.gallery = false});
+  final bool camera;
+  final bool gallery;
+}
+
+/// A replica's photo for the arsenal (decision PRF-6): taken with the
+/// camera or picked from the gallery (PhotoPlugin.kt: the camera app through
+/// ACTION_IMAGE_CAPTURE, the system's document chooser for the gallery, no
+/// Google Play services, decision PD5; PhotoPlugin.swift:
+/// UIImagePickerController and PHPickerViewController). The plugin hands back
+/// a JPEG it drew again at most [maxSide] pixels on its long side, so the
+/// original's metadata (the place it was taken, the camera) is left behind.
+/// Not on every platform: [sources] says.
+abstract interface class PhotoSource {
+  Future<PhotoSources> get sources;
+
+  /// A photo from the camera; null when the person cancels, the camera
+  /// permission is refused or there is no camera app.
+  Future<Uint8List?> take({required int maxSide});
+
+  /// A photo from the gallery; null when the person cancels.
+  Future<Uint8List?> pick({required int maxSide});
+}
+
 /// The field's Wi-Fi for a phone that is the field controller (slice S6 of
 /// PE24; FieldWifiPlugin.kt): what network the phone is on, its hotspot,
 /// Android's settings for both, and a local-only hotspot the app starts

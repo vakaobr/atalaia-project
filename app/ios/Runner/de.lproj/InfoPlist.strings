@@ -3,6 +3,6 @@
 
 "CFBundleDisplayName" = "Atalaia";
 "NFCReaderUsageDescription" = "Atalaia liest NFC-Tags, damit du einem Spiel beitreten kannst und um die Tags der Spielenden zu prüfen.";
-"NSCameraUsageDescription" = "Atalaia verwendet die Kamera nur, um die QR-Codes von Beitrittskarten und Feldplakaten zu lesen.";
+"NSCameraUsageDescription" = "Atalaia verwendet die Kamera, um die QR-Codes von Beitrittskarten und Feldplakaten zu lesen und um ein Foto einer deiner Repliken für „Meine Repliken“ aufzunehmen, das auf diesem Handy bleibt.";
 "NSLocalNetworkUsageDescription" = "Atalaia spricht über das WLAN des Spielfelds mit dem Feld-Controller: Spiel-Feed, GM-Konsole und Check-in.";
 "NSLocationWhenInUseUsageDescription" = "Atalaia verwendet deinen Standort und die Bluetooth-Beacons des Felds im Gebäude nur, solange du in einem Spiel bist, die App geöffnet ist und du deine Position mit der Spielleitung teilen möchtest.";

@@ -7,7 +7,10 @@ Plan phase D. Permissions: the network (the field controller's API and the
 GM console, over the field's Wi-Fi); a prop's foreground service with its
 wake and Wi-Fi locks and its notification (ADR-P3-5); the battery
 exemption, asked once; NFC (players' tags, join cards); the camera (QR
-codes); vibration; Bluetooth LE and USB host for the I/O pod. Every
+codes, and a replica's photo for the arsenal: the camera app is asked
+through ACTION_IMAGE_CAPTURE once this permission is granted; a photo from
+the gallery comes through the system's document chooser and needs no
+storage permission, PhotoPlugin); vibration; Bluetooth LE and USB host for the I/O pod. Every
 hardware feature is optional: a phone without NFC or a camera still
 installs the app. Location (plan phase E): a player who chooses to share
 their position during a game (ADR-P3-6), with the foreground service's
@@ -148,7 +151,9 @@ with the Keystore on Android, decisions PD6 and PKA-4).
             </intent-filter>
         </receiver>
         <!-- Replica labels (PNG) handed to the share sheet: only labels/ of the
-             cache, read access granted per share (ShareFilePlugin). -->
+             cache, read access granted per share (ShareFilePlugin); and
+             photos/ of the cache, where the camera app writes a replica's
+             photo, write access granted per capture (PhotoPlugin). -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.labels"

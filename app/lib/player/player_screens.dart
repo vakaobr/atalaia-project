@@ -39,6 +39,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../arsenal/arsenal_screen.dart';
 import '../branding/branded.dart';
 import '../branding/field_branding.dart';
 import '../checkin/checkin_client.dart';
@@ -217,6 +218,16 @@ class _PlayerStartScreenState extends State<PlayerStartScreen> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(builder: (_) => const SiteScreen()),
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('player-arsenal'),
+            icon: const Icon(Icons.inventory_2_outlined),
+            label: Text(s.t('arsenal.title')),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ArsenalScreen()),
             ),
           ),
           SectionTitle(s.t('player.watch')),

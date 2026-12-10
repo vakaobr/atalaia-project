@@ -4615,6 +4615,23 @@ Most of `tools/hardened_qemu.py`'s emulator starts never answered esptool (#146 
 | QDL-3 | The serial socket's mode? | **`tcp::5555,server,wait`**: the script connects first and waits for the ROM's banner. | With `nowait` the banner went out before anyone connected, so readiness was a guess; esptool's later reconnects still work. | open |
 | QDL-4 | Keep the retries? | **At most 3 starts** (was 10 with growing settles), each failure printing why and QEMU's stderr. | A safety net only; no settle time is needed. | open |
 
+## My replicas: the arsenal on the phone (ARS-1 to ARS-10, 2026-12-10)
+
+Increment 1 of the draft RFC `docs/rfcs/0000-player-profile-session-and-after-action.md`: the player's replicas get a nickname, notes, a photo, BB and replica weights and up to 8 loadouts, with an energy estimate that says it is not a chrono reading. What a field or a site server receives is byte-identical (a test guards it).
+
+| # | Question | Answer chosen | Why | Status |
+| --- | --- | --- | --- | --- |
+| ARS-1 | Where does the arsenal live on the phone? | **New optional keys on the existing `my_replicas` records, written only when set.** | The RFC's phone model; an older record stays byte-identical. | open |
+| ARS-2 | How is a photo taken or picked? | **An own `PhotoPlugin`: the camera app through the FileProvider and `ACTION_OPEN_DOCUMENT` on Android; `UIImagePickerController` and `PHPickerViewController` on iOS.** | No new package, no Play services, F-Droid friendly; no storage permission. | open |
+| ARS-3 | What is kept of a photo? | **Redrawn upright, at most 1280 px, JPEG q85, at most 2 MiB; no background removal yet.** | Drops location and camera metadata. | open |
+| ARS-4 | The estimate's formula? | **E = 0.5·m·v² with the loadout's BB weight at the measured speed; below / close (≥95 %) / over the limit.** | A heavier BB gives a high figure, on the safe side. | open |
+| ARS-5 | Where does the speed come from? | **Typed, or the latest field reading from `GET /me/chrono` on logged-in sites; never stored.** | Offline first; no stored figure that looks like a reading. | open |
+| ARS-6 | Which limit is it compared with? | **A picker of the built-in limit templates, with the template's unverified warning.** | The phone does not keep the field's template; P3-5. | open |
+| ARS-7 | Ranges and loadout identity? | **Replica 0.01-20 kg, extra 0.01-60 kg, magazines 0-50, notes up to 500; a bad value dropped on read; a UUID per loadout.** | The RFC gives no ranges. | open |
+| ARS-8 | The 50 replicas / 8 loadouts caps? | **`CheckinStore.saveReplica` refuses a 51st; the add-loadout button stops at 8.** | One rule for every path. | open |
+| ARS-9 | May the arsenal edit type, class or make and model? | **No: read-only, "what a field gets".** | The declared fields stay in step with field registries (PRF-2, PRF-6). | open |
+| ARS-10 | Entry point and permission texts? | **A "My replicas" button on the player start screen; iOS camera text in 4 languages; no photo library text and no new Android permission.** | Reachable without a field; ask only for what is used. | open |
+
 ## The player profile, game session and after-action view, a design (PRF-1 to PRF-40, 2026-12-10)
 
 Draft RFC `docs/rfcs/0000-player-profile-session-and-after-action.md`, inspired by a commercial airsoft app shown at MOA 2026: profile and arsenal, a personal game session with a timer, an after-action view with a share card and GPX/CSV export, stats, achievements, kudos and event leaderboards, and watch and health data. The maintainer chose the scope (all of it, health data in full) and that self-reported stats stay personal. Everything on health data (section 8, increments 13 to 17) waits for the maintainer's lawyer.

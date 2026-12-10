@@ -84,6 +84,7 @@ class AppServices {
     this.passkeys,
     this.share,
     this.picker,
+    this.photos,
     this.wifi,
     ControllerLauncher? controllerLauncher,
     ControllerAssetsLoader? controllerAssets,
@@ -136,6 +137,7 @@ class AppServices {
         passkeys: ChannelPasskeyService(),
         share: ChannelFileSharer(),
         picker: ChannelFilePicker(),
+        photos: ChannelPhotoSource(),
         wifi: ChannelFieldWifi(),
       );
 
@@ -213,6 +215,10 @@ class AppServices {
   /// Android's file chooser, for the phone controller's registration import
   /// (null: none).
   final FilePicker? picker;
+
+  /// The camera and the gallery, for a replica's photo in the arsenal
+  /// (null: none).
+  final PhotoSource? photos;
 
   /// The field's Wi-Fi for the controller role (null: not available).
   final FieldWifiService? wifi;
