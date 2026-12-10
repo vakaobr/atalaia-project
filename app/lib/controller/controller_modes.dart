@@ -302,6 +302,25 @@ void fillLangParam(bool declared, Map<String, Object?> params, String? code) {
   }
 }
 
+/// A declared standard parameter has the type and range the platform reads
+/// (atalaia_sim.mode `check_standard_params`): `bleed_out_s` is an int with
+/// `min` and `max` inside 0-1800 (RFC player profile, PRF-12).
+void _checkStandardParams(Map<Object?, Object?> params, String where) {
+  final spec = params['bleed_out_s'];
+  if (spec is! Map) return;
+  final name = "$where: parameter 'bleed_out_s'";
+  if (spec['type'] != 'int') {
+    throw ModeException('$name is the standard bleed-out time: type int');
+  }
+  final low = spec['min'], high = spec['max'];
+  if (low is! int || high is! int) {
+    throw ModeException('$name needs min and max, whole numbers within 0-1800');
+  }
+  if (low < 0 || low > high || high > 1800) {
+    throw ModeException('$name needs min and max within 0-1800');
+  }
+}
+
 /// The optional `scoring` block (atalaia_sim.mode `check_scoring`, decision
 /// BSC-2): `scoring: {hold: {every: tick_s, points: points_per_tick}}`.
 void _checkScoring(Map<String, Object?> manifest, String where) {
@@ -441,6 +460,7 @@ void checkManifest(Map<String, Object?> manifest, String where) {
       );
     }
   }
+  _checkStandardParams(params, where);
   _checkScoring(manifest, where);
   checkRoles(manifest['roles'], where);
   final commands = manifest['commands'];

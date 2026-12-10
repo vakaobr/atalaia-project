@@ -385,6 +385,7 @@ void main() {
             noticePt: 'Aviso: {operator}, {retention_days} dias.',
             noticeEn: 'Notice: {operator}, {retention_days} days.',
             utcDay: true,
+            bleedOutS: (c['bleed_out_s'] as int?) ?? 0,
           ),
         );
         ControllerPositions(engine);

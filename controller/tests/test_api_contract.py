@@ -49,6 +49,8 @@ unadopted box's side of a pairing run with a code (its REPLY to the last START, 
 DONE to the last KEY). A request may send raw bytes (``body_hex``, ``body_text``)
 and headers, and sign the body with ``mac_key`` (X-Atalaia-Mac, a box's report).
 
+A case may set ``bleed_out_s`` (``[checkin] bleed_out_s``, the field's house rule for the player's timer; 0, none, when not given).
+
 Slice S7b (presets, mode packages, scenarios and branding): the vectors'
 ``fixtures``' values are saved in every case; a case's ``mode_keys``,
 ``mode_revoked`` and ``box_keys`` set up signed mode packages and the modes sent to
@@ -244,7 +246,8 @@ class ContractCase(unittest.TestCase):
                          persist_game_key=case.get("persist_game_key", True), adopt_usb=False,
                          controller_pace_ms=case.get("controller_pace_ms", 0),
                          failover_mode=case.get("failover_mode", "manual"),
-                         firmware_release_keys=case.get("firmware_keys", []))
+                         firmware_release_keys=case.get("firmware_keys", []),
+                         bleed_out_s=case.get("bleed_out_s", 0))
             env = SimpleNamespace(cfg=cfg, case=case, modem=RecordingModem(), mqtt=RecordingMqtt(), now=[0.0],
                                   saved=dict(VECTORS.get("fixtures", {}).get("values", {})), stack=stack,
                                   sentinel=0, tmp=tmp, field_seen=0, senders={}, last_field=None, pair=None)

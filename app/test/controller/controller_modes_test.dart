@@ -179,6 +179,50 @@ void main() {
     ]);
   });
 
+  group('the standard parameter bleed_out_s (PRF-12)', () {
+    Map<String, Object?> manifest(Object? spec) => {
+      'id': 'org.x.y',
+      'version': '1',
+      'roles': {'r': <String, Object?>{}},
+      'params': {'bleed_out_s': spec},
+    };
+
+    test('a mode may declare it, optional, with or without a default', () {
+      for (final spec in [
+        {'type': 'int', 'min': 0, 'max': 1800, 'optional': true},
+        {'type': 'int', 'min': 30, 'max': 900, 'default': 300},
+        {'type': 'int', 'min': 0, 'max': 0},
+      ]) {
+        checkManifest(manifest(spec), 'm');
+      }
+      checkManifest({
+        'id': 'org.x.y',
+        'version': '1',
+        'roles': {'r': <String, Object?>{}},
+      }, 'm');
+    });
+
+    test('a declaration the platform could not read is refused', () {
+      for (final spec in <Object?>[
+        {'type': 'string', 'max': 5},
+        {'type': 'bool'},
+        {'type': 'int'},
+        {'type': 'int', 'min': 0},
+        {'type': 'int', 'max': 600},
+        {'type': 'int', 'min': -1, 'max': 600},
+        {'type': 'int', 'min': 0, 'max': 1801},
+        {'type': 'int', 'min': 600, 'max': 300},
+        {'type': 'int', 'min': 0.5, 'max': 600},
+      ]) {
+        expect(
+          () => checkManifest(manifest(spec), 'm'),
+          throwsA(isA<ModeException>()),
+          reason: '$spec',
+        );
+      }
+    });
+  });
+
   group('the optional scoring block (BSC-2, atalaia_sim.mode)', () {
     Map<String, Object?> manifest(Object? scoring, {String kind = 'mode'}) => {
       'id': 'org.x.y',

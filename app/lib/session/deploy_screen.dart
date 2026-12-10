@@ -35,6 +35,7 @@ import '../prop/game_timer.dart';
 import '../ui/widgets.dart';
 import 'session_model.dart';
 import 'session_recorder.dart';
+import 'session_timer.dart';
 
 String _two(int v) => v.toString().padLeft(2, '0');
 
@@ -51,6 +52,7 @@ class DeployScreen extends StatefulWidget {
   const DeployScreen({
     this.recorder,
     this.feed,
+    this.timer,
     this.teams = TeamBranding.none,
     this.resume,
     this.now,
@@ -61,12 +63,17 @@ class DeployScreen extends StatefulWidget {
   const DeployScreen.past(GameSession this.past, {super.key})
     : recorder = null,
       feed = null,
+      timer = null,
       teams = TeamBranding.none,
       resume = null,
       now = null;
 
   final SessionRecorder? recorder;
   final FieldFeed? feed;
+
+  /// The timer the player view owns (it vibrates with the screen locked);
+  /// with none, this screen makes its own.
+  final SessionTimer? timer;
   final TeamBranding teams;
   final GameSession? resume;
   final GameSession? past;
@@ -81,6 +88,8 @@ class DeployScreen extends StatefulWidget {
 class _DeployScreenState extends State<DeployScreen> {
   SessionRecorder? _recorder;
   var _ownsRecorder = false;
+  SessionTimer? _timer;
+  var _ownsTimer = false;
   final _name = TextEditingController();
   Timer? _tick;
   var _screenOn = false;
@@ -101,6 +110,20 @@ class _DeployScreenState extends State<DeployScreen> {
         if (kept != null) r.resume(kept);
       }
       _recorder = r;
+      var t = widget.timer;
+      if (t == null) {
+        final app = AppScope.read(context);
+        t = SessionTimer(
+          recorder: r,
+          feed: widget.feed,
+          ownBleedOutS: () => app.settings.timerBleedOutS,
+          vibrate: (p) => unawaited(_services.device.vibrate(p)),
+          vibrateEnabled: () => app.settings.vibrateOnEvents,
+          now: widget.now,
+        );
+        _ownsTimer = true;
+      }
+      _timer = t;
       unawaited(_services.checkins.load());
       _tick = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
@@ -111,6 +134,7 @@ class _DeployScreenState extends State<DeployScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    if (_ownsTimer) _timer?.dispose();
     _name.dispose();
     if (_screenOn) unawaited(_services.device.keepScreenOn(false));
     final r = _recorder;
@@ -226,6 +250,8 @@ class _DeployScreenState extends State<DeployScreen> {
                               1000)
                       .clamp(0, undoWindow.inSeconds),
           ),
+          const SizedBox(height: 8),
+          _TimerCard(timer: _timer!),
           SwitchListTile(
             key: const Key('deploy-screen-on'),
             contentPadding: EdgeInsets.zero,
@@ -362,6 +388,157 @@ class _DeployScreenState extends State<DeployScreen> {
           objectives: objectives,
         ),
     ];
+  }
+}
+
+/// The timer after a hit (PRF-11): the countdown, where its time comes from,
+/// what to do, the Medic Kit's times, and the player's own time to change.
+/// Advice only: the boxes decide, and nothing here is sent (PRF-13).
+class _TimerCard extends StatelessWidget {
+  const _TimerCard({required this.timer});
+  final SessionTimer timer;
+
+  Future<void> _editOwn(BuildContext context) async {
+    final s = context.s;
+    final app = AppScope.read(context);
+    final result = await promptText(
+      context,
+      title: s.t('timer.own'),
+      body: s.t('timer.own_hint'),
+      fieldKey: const Key('timer-own-field'),
+      keyboard: TextInputType.number,
+      maxLength: 4,
+      actions: [
+        (s.t('common.cancel'), (_) => null, false),
+        (s.t('common.save'), (t) => t, true),
+      ],
+    );
+    if (result == null || !context.mounted) return;
+    final seconds = int.tryParse(result.trim());
+    if (seconds == null || seconds < 1 || seconds > 1800) {
+      showMessage(context, s.t('timer.own_bad'));
+      return;
+    }
+    await app.update((x) => x.timerBleedOutS = seconds);
+  }
+
+  static String _span(int seconds) => clockText(seconds * 1000);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ListenableBuilder(
+      listenable: timer,
+      builder: (context, _) {
+        final r = timer.reading;
+        final own = AppScope.of(context).settings.timerBleedOutS;
+        final what = r.kind == TimerKind.respawn ? 'respawn' : 'bleed';
+        final source = s.t(switch (r.source) {
+          TimeSource.game => 'timer.src_game',
+          TimeSource.field => 'timer.src_field',
+          TimeSource.player => 'timer.src_player',
+        });
+        final String headline;
+        switch (r.phase) {
+          case TimerPhase.idle:
+            headline = s.t('timer.idle');
+          case TimerPhase.counting:
+            headline = s.t('timer.$what');
+          case TimerPhase.expired:
+            headline = s.t('timer.over_$what');
+          case TimerPhase.resolved:
+            headline = s.t(
+              '${r.resolvedBySelf ? 'timer.self_' : 'timer.stopped_'}${r.resolvedBy}',
+            );
+        }
+        final hot = r.phase == TimerPhase.expired;
+        return Card(
+          key: const Key('deploy-timer'),
+          margin: EdgeInsets.zero,
+          color: hot ? scheme.errorContainer : null,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.timer_outlined, color: scheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        s.t('timer.title'),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    if (r.counting)
+                      Text(
+                        _span(r.remainingS),
+                        key: const Key('timer-clock'),
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(headline, key: const Key('timer-headline')),
+                const SizedBox(height: 4),
+                Text(
+                  s.t('timer.from', {
+                    'time': _span(r.totalS),
+                    'source': source,
+                  }),
+                  key: const Key('timer-source'),
+                  style: TextStyle(color: theme.hintColor),
+                ),
+                if (r.respawnThenS != null)
+                  Text(
+                    s.t('timer.then_respawn', {'time': _span(r.respawnThenS!)}),
+                    key: const Key('timer-then-respawn'),
+                  ),
+                if (r.healHoldS != null)
+                  Text(
+                    s.t('timer.heal_hold', {'time': _span(r.healHoldS!)}),
+                    key: const Key('timer-heal-hold'),
+                  ),
+                if (r.healCooldownS != null)
+                  Text(
+                    s.t('timer.heal_wait', {'time': _span(r.healCooldownS!)}),
+                    key: const Key('timer-heal-wait'),
+                  ),
+                if (r.healsLeft != null)
+                  Text(
+                    r.healsLeft == 0
+                        ? s.t('timer.heals_none')
+                        : s.t('timer.heals_left', {'n': r.healsLeft!}),
+                    key: const Key('timer-heals-left'),
+                  ),
+                const SizedBox(height: 4),
+                Text(
+                  s.t('timer.advice'),
+                  key: const Key('timer-advice'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.hintColor,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    key: const Key('timer-own'),
+                    icon: const Icon(Icons.edit, size: 18),
+                    label: Text(s.t('timer.own_set', {'time': _span(own)})),
+                    onPressed: () => _editOwn(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 

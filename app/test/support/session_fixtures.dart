@@ -52,6 +52,7 @@ FieldFeed playerFeed({
     'team': 'red',
   },
   List<Map<String, Object?>> events = const [],
+  Map<String, Object?>? params,
   bool field = true,
 }) {
   final c = clock ?? Clock();
@@ -67,7 +68,15 @@ FieldFeed playerFeed({
     now: c.call,
   );
   feed.state = FeedState.open;
-  hello(feed, state: state, gameId: gameId, name: name, me: me, events: events);
+  hello(
+    feed,
+    state: state,
+    gameId: gameId,
+    name: name,
+    me: me,
+    events: events,
+    params: params,
+  );
   return feed;
 }
 
@@ -79,6 +88,7 @@ void hello(
   Map<String, Object?>? me,
   List<Map<String, Object?>> events = const [],
   Map<String, int>? totals,
+  Map<String, Object?>? params,
 }) => feed.onMessage({
   'type': 'hello',
   'game': {
@@ -89,6 +99,7 @@ void hello(
     'duration_ms': 3600000,
     'game_time_ms': 600000,
     'live': true,
+    'params': ?params,
   },
   'score': {
     'teams': totals ?? {'red': 3, 'blue': 1},

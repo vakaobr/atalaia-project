@@ -219,3 +219,60 @@ class FirmwareKeysTile extends StatelessWidget {
     );
   }
 }
+
+/// The field's bleed-out time, told to players' apps as a house rule (the
+/// Pi's `[checkin] bleed_out_s`, PRF-12): kept in the app's settings, given
+/// to the controller at its start ([onChanged] restarts a running one).
+class BleedOutTile extends StatelessWidget {
+  const BleedOutTile({required this.onChanged, super.key});
+
+  final Future<void> Function(int seconds) onChanged;
+
+  Future<void> _edit(BuildContext context) async {
+    final s = context.s;
+    final app = AppScope.read(context);
+    final now = app.settings.controllerBleedOutS;
+    final result = await promptText(
+      context,
+      title: s.t('ctl.bleed'),
+      body: s.t('ctl.bleed_hint'),
+      fieldKey: const Key('ctl-bleed-field'),
+      keyboard: TextInputType.number,
+      maxLength: 4,
+      actions: [
+        (s.t('settings.join_key_clear'), (_) => '', false),
+        (s.t('common.cancel'), (_) => null, false),
+        (s.t('common.save'), (t) => t, true),
+      ],
+    );
+    if (result == null || !context.mounted) return;
+    final text = result.trim();
+    final seconds = text.isEmpty ? 0 : int.tryParse(text);
+    if (seconds == null || seconds < 0 || seconds > 1800) {
+      showMessage(context, s.t('ctl.bleed_bad'));
+      return;
+    }
+    if (seconds == now) return;
+    await app.update((x) => x.controllerBleedOutS = seconds);
+    await onChanged(seconds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final seconds = AppScope.of(context).settings.controllerBleedOutS;
+    return ListTile(
+      key: const Key('ctl-bleed'),
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.timer),
+      title: Text(s.t('ctl.bleed')),
+      subtitle: Text(
+        seconds == 0
+            ? s.t('ctl.bleed_none')
+            : s.t('ctl.bleed_set', {'n': seconds}),
+      ),
+      trailing: const Icon(Icons.edit),
+      onTap: () => _edit(context),
+    );
+  }
+}

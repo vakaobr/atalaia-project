@@ -218,6 +218,7 @@
     "problem_param_undeclared": "The setting \"{name}\" is used but has no \"setting … is a …\" block.",
     "problem_param_twice": "The setting \"{name}\" is declared twice.",
     "problem_param_default": "The setting \"{name}\" has a default that does not fit its type or range.",
+    "problem_param_bleed": "The setting \"{name}\" is the standard bleed-out time: a whole number with its lowest and highest values within 0 and 1800.",
     "problem_state_undeclared": "\"{name}\" is not in the memory block: give it a starting value there.",
     "problem_bad_id": "The mode id must look like org.club.my-mode (lower case, at least one dot).",
     "problem_no_name": "The mode needs a name.",

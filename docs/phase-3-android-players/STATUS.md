@@ -889,3 +889,33 @@ increment's choices DEP-1 to DEP-12).
 - **Not done**, as the RFC schedules it: the timer (increment 3), the track (5), the after-action view (6), the share
   card and exports (7, 8), the upload (10); personal milestones from self-reported data (PRF-26) wait for the
   after-action view. Not tried on a real phone (the locked-screen recording needs one).
+
+## Deploy: the timer (2026-12-10, software only)
+
+Increment 3 of the draft RFC "player profile, game session and after-action" (decisions PRF-11, PRF-12, PRF-13; this
+increment's choices TMR-1 to TMR-12).
+
+- **The timer** (`app/lib/session/session_timer.dart`): `computeTimer` is a pure function of the session's entries,
+  the game's public parameters (`FieldFeed.gameParams`, from `game.params`), the field's house rule
+  (`FieldFeed.houseBleedOutS`, from `me.house_rules`) and the player's own setting
+  (`AppSettings.timerBleedOutS`, 300 s to start with, 1-1800). Its time, in order (PRF-11): the game's own times (a
+  Respawn and Lives `respawn_cooldown_s` is the countdown when there is no Medic Kit; with one, the countdown is the
+  bleed-out time and the respawn wait is shown as what follows; the Medic Kit's `heal_hold_s`, `cooldown_s` and the
+  heals left from `max_heals_per_player` minus the recorded `medic.heal` events' `player_heals_used` are shown), then
+  the game's `bleed_out_s`, then the field's `house_rules.bleed_out_s`, then the player's own time, labelled as such.
+  After **Hit** it counts down, and it is stopped by a recorded `player.respawn` or `medic.heal` naming the player, or by
+  the player's own Respawned or Healed tap, and says which.
+- **Buzzes:** `SessionTimer` vibrates once at 10 s left and once at zero for each Hit, through the device channel the
+  game buzzes use and only when *Vibrate on game events* is on; the player view owns one, so it buzzes with the phone
+  locked (the foreground service the session already keeps). A Hit that ran out long ago does not buzz.
+- **The screen** (`deploy_screen.dart`): a **Timer** card under the buttons, with the countdown, where the time comes
+  from, the Medic Kit's times, heals left, an advice-only line and the player's own time to change.
+- **Nothing is sent** (PRF-13): the timer has no client; `deploy_sends_nothing_test.dart` also checks its imports, and
+  the timer's widget tests fail on any request. `FieldFeed` reads `house_rules` and keeps it when a later `checkin`
+  message replaces `me`.
+- **The phone controller** has the field's setting (**Rules for players**), and answers `house_rules` as the Pi does.
+- **Texts** in pt-PT, en, de and zh-TW (the test font's subsets made again); goldens of the deploy screen (a Hit with the
+  player's own time) and of the timer with the field's rule and a Medic Kit, in the four languages; player manual en and pt,
+  controller setup en and pt, phone controller guide en and pt.
+- **Not done**, as the RFC schedules it: the track (5), the after-action view (6), the share card and exports (7, 8),
+  the upload (10). Not tried on a real phone (the buzzes and the locked screen need one).

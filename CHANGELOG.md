@@ -14,6 +14,19 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Deploy: the timer, and house rules for it** (draft RFC "player profile, game session and after-action", increment 3;
+  PRF-11, PRF-12, PRF-13; TMR-1 to TMR-12). After **Hit** the deploy screen counts down, the phone vibrates at 10 s left
+  and at zero, and the **Timer** card says where its time comes from, in order: the running game's own times (Respawn
+  and Lives' respawn wait; the Medic Kit's hold, wait between heals and heals left), then a bleed-out time (the new
+  standard optional mode parameter **`bleed_out_s`**, then the field's default), then the player's own time, labelled
+  *your setting, not the field's rule*. A recorded respawn or heal naming the player, or the player's own tap, stops it.
+  It is advice only: the deploy screen still sends nothing to the controller, and no radio frame changes. New:
+  **`[checkin] bleed_out_s`** (1-1800 s, 0 for none) on the Raspberry Pi controller and **Rules for players** on the
+  Android phone controller, sent to players' apps as optional `house_rules` in the check-in answer, the token refresh,
+  `GET /api/v1/checkin/me` and the stream's `me` (older apps ignore it, older controllers send none); `bleed_out_s` is
+  accepted by the mode schema (an `int` with `min` and `max` within 0-1800; the simulator, both controllers, package
+  installs and the mode editor check it), documented in `modes/README.md` and `protocol/mode-packages.md`. Texts in
+  pt-PT, en, de and zh-TW; manuals en and pt (player, controller setup, phone controller). Software and host tests only.
 - **Deploy: the player's own session on the phone** (draft RFC "player profile, game session and after-action",
   increment 2; PRF-1, PRF-10, PRF-13, PRF-14, PRF-26; DEP-1 to DEP-12). A session starts by itself when the player's
   stream shows a running game (or by hand, with no field) and ends with the game or by hand. The deploy screen keeps

@@ -131,6 +131,8 @@ The phone controller keeps its games, codes, the field's certificate authority a
 - players scan the new poster and trust the field again, since the certificate is new;
 - boxes that were in a game when the phone was lost may stay in it: the [Game master manual](game-master.md#recover-from-problems) says how to free them.
 
+**Players' timer.** In **Rules for players** you can set the field's **bleed-out time** (1 to 1800 seconds, or empty for none): the Pi's `[checkin] bleed_out_s`. The players' apps use it for the timer after a hit when the game has no time of its own; it is advice only ([Controller setup guide](controller-setup.md#players-timer)). A running controller restarts to use a new value.
+
 **Retention.** The same periods as on a Pi: an ended game's events and scores 90 days, chrono readings 365 days, names and federation numbers 30 days after the game. Set the first two in the console, **Check-in › Check-in rules**. Nothing is deleted while the clock is wrong (from v0.9.0). The table is in the [Controller setup guide](controller-setup.md#how-long-the-controller-keeps-data).
 
 **Site server.** In **Settings**, **Site server, failover and ATAK (field controller)**, the phone takes the field's site server address and API key, as a Pi's `[sync]` does. **Send walk-ins to the site server as guests** is the Pi's `push_walkins`: read the [Site admin manual](site-admin.md) before you turn it on.

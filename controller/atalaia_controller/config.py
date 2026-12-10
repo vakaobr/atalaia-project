@@ -67,6 +67,7 @@
     apd_checkin = false         # check the player's APD membership at check-in (protocol/apd.md)
     apd_expiry = false          # ... and its expiry date
     apd_accepted = []           # APD ids accepted; empty: any
+    bleed_out_s = 0             # the field's bleed-out time in seconds, 1-1800, sent to players as a house rule; 0: none
     max_replicas = 5            # per player and game, 1-20
     max_players = 300           # per game
     chrono_valid_for = "day"    # or "game": how long a chrono pass counts
@@ -223,7 +224,7 @@ SECTIONS = {
     "sync": ("enabled", "url", "api_key", "ca_file", "interval_game_s", "interval_idle_s", "timeout_s",
              "branding", "remote_gm", "library", "push_walkins"),
     "checkin": ("field_id", "field_name", "operator", "confirm", "federation", "federation_label",
-                "country", "apd_checkin", "apd_expiry", "apd_accepted", "max_replicas", "max_players", "chrono_valid_for",
+                "country", "apd_checkin", "apd_expiry", "apd_accepted", "bleed_out_s", "max_replicas", "max_players", "chrono_valid_for",
                 "rate_per_minute", "urls",
                 "wifi_ssid", "limit_template", "notice_version", "notice_pt", "notice_en",
                 "retention_days", "chrono_retention_days", "game_retention_days"),
@@ -296,6 +297,7 @@ class Config:
     apd_checkin: bool = False
     apd_expiry: bool = False
     apd_accepted: list[str] = field(default_factory=list)
+    bleed_out_s: int = 0
     max_replicas: int = 5
     max_players: int = 300
     chrono_valid_for: str = "day"
@@ -434,6 +436,8 @@ def _check_checkin(cfg: "Config") -> None:
                     "expiry": cfg.apd_expiry})
     except ValueError as exc:
         raise ConfigError(f"checkin.apd_accepted: 1-32 distinct ids of a-z 0-9 - ({exc})") from None
+    if isinstance(cfg.bleed_out_s, bool) or not isinstance(cfg.bleed_out_s, int) or not 0 <= cfg.bleed_out_s <= 1800:
+        raise ConfigError("checkin.bleed_out_s must be 0 (none) or 1-1800 seconds")
     if not 1 <= cfg.max_replicas <= 20:
         raise ConfigError("checkin.max_replicas must be 1-20")
     if not 1 <= cfg.max_players <= 5000:

@@ -1492,11 +1492,24 @@
       ]
     },
     {
+      "name": "check-in: the field's house rules (PRF-12): bleed_out_s from [checkin] bleed_out_s, in the token answer, in /checkin/me and in the stream's me; none sent when the field sets none, never to staff or read views",
+      "bleed_out_s": 240,
+      "steps": [
+        {"request": {"method": "POST", "path": "/api/v1/games", "token": "gm", "body": {"name": "Sunday", "mode_id": "org.atalaia.domination", "teams": ["red", "blue"], "assignments": {"4": "zone"}}}, "status": 201, "json": {"state": "ready"}, "save": {"gid": "id"}},
+        {"request": {"method": "POST", "path": "/api/v1/checkin", "token": "none", "body": {"game_id": "${gid}", "player_id": "p-aaaaaaaaaaaa", "player_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE", "display_name": "Falcão", "notice_version": 2}}, "status": 201, "json": {"house_rules": {"bleed_out_s": 240}}, "save": {"ptok": "token"}},
+        {"request": {"method": "GET", "path": "/api/v1/checkin/me", "bearer": "${ptok}"}, "status": 200, "json": {"player_id": "p-aaaaaaaaaaaa", "house_rules": {"bleed_out_s": 240}}},
+        {"request": {"method": "POST", "path": "/api/v1/checkin/token", "bearer": "${ptok}"}, "status": 200, "json": {"house_rules": {"bleed_out_s": 240}}},
+        {"request": {"method": "GET", "path": "/api/v1/games/${gid}/checkins", "token": "gm"}, "status": 200, "json": {"checkins": {"$contains": [{"player_id": "p-aaaaaaaaaaaa", "house_rules": "$absent"}]}}},
+        {"ws_connect": "p", "bearer": "${ptok}", "hello": {"type": "hello", "me": {"player_id": "p-aaaaaaaaaaaa", "house_rules": {"bleed_out_s": 240}}}},
+        {"ws_connect": "g", "token": "gm", "hello": {"type": "hello", "me": "$absent"}}
+      ]
+    },
+    {
       "name": "the player stream: its own check-in, names for staff only, 4409 after a change",
       "steps": [
         {"request": {"method": "POST", "path": "/api/v1/games", "token": "gm", "body": {"name": "Sunday", "mode_id": "org.atalaia.domination", "teams": ["red", "blue"], "assignments": {"4": "zone"}}}, "status": 201, "json": {"state": "ready"}, "save": {"gid": "id"}},
-        {"request": {"method": "POST", "path": "/api/v1/checkin", "token": "none", "body": {"game_id": "${gid}", "player_id": "p-aaaaaaaaaaaa", "player_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE", "display_name": "Falcão", "notice_version": 2}}, "status": 201, "save": {"ptok": "token"}},
-        {"ws_connect": "p", "bearer": "${ptok}", "hello": {"type": "hello", "game": {"id": "${gid}", "state": "ready"}, "status": {"live_game": "${gid}", "radio": "$absent"}, "me": {"player_id": "p-aaaaaaaaaaaa", "display_name": "Falcão", "status": "checked_in", "stale_token": false}, "positions": [], "events": [{"type": "player.checkin", "data": {"player": "p-aaaaaaaaaaaa"}}]}},
+        {"request": {"method": "POST", "path": "/api/v1/checkin", "token": "none", "body": {"game_id": "${gid}", "player_id": "p-aaaaaaaaaaaa", "player_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE", "display_name": "Falcão", "notice_version": 2}}, "status": 201, "json": {"house_rules": "$absent"}, "save": {"ptok": "token"}},
+        {"ws_connect": "p", "bearer": "${ptok}", "hello": {"type": "hello", "game": {"id": "${gid}", "state": "ready"}, "status": {"live_game": "${gid}", "radio": "$absent"}, "me": {"player_id": "p-aaaaaaaaaaaa", "display_name": "Falcão", "status": "checked_in", "stale_token": false, "house_rules": "$absent"}, "positions": [], "events": [{"type": "player.checkin", "data": {"player": "p-aaaaaaaaaaaa"}}]}},
         {"ws_connect": "r", "token": "read", "hello": {"type": "hello", "status": {"live_game": "${gid}", "radio": "up"}, "me": "$absent", "positions": "$absent"}},
         {"ws_connect": "g", "token": "gm", "hello": {"type": "hello", "me": "$absent"}},
         {"ws_connect": "bad", "bearer": "apt1.e30.AAAA", "close": 4401},

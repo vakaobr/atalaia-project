@@ -170,6 +170,17 @@ final class AppSettings {
   /// days: 0 keeps them until the player deletes them (the default).
   int sessionKeepDays = 0;
 
+  /// The player's own bleed-out time for the deploy screen's timer, in
+  /// seconds (1-1800; RFC player profile, PRF-11): used when neither the
+  /// game's mode nor the field's house rules give one, and labelled as the
+  /// player's own setting.
+  int timerBleedOutS = 300;
+
+  /// The phone controller's field default bleed-out time in seconds (the
+  /// Pi's `[checkin] bleed_out_s`, 1-1800; 0: none), sent to players as
+  /// `house_rules.bleed_out_s` (PRF-12).
+  int controllerBleedOutS = 0;
+
   /// The firmware release keys a phone controller trusts (slice S7c,
   /// decision PE24-96; the Pi's `[firmware] release_keys`): the public
   /// halves, standard base64 of 32 bytes, at most 8.
@@ -252,6 +263,8 @@ final class AppSettings {
     'notice_seen': noticeSeen,
     'share_position': sharePosition,
     'session_keep_days': sessionKeepDays,
+    'timer_bleed_out_s': timerBleedOutS,
+    'controller_bleed_out_s': controllerBleedOutS,
     'firmware_keys': firmwareKeys,
     'mode_keys': modeKeys,
     'controller_modes': controllerModes,
@@ -296,6 +309,18 @@ final class AppSettings {
           j['session_keep_days'] is int &&
               const [0, 30, 90, 365].contains(j['session_keep_days'])
           ? j['session_keep_days']! as int
+          : 0
+      ..timerBleedOutS =
+          j['timer_bleed_out_s'] is int &&
+              (j['timer_bleed_out_s']! as int) >= 1 &&
+              (j['timer_bleed_out_s']! as int) <= 1800
+          ? j['timer_bleed_out_s']! as int
+          : 300
+      ..controllerBleedOutS =
+          j['controller_bleed_out_s'] is int &&
+              (j['controller_bleed_out_s']! as int) >= 0 &&
+              (j['controller_bleed_out_s']! as int) <= 1800
+          ? j['controller_bleed_out_s']! as int
           : 0
       ..firmwareKeys = j.containsKey('firmware_keys')
           ? currentReleaseKeys([

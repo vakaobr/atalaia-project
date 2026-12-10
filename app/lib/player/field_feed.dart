@@ -289,6 +289,25 @@ class FieldFeed extends ChangeNotifier {
   /// The player's own check-in (a player token's stream only).
   Map<String, Object?>? me;
 
+  /// The field's house rules for the player's timer, as the controller's
+  /// `me` gave them (`house_rules`; RFC player profile, PRF-12): `{}` when
+  /// the field has none or its controller is older. Kept when a later
+  /// `checkin` message replaces [me] (that message carries none).
+  Map<String, Object?> houseRules = const {};
+
+  /// The field's bleed-out time in seconds, or null (1-1800 only).
+  int? get houseBleedOutS {
+    final v = houseRules['bleed_out_s'];
+    return v is int && v >= 1 && v <= 1800 ? v : null;
+  }
+
+  /// The game's public parameters as the stream gives them (`game.params`),
+  /// empty before a game.
+  Map<String, Object?> get gameParams {
+    final p = game?['params'];
+    return p is Map ? p.cast<String, Object?>() : const {};
+  }
+
   /// The positions this connection may see, by player id (ADR-P3-6).
   final positions = <String, Map<String, Object?>>{};
   final DateTime Function() _now;
@@ -439,7 +458,11 @@ class FieldFeed extends ChangeNotifier {
         for (final e in (m['events'] as List?) ?? const []) {
           if (e is Map<String, Object?>) _onEvent(e);
         }
-        if (m['me'] is Map) me = (m['me']! as Map).cast<String, Object?>();
+        if (m['me'] is Map) {
+          me = (m['me']! as Map).cast<String, Object?>();
+          final rules = me!['house_rules'];
+          houseRules = rules is Map ? rules.cast<String, Object?>() : const {};
+        }
         _setBranding(m['branding']);
         positions.clear();
         for (final p in (m['positions'] as List?) ?? const []) {

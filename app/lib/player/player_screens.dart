@@ -55,6 +55,7 @@ import '../protocol/checkin_poster.dart' show shortFingerprint;
 import '../security/bytes.dart';
 import '../session/deploy_screen.dart';
 import '../session/session_recorder.dart';
+import '../session/session_timer.dart';
 import '../session/sessions_screen.dart';
 import '../position/field_bounds.dart';
 import '../position/position_reporter.dart';
@@ -383,6 +384,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// The player's game session, kept on the phone (lib/session/): it reads
   /// the feed and sends nothing (PRF-13).
   late final SessionRecorder _recorder;
+  late final SessionTimer _timer;
   Timer? _clock;
   FieldBranding? _brand;
   TeamBranding _teams = TeamBranding.none;
@@ -625,6 +627,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
         fieldId: widget.link.field?.fieldId ?? 'link:${widget.link.base}',
       )
       ..addListener(_syncBuzzService);
+    final settings = AppScope.read(context).settings;
+    _timer = SessionTimer(
+      recorder: _recorder,
+      feed: feed,
+      ownBleedOutS: () => settings.timerBleedOutS,
+      vibrate: (p) => unawaited(services.device.vibrate(p)),
+      vibrateEnabled: () => settings.vibrateOnEvents,
+    );
     feed.addListener(_onFeed);
     // The buzzes for key game events (VB-1 to VB-9): live events only.
     final app = AppScope.read(context);
@@ -1037,6 +1047,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _beaconsTimer?.cancel();
     unawaited(_liveBuzz?.cancel());
     feed.removeListener(_onFeed);
+    _timer.dispose();
     _recorder
       ..removeListener(_syncBuzzService)
       ..dispose();
@@ -1080,6 +1091,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         ? null
                         : _DeployCard(
                             recorder: _recorder,
+                            timer: _timer,
                             feed: feed,
                             teams: _teams,
                           ),
@@ -1334,10 +1346,12 @@ class PlayerView extends StatelessWidget {
 class _DeployCard extends StatelessWidget {
   const _DeployCard({
     required this.recorder,
+    required this.timer,
     required this.feed,
     required this.teams,
   });
   final SessionRecorder recorder;
+  final SessionTimer timer;
   final FieldFeed feed;
   final TeamBranding teams;
 
@@ -1362,8 +1376,12 @@ class _DeployCard extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (_) =>
-                    DeployScreen(recorder: recorder, feed: feed, teams: teams),
+                builder: (_) => DeployScreen(
+                  recorder: recorder,
+                  feed: feed,
+                  timer: timer,
+                  teams: teams,
+                ),
               ),
             ),
           ),

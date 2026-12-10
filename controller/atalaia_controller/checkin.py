@@ -1059,11 +1059,23 @@ class Checkin:
         log.info("check-in: game %d, %s (%s)", game_id, pid, row["status"])  # never the name
         return self._token_answer(game, row, token, exp), created
 
+    def house_rules(self) -> dict[str, Any]:
+        """The field's rules for the player's own timer (RFC player profile, PRF-12): ``bleed_out_s`` from
+        ``[checkin] bleed_out_s``, none when it is 0. Advice only: nothing here changes a game."""
+        seconds = self.cfg.bleed_out_s
+        return {"bleed_out_s": seconds} if seconds else {}
+
+    def with_house_rules(self, out: dict[str, Any]) -> dict[str, Any]:
+        rules = self.house_rules()
+        if rules:
+            out["house_rules"] = rules
+        return out
+
     def _token_answer(self, game: dict[str, Any], row: dict[str, Any], token: str, exp: int) -> dict[str, Any]:
-        return {"game_id": game["id"], "player_id": row["player_id"], "token": token, "exp": exp,
+        return self.with_house_rules({"game_id": game["id"], "player_id": row["player_id"], "token": token, "exp": exp,
                 "status": row["status"], "team": self._team_name(game, row["team"]), "team_id": row["team"],
                 "squad": row["squad"], "role": row["role"], "position_share": self.share_in_force(row),
-                "app_binding": bindingfmt.state(row)}
+                "app_binding": bindingfmt.state(row)})
 
     def challenge(self) -> dict[str, Any]:
         """GET /api/v1/checkin/challenge: what a registering phone signs with its check-in (TKB-3)."""
@@ -1209,7 +1221,7 @@ class Checkin:
         if row["role"] == "marshal":
             out["marshal"] = self.my_marshal(viewer)
         out["settings"] = {k: v for k, v in self.settings().items() if k not in PLAYER_HIDDEN}
-        return out
+        return self.with_house_rules(out)
 
     def _check_declarations(self, items: Any, st: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(items, list):

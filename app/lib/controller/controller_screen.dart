@@ -113,6 +113,7 @@ class _ControllerScreenState extends State<ControllerScreen> {
         podName: _podName,
         firmwareKeys: app.settings.firmwareKeys,
         failoverMode: app.settings.failoverMode,
+        bleedOutS: app.settings.controllerBleedOutS,
         sync: app.settings.controllerSync,
         atak: app.settings.controllerAtak,
       ),
@@ -142,6 +143,14 @@ class _ControllerScreenState extends State<ControllerScreen> {
     final last = _shell.lastStart;
     if (_shell.running && last != null) {
       await _shell.restart(last.withFirmwareKeys(keys));
+    }
+  }
+
+  /// A new bleed-out house rule: a running controller restarts to take it.
+  Future<void> _bleedOutChanged(int seconds) async {
+    final last = _shell.lastStart;
+    if (_shell.running && last != null) {
+      await _shell.restart(last.withBleedOutS(seconds));
     }
   }
 
@@ -301,6 +310,8 @@ class _ControllerScreenState extends State<ControllerScreen> {
               SectionTitle(s.t('ctl.import')),
               ..._import(context, s),
             ],
+            SectionTitle(s.t('ctl.house')),
+            BleedOutTile(onChanged: _bleedOutChanged),
             SectionTitle(s.t('ctl.firmware')),
             FirmwareKeysTile(onChanged: _firmwareKeysChanged),
           ],

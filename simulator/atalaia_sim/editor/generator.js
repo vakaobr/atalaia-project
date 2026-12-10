@@ -540,6 +540,15 @@ function paramSpec(block) {
     return spec;
 }
 
+/**
+ * The standard setting `bleed_out_s` (the player's timer, RFC player profile PRF-12; modes/README.md "Standard
+ * parameters"): a whole number with its lowest and highest values inside 0-1800.
+ */
+function bleedOutOk(spec) {
+    return spec.type === 'int' && Number.isInteger(spec.min) && Number.isInteger(spec.max)
+        && spec.min >= 0 && spec.min <= spec.max && spec.max <= 1800;
+}
+
 /** YAML for a scalar: numbers and booleans as they are, text in double quotes (JSON's are YAML's). */
 function yamlValue(v) {
     return typeof v === 'string' ? JSON.stringify(v) : String(v);
@@ -611,6 +620,7 @@ export function generateManifest(info, nodeWs, fieldWs, scripts) {
             seen.add(name);
             const spec = paramSpec(block);
             if (!spec) problems.push({ key: 'problem_param_default', block: block.id, name });
+            else if (name === 'bleed_out_s' && !bleedOutOk(spec)) problems.push({ key: 'problem_param_bleed', block: block.id, name });
             else params.push([name, spec, translatedLabels(block)]);
         }
     }

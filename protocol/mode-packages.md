@@ -76,6 +76,8 @@ In this order, refusing at the first failure (the code in brackets is `PackageEr
 
 The controller then installs it through the same checks as an upload (`POST /api/v1/modes`: the manifest, the scripts loading in the core, never a built-in id).
 
+**Reserved parameter names.** `bleed_out_s` is a standard, optional parameter name (RFC player profile, decision PRF-12; [modes/README.md](../modes/README.md#standard-parameters)): the seconds a hit player may wait for a medic, read by the player's app for its timer. A package that declares it in `mode.yaml` declares an `int` whose `min` and `max` lie within 0-1800, or the manifest is refused (`bad_manifest`, as for any parameter schema that is wrong). It is an ordinary public parameter otherwise: it reaches nodes in the join's parameters only when the game sets it, and so reaches the app in the controller's game views as any public parameter does. No frame, event or manifest field is added; the signed manifest text above does not change.
+
 ## The registry index
 
 `index.json` (schema `registry/schema/index.schema.json`):
