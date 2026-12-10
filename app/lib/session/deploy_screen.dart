@@ -112,7 +112,11 @@ class _DeployScreenState extends State<DeployScreen> {
     if (widget.past == null) {
       var r = widget.recorder;
       if (r == null) {
-        r = SessionRecorder(_services.sessions, now: widget.now);
+        r = SessionRecorder(
+          _services.sessions,
+          now: widget.now,
+          onEnded: (s) => unawaited(_services.uploads.autoEnqueue(s)),
+        );
         _ownsRecorder = true;
         final kept = widget.resume;
         if (kept != null) r.resume(kept);

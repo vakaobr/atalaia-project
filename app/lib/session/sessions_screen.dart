@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /// "My games" (the sessions list): the game sessions this phone keeps (lib/session/), how
-/// long it keeps them, and a way to read or delete each. Nothing here is
-/// uploaded or sent (RFC increment 2: sessions are on the phone only).
+/// long it keeps them, a way to read or delete each, and the switch for
+/// uploading a finished game's session to the player's account by itself (off
+/// by default; never the track: RFC increment 10, PRF-16).
 library;
 
 import 'dart:async';
@@ -12,6 +13,8 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../l10n/strings.dart';
+import '../site/session_upload.dart';
+import '../storage/app_store.dart' show AppStore;
 import '../site/site_screens.dart' show siteMoment;
 import 'after_action_screen.dart';
 import 'deploy_screen.dart';
@@ -27,7 +30,10 @@ class SessionsScreen extends StatefulWidget {
 
 class _SessionsScreenState extends State<SessionsScreen> {
   late final SessionStore store = context.services.sessions;
+  late final SessionUploads uploads = context.services.uploads;
+  late final AppStore appStore = context.services.store;
   var _keep = 0;
+  var _auto = false;
   var _loaded = false;
 
   @override
@@ -39,9 +45,12 @@ class _SessionsScreenState extends State<SessionsScreen> {
   Future<void> _load() async {
     await store.load();
     final days = await store.keepDays();
+    final auto = (await appStore.loadSettings()).autoUploadSessions;
+    await uploads.load();
     if (mounted) {
       setState(() {
         _keep = days;
+        _auto = auto;
         _loaded = true;
       });
     }
@@ -91,7 +100,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('sessions.title'))),
       body: ListenableBuilder(
-        listenable: store,
+        listenable: Listenable.merge([store, uploads]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -119,6 +128,20 @@ class _SessionsScreenState extends State<SessionsScreen> {
                   await store.setKeepDays(d);
                 },
               ),
+            if (_loaded)
+              SwitchListTile(
+                key: const Key('sessions-auto-upload'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(s.t('sessions.auto_upload')),
+                subtitle: Text(s.t('sessions.auto_upload_hint')),
+                value: _auto,
+                onChanged: (on) async {
+                  setState(() => _auto = on);
+                  final settings = await appStore.loadSettings();
+                  settings.autoUploadSessions = on;
+                  await appStore.saveSettings(settings);
+                },
+              ),
             if (store.summaries.isEmpty) ...[
               const SizedBox(height: 16),
               Text(s.t('sessions.none'), key: const Key('sessions-none')),
@@ -143,6 +166,12 @@ class _SessionsScreenState extends State<SessionsScreen> {
                       }),
                       if (row.manual) s.t('sessions.manual_tag'),
                       if (!row.ended) s.t('deploy.not_ended'),
+                      if (uploads.stateOf(row.id).session ==
+                          UploadPhase.uploaded)
+                        s.t('sessions.uploaded')
+                      else if (uploads.stateOf(row.id).session ==
+                          UploadPhase.waiting)
+                        s.t('sessions.upload_waiting'),
                     ].join('\n'),
                   ),
                   isThreeLine: true,

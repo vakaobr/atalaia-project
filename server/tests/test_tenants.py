@@ -532,6 +532,60 @@ class SurfaceTests(HubCase):
         self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM player_profiles WHERE call_sign IS NOT NULL")), 0)
         self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM player_profiles WHERE call_sign = 'Lobo'")), 1)
 
+    async def test_uploaded_sessions_and_tracks_never_cross_fields(self) -> None:
+        """RFC 0000 increment 10: a session and its track live in the field's own schema. Another field's account
+        cannot read, replace or delete it by id, a list holds only this field's, the export and the erasure touch
+        this field only, and the retention a field sets is its own."""
+        ida, name_a, _ = await self.user(self.ta, "diario-a")
+        idb, name_b, _ = await self.user(self.tb, "diario-b")
+        token_a, token_b = await self.auth(self.a, name_a), await self.auth(self.b, name_b)
+        local = "11111111-2222-4333-8444-555555555555"
+        body = {"local_id": local, "started_at": "2026-12-01T10:00:00+00:00", "ended_at": "2026-12-01T11:00:00+00:00",
+                "entries": [{"kind": "self", "type": "hit", "at": 1}]}
+        ra = await self.a.post("/api/v1/me/sessions", headers=token_a, json=body)
+        rb = await self.b.post("/api/v1/me/sessions", headers=token_b, json=body)  # the same phone id: no clash
+        self.assertEqual((ra.status_code, rb.status_code), (201, 201), (ra.text, rb.text))
+        sid = ra.json()["id"]
+        track = {"points": [{"t": 1, "lat": 38.7, "lon": -9.1}]}
+        self.assertEqual((await self.a.put(f"/api/v1/me/sessions/{sid}/track", headers=token_a, json=track)).status_code, 200)
+        # B has no such session, with its own token or A's
+        for client, token in ((self.b, token_b), (self.b, token_a)):
+            self.assertIn((await client.get(f"/api/v1/me/sessions/{sid}", headers=token)).status_code, (401, 404))
+            self.assertIn((await client.put(f"/api/v1/me/sessions/{sid}/track", headers=token, json=track)).status_code,
+                          (401, 404))
+            self.assertIn((await client.delete(f"/api/v1/me/sessions/{sid}", headers=token)).status_code, (204, 401, 404))
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM personal_sessions")), 1)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM personal_session_tracks")), 1)
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM personal_session_tracks")), 0)
+        self.assertEqual(len((await self.b.get("/api/v1/me/sessions", headers=token_b)).json()["sessions"]), 1)
+        # The export holds this field's session and its track; erasure in A leaves B's alone.
+        r = await self.a.get("/api/v1/me/export", headers=token_a)
+        with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
+            self.assertEqual(len([n for n in zf.namelist() if n.endswith(".gpx")]), 1)
+        r = await self.b.get("/api/v1/me/export", headers=token_b)
+        with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
+            self.assertEqual([n for n in zf.namelist() if n.endswith(".gpx")], [])
+        r = await self.a.request("DELETE", "/api/v1/me", headers=token_a, json={"password": PASSWORD})
+        self.assertEqual(r.status_code, 204, r.text)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM personal_sessions")), 0)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM personal_session_tracks")), 0)
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM personal_sessions")), 1)
+
+    async def test_the_personal_retention_is_per_field(self) -> None:
+        for tenant, name, days in ((self.ta, "ret-a", 30), (self.tb, "ret-b", 365)):
+            uid, _, _ = await self.user(tenant, name)
+            await self.sql(tenant, "INSERT INTO field_profile_settings (field_id, personal_retention_days) "
+                                   f"SELECT id, {days} FROM fields")
+            await self.sql(tenant, "INSERT INTO personal_sessions (user_id, local_id, field_id, started_at, ended_at) "
+                                   f"SELECT '{uid}', gen_random_uuid(), id, now() - interval '100 days', "
+                                   "now() - interval '100 days' FROM fields")
+        out = io.StringIO()
+        await cli.run_purge(self.settings(), dry_run=False, out=out)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM personal_sessions")), 0)  # A keeps 30 days
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM personal_sessions")), 1)  # B keeps a year
+        for tenant in (self.ta, self.tb):  # the class shares its hub: leave nothing for the next test
+            await self.sql(tenant, "DELETE FROM personal_sessions")
+            await self.sql(tenant, "DELETE FROM field_profile_settings")
     async def test_stats_and_achievements_never_cross_fields(self) -> None:
         """RFC 0000 increment 11: each field's schema has its own stats, ledger and achievements; a game counted in A
         counts nothing in B, even for an account of the same name holding the same player id there."""

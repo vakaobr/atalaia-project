@@ -69,6 +69,12 @@ Cada conta pode ter um **perfil de jogador** opcional (`/staff/account/profile`,
 
 O perfil está no acesso e na exportação de dados pessoais de quem joga (`player_profile.json` e o ficheiro da fotografia), é apagado quando a conta é apagada e não faz parte da exportação do campo (é da própria pessoa).
 
+### Jogos e trajetos enviados por quem joga
+
+Quem joga pode enviar um jogo terminado, e por uma ação separada o seu próprio trajeto, para a sua conta (**A minha conta** na vista pós-ação da app). É o diário privado da pessoa: **nenhuma página da equipa e nenhuma rota da API o mostra à equipa**, e nunca alimenta uma estatística, uma conquista nem uma classificação. O site liga um jogo enviado ao jogo sincronizado do próprio campo quando o identificador de jogador da pessoa no campo aparece nos eventos (mesmo número de jogo no rádio, início com diferença até 10 minutos), e di-lo à pessoa; senão espera até o controlador ter sincronizado o jogo.
+
+**Retenção.** Um jogo enviado e o seu trajeto ficam até a pessoa os apagar, no máximo a **retenção pessoal** do campo: 365 dias depois de o jogo acabar, salvo se definir outra (30 a 3653). Define-se com `PUT /api/v1/fields/<campo>/profile-settings` (`{"personal_retention_days": 180}`; `admin`, sessão TOTP; o `gm` pode lê-la com `GET`); um valor mais curto aplica-se na limpeza noturna seguinte, e um jogo mais antigo do que o valor é recusado no envio. Indique o valor no aviso de privacidade (a secção 7 do modelo tem o **[ESCOLHA DO CAMPO]**). Os envios de uma pessoa são apagados com a sua conta. Estão no acesso e na exportação dos dados da própria pessoa, e na **exportação de dados do seu campo** (os ficheiros `personal_sessions` e `personal_session_tracks`), como diz o aviso de privacidade: trate essa exportação como dados pessoais.
+
 ## As definições do campo
 
 A administração do campo (`admin`) abre **Definições** em `/staff/fields/<campo>/settings` (a ligação **Definições** nas secções do campo, ou em `/staff/`). Cada secção guarda-se à parte, e um valor recusado é explicado e nada dele fica guardado.

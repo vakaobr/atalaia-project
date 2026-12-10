@@ -14,6 +14,27 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Upload a game session, and by its own button the track, to the player's account** (draft RFC "player profile, game
+  session and after-action", increment 10; PRF-16, PRF-21; UPL-1 to UPL-12). A finished game's after-action view gains
+  **My account**: *Upload to my account* sends the summary, the player's own entries and the events the phone saw (never the
+  replica, the phone's field id or a track); *Upload my track* is a **separate button**, enabled once the game is on the
+  account, with a confirmation; *Remove from my account* deletes the site's copy only. Uploads **work offline**: a queue in
+  the app's storage tries at once and again after 1, 2, 4 ... minutes up to an hour (never by itself sooner than a minute,
+  *Try now* goes at once), holds an item while the sign-in is over, shows a refusal in words and survives a restart. A
+  **switch in My games uploads each finished game's session by itself: off by default, and it never sends a track** (tested
+  with a fake site: no request touches a track, no body holds a coordinate). On the site server: migration
+  `0034_personal_sessions` (`personal_sessions`, `personal_session_tracks`, `field_profile_settings`); `POST`, `GET`
+  and `DELETE /api/v1/me/sessions`, `PUT`/`DELETE /api/v1/me/sessions/{id}/track` (2 MiB and 20,000 points, no heart rate)
+  and `GET`/`PUT /api/v1/fields/{field}/profile-settings` (the field's **personal retention**, 365 days by default, 30-3653).
+  The server **matches** an upload to its own synced game by the radio game id, a start within 10 minutes and the account's
+  player id in the game's events (again when the game syncs later); the recorded view of a game is always its own, and an
+  uploaded diary never feeds a statistic. Access (`personal_sessions` in `/me/data`), export (`personal_sessions.json`, a
+  GPX and a JSON per track), erasure, the retention purge, the account merge, the field's data export and hosted isolation
+  follow how `player_profiles` did it; staff pages and routes never show a session. Shared vectors
+  `protocol/vectors/session_upload.json`, JSON Schema `server/schemas/session-upload-v1.schema.json`; texts in pt-PT, en, de
+  and zh-TW; manuals en and pt (player, site administration); one sentence of the privacy notice templates names the
+  automatic switch. Tested on a computer only, not on a phone.
+
 - **Player stats and achievements from recorded games** (draft RFC "player profile, game session and after-action",
   increment 11; PRF-22, PRF-23, PRF-25, STS-1 to STS-16; migration `0035_player_stats`, which follows
   `0034_personal_sessions`). The site server counts a player's **lifetime stats** once a synced game has ended, from the

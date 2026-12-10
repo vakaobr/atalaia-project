@@ -56,12 +56,13 @@ from pathlib import Path
 from dataclasses import dataclass
 from typing import Any, Callable, IO, Optional
 
-from sqlalchemy import Select, and_, select, union
+from sqlalchemy import Select, and_, or_, select, union
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import __version__
 from .atak_models import AtakCa, AtakCert
 from .history_models import FieldHistorySettings, FieldPreset, FieldScenario, FieldScenarioRevision, GameScoreSample
+from .profile_models import FieldProfileSettings, PersonalSession, PersonalSessionTrack
 from .models import (AuditLog, BrandingImage, GameResult, ChronoReading, ChronoReject, ChronoViolation, Club, ClubMember,
                      ClubReport, Consent, Controller, ExternalGameLink, Field, FieldApiKey, FieldPlayerId, FieldTeam,
                      Game, GameEvent, GameNode, GameNodeScore, GameRegistration, MarshalKey, NoticeRecord, PlatformLink,
@@ -159,6 +160,19 @@ def _notice_records(fid: uuid.UUID, hosted: bool) -> Any:
     return None if hosted else NoticeRecord.user_id.in_(_account_ids(fid))
 
 
+def _personal_sessions(fid: uuid.UUID, hosted: bool) -> Any:
+    """The sessions players uploaded (RFC 0000 increment 10): in the notice, the field's data export includes them
+    (no staff page does). On a single-field server: the field's, and those with no field of an account of the
+    field."""
+    return None if hosted else or_(PersonalSession.field_id == fid, and_(
+        PersonalSession.field_id.is_(None), PersonalSession.user_id.in_(_account_ids(fid))))
+
+
+def _session_tracks(fid: uuid.UUID, hosted: bool) -> Any:
+    where = _personal_sessions(fid, hosted)
+    return None if where is None else PersonalSessionTrack.session_id.in_(select(PersonalSession.id).where(where))
+
+
 def _audit(fid: uuid.UUID, hosted: bool) -> Any:
     if hosted:
         return None
@@ -231,6 +245,9 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("atak_certs", _t(AtakCert), {}, _field(AtakCert.field_id)),
     Dataset("branding_images", _t(BrandingImage), {"data": "the image itself: fetch it from the field's pages"},
             _images),
+    Dataset("personal_sessions", _t(PersonalSession), {}, _personal_sessions),
+    Dataset("personal_session_tracks", _t(PersonalSessionTrack), {}, _session_tracks),
+    Dataset("field_profile_settings", _t(FieldProfileSettings), {}, _field(FieldProfileSettings.field_id)),
     Dataset("audit_log", _t(AuditLog), {"ip_address": "an address (ADR-P4-8)"}, _audit),
     Dataset("clubs", _t(Club), {}, _all, hosted_only=True),
     Dataset("club_members", _t(ClubMember), {}, _all, hosted_only=True),

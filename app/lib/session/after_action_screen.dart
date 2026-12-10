@@ -34,6 +34,7 @@ import '../branding/branded.dart' show teamLabel;
 import '../branding/field_branding.dart';
 import '../l10n/strings.dart';
 import '../prop/game_timer.dart';
+import '../site/session_upload_view.dart';
 import '../ui/widgets.dart';
 import 'after_action.dart';
 import 'deploy_screen.dart' show EntryTile;
@@ -296,6 +297,7 @@ class _AfterActionViewState extends State<AfterActionView> {
             track: session.trackPoints,
             callSign: _callSign,
           ),
+        if (session.ended) UploadSection(session),
         SectionTitle(s.t('deploy.timeline')),
         Text(
           s.t('aar.timeline_hint'),

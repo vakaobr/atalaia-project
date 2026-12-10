@@ -655,12 +655,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _planSeen = feed.mapFeatures;
       unawaited(plan.load(streamFeatures: _planSeen));
     }
-    _recorder = SessionRecorder(services.sessions)
-      ..attach(
-        feed,
-        fieldId: widget.link.field?.fieldId ?? 'link:${widget.link.base}',
-      )
-      ..addListener(_syncBuzzService);
+    _recorder =
+        SessionRecorder(
+            services.sessions,
+            onEnded: (s) => unawaited(services.uploads.autoEnqueue(s)),
+          )
+          ..attach(
+            feed,
+            fieldId: widget.link.field?.fieldId ?? 'link:${widget.link.base}',
+          )
+          ..addListener(_syncBuzzService);
     final here = services.location;
     if (here != null && widget.link.field != null) {
       _track = TrackRecorder(

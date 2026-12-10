@@ -1,0 +1,630 @@
+{
+  "_doc": "Known answers for the body of a game session upload (draft RFC 'player profile, game session and after-action', increment 10; PRF-16, PRF-21, UPL-*). Each case: the session as the app keeps it (its JSON), the body of POST /api/v1/me/sessions the app must send for it (never a track), and, when the session has a track, the body of PUT /api/v1/me/sessions/{id}/track (or null when no point can be sent): what the server would refuse is left out, a heart rate never goes. The app's builders (app/lib/site/session_upload.dart) are checked against it by test/site/session_upload_test.dart; the site server (server/atalaia_server/api/personal_sessions.py) accepts every upload and track body here and refuses every one of `invalid_uploads` and `invalid_tracks` with 422 (server/tests/test_personal_sessions.py). Times in upload bodies are shifted by the server's test so that they are recent.",
+  "cases": [
+    {
+      "name": "a game at a field",
+      "session": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "field_id": "campo-norte",
+        "game_id": 4242,
+        "game_name": "Domingo à Noite",
+        "mode_id": "org.atalaia.domination",
+        "team": "red",
+        "manual": false,
+        "started_at": 1796914800000,
+        "ended_at": 1796916185000,
+        "kit": {
+          "replica_id": "r1",
+          "replica_name": "M4 do Zé"
+        },
+        "totals": {
+          "red": 120,
+          "blue": 90
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p-abcdefghijkl",
+              "amount": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915500000,
+            "game_ms": 700000,
+            "team": "red"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915600000,
+            "note": "Fui apanhado na ponte"
+          },
+          {
+            "kind": "recorded",
+            "type": "player.respawn",
+            "at": 1796915700000,
+            "game_ms": 900000
+          }
+        ]
+      },
+      "upload": {
+        "local_id": "11111111-1111-4111-8111-111111111111",
+        "started_at": "2026-12-10T15:00:00.000Z",
+        "ended_at": "2026-12-10T15:23:05.000Z",
+        "title": "Domingo à Noite",
+        "game_radio_id": 4242,
+        "summary": {
+          "game_name": "Domingo à Noite",
+          "manual": false,
+          "mode_id": "org.atalaia.domination",
+          "team": "red",
+          "totals": {
+            "red": 120,
+            "blue": 90
+          },
+          "recorded": 2,
+          "self": 2
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p-abcdefghijkl",
+              "amount": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915500000,
+            "game_ms": 700000,
+            "team": "red"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915600000,
+            "note": "Fui apanhado na ponte"
+          },
+          {
+            "kind": "recorded",
+            "type": "player.respawn",
+            "at": 1796915700000,
+            "game_ms": 900000
+          }
+        ]
+      },
+      "track": null
+    },
+    {
+      "name": "a game by hand",
+      "session": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "game_name": "Jogo no quintal",
+        "manual": true,
+        "started_at": 1796914800000,
+        "ended_at": 1796915400000,
+        "entries": [
+          {
+            "kind": "self",
+            "type": "healed",
+            "at": 1796914900000,
+            "game_ms": 100000
+          }
+        ]
+      },
+      "upload": {
+        "local_id": "22222222-2222-4222-8222-222222222222",
+        "started_at": "2026-12-10T15:00:00.000Z",
+        "ended_at": "2026-12-10T15:10:00.000Z",
+        "title": "Jogo no quintal",
+        "summary": {
+          "game_name": "Jogo no quintal",
+          "manual": true,
+          "recorded": 0,
+          "self": 1
+        },
+        "entries": [
+          {
+            "kind": "self",
+            "type": "healed",
+            "at": 1796914900000,
+            "game_ms": 100000
+          }
+        ]
+      },
+      "track": null
+    },
+    {
+      "name": "what the server would refuse is left out",
+      "session": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "field_id": "campo-norte",
+        "game_id": 70000,
+        "game_name": "  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  ",
+        "started_at": 1796914800000,
+        "ended_at": 1796915100000,
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "bad type!",
+            "at": 1796914801000
+          },
+          {
+            "kind": "recorded",
+            "type": "score.delta",
+            "at": 1796914802000,
+            "game_ms": -5,
+            "team": "tttttttttttttttttttttttttttttttttttttttt",
+            "node": 70000,
+            "data": {
+              "k0": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k3": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k4": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k5": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k6": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k7": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k8": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k9": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k29": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k30": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k31": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k32": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k33": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k34": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k35": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k36": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k37": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k38": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k39": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k40": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k41": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k42": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k43": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k44": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k45": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k46": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k47": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k48": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k49": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k50": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k51": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k52": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k53": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k54": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k55": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k56": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k57": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k58": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "k59": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          },
+          {
+            "kind": "recorded",
+            "type": "flag.capture",
+            "at": 1796914803000,
+            "game_ms": 3000,
+            "team": "blue",
+            "node": 0
+          }
+        ]
+      },
+      "upload": {
+        "local_id": "33333333-3333-4333-8333-333333333333",
+        "started_at": "2026-12-10T15:00:00.000Z",
+        "ended_at": "2026-12-10T15:05:00.000Z",
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "summary": {
+          "game_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "manual": false,
+          "recorded": 3,
+          "self": 0
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "score.delta",
+            "at": 1796914802000
+          },
+          {
+            "kind": "recorded",
+            "type": "flag.capture",
+            "at": 1796914803000,
+            "game_ms": 3000,
+            "team": "blue",
+            "node": 0
+          }
+        ]
+      },
+      "track": null
+    },
+    {
+      "name": "the track: only what the server keeps",
+      "session": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "field_id": "campo-norte",
+        "game_id": 4242,
+        "game_name": "Domingo à Noite",
+        "mode_id": "org.atalaia.domination",
+        "team": "red",
+        "manual": false,
+        "started_at": 1796914800000,
+        "ended_at": 1796916185000,
+        "kit": {
+          "replica_id": "r1",
+          "replica_name": "M4 do Zé"
+        },
+        "totals": {
+          "red": 120,
+          "blue": 90
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p-abcdefghijkl",
+              "amount": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915500000,
+            "game_ms": 700000,
+            "team": "red"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915600000,
+            "note": "Fui apanhado na ponte"
+          },
+          {
+            "kind": "recorded",
+            "type": "player.respawn",
+            "at": 1796915700000,
+            "game_ms": 900000
+          }
+        ],
+        "track_on": true,
+        "track": [
+          {
+            "t": 1796914805000,
+            "lat": 38.70000004,
+            "lon": -9.10000006,
+            "acc": 4.5,
+            "alt": 30.25,
+            "level": 0,
+            "hr": 120
+          },
+          {
+            "t": 1796914810000,
+            "lat": 38.7001,
+            "lon": -9.1001
+          },
+          {
+            "t": 1796914815000,
+            "beacon": "1:2",
+            "room": "Sala 3",
+            "level": 1
+          },
+          {
+            "t": 1796914820000,
+            "beacon": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "t": 1796914825000,
+            "lat": 95.0,
+            "lon": 0.0
+          },
+          {
+            "t": 1796914830000,
+            "lat": 38.7002,
+            "lon": -9.1002,
+            "acc": -1.0,
+            "alt": 200000.0,
+            "level": 999,
+            "room": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+          }
+        ]
+      },
+      "upload": {
+        "local_id": "11111111-1111-4111-8111-111111111111",
+        "started_at": "2026-12-10T15:00:00.000Z",
+        "ended_at": "2026-12-10T15:23:05.000Z",
+        "title": "Domingo à Noite",
+        "game_radio_id": 4242,
+        "summary": {
+          "game_name": "Domingo à Noite",
+          "manual": false,
+          "mode_id": "org.atalaia.domination",
+          "team": "red",
+          "totals": {
+            "red": 120,
+            "blue": 90
+          },
+          "recorded": 2,
+          "self": 2
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p-abcdefghijkl",
+              "amount": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915500000,
+            "game_ms": 700000,
+            "team": "red"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915600000,
+            "note": "Fui apanhado na ponte"
+          },
+          {
+            "kind": "recorded",
+            "type": "player.respawn",
+            "at": 1796915700000,
+            "game_ms": 900000
+          }
+        ]
+      },
+      "track": {
+        "points": [
+          {
+            "t": 1796914805000,
+            "lat": 38.7,
+            "lon": -9.1000001,
+            "acc": 4.5,
+            "alt": 30.25,
+            "level": 0
+          },
+          {
+            "t": 1796914810000,
+            "lat": 38.7001,
+            "lon": -9.1001
+          },
+          {
+            "t": 1796914815000,
+            "level": 1,
+            "beacon": "1:2",
+            "room": "Sala 3"
+          },
+          {
+            "t": 1796914830000,
+            "lat": 38.7002,
+            "lon": -9.1002
+          }
+        ]
+      }
+    },
+    {
+      "name": "a track with nothing to send",
+      "session": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "game_name": "Jogo no quintal",
+        "manual": true,
+        "started_at": 1796914800000,
+        "ended_at": 1796915400000,
+        "entries": [
+          {
+            "kind": "self",
+            "type": "healed",
+            "at": 1796914900000,
+            "game_ms": 100000
+          }
+        ],
+        "track_on": true,
+        "track": [
+          {
+            "t": 1796914800001,
+            "lat": 95.0,
+            "lon": 0.0
+          }
+        ]
+      },
+      "upload": {
+        "local_id": "22222222-2222-4222-8222-222222222222",
+        "started_at": "2026-12-10T15:00:00.000Z",
+        "ended_at": "2026-12-10T15:10:00.000Z",
+        "title": "Jogo no quintal",
+        "summary": {
+          "game_name": "Jogo no quintal",
+          "manual": true,
+          "recorded": 0,
+          "self": 1
+        },
+        "entries": [
+          {
+            "kind": "self",
+            "type": "healed",
+            "at": 1796914900000,
+            "game_ms": 100000
+          }
+        ]
+      },
+      "track": null
+    }
+  ],
+  "invalid_uploads": [
+    {
+      "reason": "a track in the session upload",
+      "change": {
+        "track": [
+          {
+            "t": 1,
+            "lat": 1.0,
+            "lon": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "reason": "points in the session upload",
+      "change": {
+        "points": []
+      }
+    },
+    {
+      "reason": "an unknown self-reported type",
+      "change": {
+        "entries": [
+          {
+            "kind": "self",
+            "type": "kill_streak",
+            "at": 1
+          }
+        ]
+      }
+    },
+    {
+      "reason": "a heart rate in an entry",
+      "change": {
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "x",
+            "at": 1,
+            "hr": 80
+          }
+        ]
+      }
+    },
+    {
+      "reason": "a time without a zone",
+      "change": {
+        "started_at": "2026-12-10T10:00:00"
+      }
+    },
+    {
+      "reason": "a radio id out of range",
+      "change": {
+        "game_radio_id": 70000
+      }
+    },
+    {
+      "reason": "a title over 60 characters",
+      "change": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "reason": "a note over 200 characters",
+      "change": {
+        "entries": [
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1,
+            "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid_tracks": [
+    {
+      "reason": "a heart rate",
+      "points": [
+        {
+          "t": 1,
+          "lat": 1.0,
+          "lon": 1.0,
+          "hr": 80
+        }
+      ]
+    },
+    {
+      "reason": "a latitude without a longitude",
+      "points": [
+        {
+          "t": 1,
+          "lat": 1.0
+        }
+      ]
+    },
+    {
+      "reason": "a latitude out of range",
+      "points": [
+        {
+          "t": 1,
+          "lat": 91.0,
+          "lon": 1.0
+        }
+      ]
+    },
+    {
+      "reason": "no place",
+      "points": [
+        {
+          "t": 1
+        }
+      ]
+    },
+    {
+      "reason": "no points",
+      "points": []
+    },
+    {
+      "reason": "an unknown key",
+      "points": [
+        {
+          "t": 1,
+          "lat": 1.0,
+          "lon": 1.0,
+          "speed": 3
+        }
+      ]
+    }
+  ]
+}

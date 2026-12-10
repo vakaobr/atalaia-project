@@ -33,10 +33,11 @@ from atalaia_server.services import stats as svc
 from atalaia_server.stats_models import COUNTERS
 
 from .base import PASSWORD, AppTestCase
-from .test_sync import GAME, SyncTestCase, adjustment, envelope, event
+from .test_sync import GAME, META, SyncTestCase, adjustment, envelope, event
 
 A, B, C = "p-aaaaaaaaaaaa", "p-bbbbbbbbbbbb", "p-cccccccccccc"  # the field's pseudonymous ids (A and B have accounts)
 NOBODY = "p-zzzzzzzzzzzz"
+META_STARTED = META["started_at"]  # when the synced game started, to the second
 
 
 def ev(eid: int, etype: str, team: Optional[str] = None, **data: Any) -> dict[str, Any]:
@@ -294,6 +295,48 @@ class SelfReportedNeverCountsTests(StatsTestCase):
         self.assertEqual(await self.stats(self.ua), before)
         self.assertEqual(await self.earned(self.ua), {"first_game"})
         self.assertTrue(noted)
+
+    async def test_an_uploaded_personal_session_changes_no_counter_and_earns_nothing(self) -> None:
+        """RFC 0000 increments 10 and 11 together: a real session uploaded through ``POST /me/sessions``, with entries the
+        player noted down (and the events the phone saw), matched to the very game that is then counted, moves no counter,
+        no ledger row and no achievement, however often the game is counted again."""
+        await self.play()
+        stats_before, earned_before = await self.stats(self.ua), await self.earned(self.ua)
+        ledger_before = await self.fetch("SELECT user_id, game, contribution FROM player_stat_games ORDER BY user_id")
+        api_before = (await self.api(self.name_a, "/api/v1/me/stats")).json()
+        ach_before = (await self.api(self.name_a, "/api/v1/me/achievements")).json()
+        self.assertEqual(earned_before, {"first_game", "first_win", "first_vip"})
+
+        started = datetime.fromtimestamp(META_STARTED, timezone.utc)
+        noted = [{"kind": "self", "type": t, "at": 1_792_000_200_000 + i, "data": {"count": 100, "amount": 500}}
+                 for i, t in enumerate(("hit", "kill", "note", "healed", "respawned"))]
+        seen = [{"kind": "recorded", "type": t, "at": 1_792_000_100_000 + 1000 * i, "game_ms": 1000 * (i + 1), "team": "red", "data": {"player": A, "amount": 500}}
+                for i, t in enumerate(("medic.heal", "player.respawn", "vip.extracted", "money.collected"))]
+        body = {"local_id": str(uuid.uuid4()), "started_at": started.isoformat(),
+                "ended_at": (started + timedelta(minutes=50)).isoformat(), "title": "Diario",
+                "game_radio_id": GAME["game_id"], "player_id": A,
+                "summary": {"game_name": "Domingo", "team": "red", "totals": {"red": 99, "blue": 0}},
+                "entries": noted + seen}
+        r = await self.api(self.name_a, "/api/v1/me/sessions", "POST", json=body)
+        self.assertEqual(r.status_code, 201, r.text)
+        self.assertTrue(r.json()["matched"], r.text)  # the diary is tied to the game the counters came from
+        self.assertEqual(await self.count("personal_sessions"), 1)
+
+        # Count the game again in every way it can be: directly, by a re-sync, and by a late event of someone else.
+        async with self.app.state.sessionmaker() as db:
+            game_id = (await self.fetch("SELECT id FROM games"))[0]["id"]
+            await svc.count_game(db, game_id)
+            await db.commit()
+        await self.events([checkin(1, A, "red")] + PLAY[1:] + [end(99)])
+        await self.api(self.name_a, "/api/v1/me/sessions")  # listing re-matches a session
+
+        self.assertEqual(await self.stats(self.ua), stats_before)
+        self.assertEqual(await self.earned(self.ua), earned_before)
+        self.assertEqual(await self.fetch("SELECT user_id, game, contribution FROM player_stat_games ORDER BY user_id"),
+                         ledger_before)
+        self.assertEqual((await self.api(self.name_a, "/api/v1/me/stats")).json(), api_before)
+        self.assertEqual((await self.api(self.name_a, "/api/v1/me/achievements")).json(), ach_before)
+        self.assertEqual(await self.count("player_stats"), 2)
 
     async def test_the_counting_reaches_no_table_of_self_reported_entries(self) -> None:
         source = inspect.getsource(svc) + inspect.getsource(achievements)
