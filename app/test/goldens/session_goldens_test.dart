@@ -283,7 +283,9 @@ void main() {
     ) async {
       await phone(tester, height: 1000);
       final h = harness(language: lang, location: FakeLocation());
-      await tester.pumpWidget(h.app(home: const DeployScreen()));
+      // A fixed clock: the elapsed time on screen must not depend on the machine's speed.
+      final clock = Clock();
+      await tester.pumpWidget(h.app(home: DeployScreen(now: clock.call)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('deploy-start')));
       await tester.pumpAndSettle();
