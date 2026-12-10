@@ -34,6 +34,9 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ### Details
 
+- **The test server and the live demo are back** (2026-12-10): the project page's notice and the README line saying
+  they were offline are removed (`header.server_notice` is empty again, so the notice is hidden).
+
 - **The project page says the test server is away.** Every page, in the five languages, and the README say that the test
   server and the live demo (tests.atalaia-project.link, demo.atalaia-project.link) are offline until about 3 December 2026
   while the maintainer is travelling (`header.server_notice`; emptied on return, it is hidden).
