@@ -28,6 +28,7 @@ import '../platform/services.dart' show PhotoSources;
 import '../ui/widgets.dart';
 import 'site_client.dart';
 import 'site_screens.dart' show siteError, siteMoment;
+import 'stats_screen.dart';
 
 /// The photo's details as the server keeps it.
 final class ProfilePhotoInfo {
@@ -363,6 +364,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                 kind: NoticeKind.warning,
                 key: const Key('profile-cleared'),
               ),
+            ..._statsSection(s),
             ..._callSignSection(s, p),
             ..._photoSection(s, p),
             ..._switchSection(s, p),
@@ -371,6 +373,37 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
       ),
     );
   }
+
+  /// The stats and achievements the site server counted from recorded games
+  /// (RFC 0000 increment 11): two screens of their own.
+  List<Widget> _statsSection(Strings s) => [
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        OutlinedButton.icon(
+          key: const Key('profile-open-stats'),
+          icon: const Icon(Icons.bar_chart),
+          label: Text(s.t('stats.open')),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PlayerStatsScreen(session: widget.session),
+            ),
+          ),
+        ),
+        OutlinedButton.icon(
+          key: const Key('profile-open-achievements'),
+          icon: const Icon(Icons.emoji_events_outlined),
+          label: Text(s.t('ach.open')),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PlayerAchievementsScreen(session: widget.session),
+            ),
+          ),
+        ),
+      ],
+    ),
+  ];
 
   List<Widget> _callSignSection(Strings s, PlayerProfile p) => [
     SectionTitle(s.t('profile.cs_title')),

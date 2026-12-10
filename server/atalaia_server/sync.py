@@ -43,7 +43,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import chrono_registry, history_share, quotas
 from .models import Controller, FieldApiKey, Game, GameEvent, GameNode, GameNodeScore
-from .services import history, registration
+from .services import history, registration, stats
 
 MAX_LIVE_KEYS = 2  # a field's live API keys: the old one and the new one during a rotation
 
@@ -187,6 +187,7 @@ async def _games(db: AsyncSession, caller: Caller, body: dict[str, Any]) -> dict
                                                           row[1])
     if row[1] == "ended":
         await registration.erase_numbers(db, row[0])  # the game is over: no copy of a number stays (LEG-5)
+        await stats.count_game(db, row[0])  # the players' lifetime stats, counted again by difference (PRF-22)
     return answer
 
 
@@ -200,9 +201,12 @@ async def _events(db: AsyncSession, caller: Caller, body: dict[str, Any]) -> dic
     stmt = insert(GameEvent).values(list(unique.values())).on_conflict_do_nothing(
         index_elements=["game", "node_id", "seq", "game_time_ms", "event_type"]).returning(GameEvent.id)
     inserted = len((await db.execute(stmt)).all())
-    if any(e["type"] == "game.end" for e in body["events"]) and game.state != "ended":
+    ends = any(e["type"] == "game.end" for e in body["events"])
+    if ends and game.state != "ended":
         await db.execute(update(Game).where(Game.id == game.id).values(state="ended", updated_at=func.now()))
         await registration.erase_numbers(db, game.id)
+    if inserted and (ends or game.state == "ended"):  # an ended game's late events change its players' stats (PRF-22)
+        await stats.count_game(db, game.id)
     return {"acked_id": body["events"][-1]["id"], "inserted": inserted, "duplicates": len(rows) - inserted}
 
 

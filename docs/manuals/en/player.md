@@ -391,6 +391,13 @@ After you log in, tap **My player profile**. It is optional, and nothing in a ga
 
 The staff page `/staff/account/profile` (linked from **Account**) does the same in a browser.
 
+### Your stats and achievements
+
+On **My player profile**, two buttons lead to **My stats** and **My achievements**. They are optional too.
+
+- **Stats** are counted by the site server **from what the game recorded**, once a game has ended and the field has synced it: games played, wins, losses and draws, time played, respawns, heals received, tags lost and recovered, VIP extractions, money collected and deposited, chrono passes. **What you note down in a game session on your phone is never counted**, here or in the achievements. The counters keep no game and no event, so they stay until you **reset** them (a button, after a confirmation) or erase your account, longer than the 90 days the game history is kept. A game that ended before a reset is not counted again.
+- **Achievements** are earned from those stats by rules written in the open (first game, 10, 50 and 100 games, first win, never respawning in a game that had respawns, and so on). Each shows what is missing and when you earned it. Other signed-in accounts on this site server see the ones you do not **hide**, and only while you have a call sign; they never see your counters.
+
 ### Your game history
 
 After you log in, tap **Game history** to see the games you played, newest first. Tap a game for its scores, the winner and your own events. The app keeps nothing: it asks the site each time. The same housekeeping events are left out of a game's list there too.

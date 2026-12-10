@@ -99,6 +99,9 @@ SKIPPED: dict[str, str] = {
     "hub_share_links": "a hosted hub's link between a person's accounts (SVX-2): meaningful only on that hub",
     "player_profiles": "the persons' own: a call sign, switches and photo are personal data, GET /api/v1/me/data (RFC 0000)",
     "profile_photos": "the persons' own photos: GET /api/v1/me/export",
+    "player_stats": "the persons' own lifetime counters, counted from recorded games: GET /api/v1/me/data (RFC 0000)",
+    "player_stat_games": "the per-game ledger behind a person's counters: GET /api/v1/me/data (RFC 0000)",
+    "player_achievements": "the persons' own achievements: GET /api/v1/me/data (RFC 0000)",
     "chrono_copy_revocations": "notes telling the field's controllers to drop copies of other fields' records (PRIV-5): transient, no account in them",
 }
 # Left out on a single-field server, exported in hosted mode where the whole schema is the field's.

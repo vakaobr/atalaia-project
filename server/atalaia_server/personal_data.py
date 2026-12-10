@@ -46,6 +46,7 @@ What holds personal data now (plan phases 10-12):
 | the remote GM's audit rows (plan phase 19: ``remote_gm_command``, ``remote_gm_denied``) | in the audit log as every other action | as every other audit row: kept without the person's addresses | 36 months, as the audit log |
 | ``player_profiles``, ``profile_photos`` (RFC 0000 increment 9, PRO-*) | the call sign, the kudos and leaderboard switches, the achievements the person hides and whether staff cleared a call sign (``player_profile.json``); the photo's details in it, and the image itself in the ZIP (``player_profile_photo.png``, ``.jpg`` or ``.webp``) | deleted | (with the account: the rows cascade) |
 | ``personal_sessions``, ``personal_session_tracks`` (RFC 0000 increment 10, UPL-*) | the game sessions the person uploaded to their account, with their entries (``personal_sessions.json``) and, only if they uploaded it by their own action, the track (``personal_sessions/<id>.gpx`` for the GPS points and ``<id>.track.json`` for every point, beacons included). Staff pages never show them; the field's data export holds them | deleted | the field's personal retention after the session ended (365 days by default, ``field_profile_settings``); the track with its session; the account's own deletion at any time |
+| ``player_stats``, ``player_stat_games``, ``player_achievements`` (RFC 0000 increment 11, STS-*) | the lifetime counters, the per-game contributions still held and the achievements earned (``stats.json``, ``achievements.json``); counted from ended games' synced events only, never from what the person noted down | deleted | the counters and achievements until the account is erased or the person resets the counters (no event and no game id in them, so beyond the 90-day history); a per-game contribution with its game at the history retention |
 | ``atak_certs`` (Phase 4 follow-up FU5) | the ATAK certificates the person holds: device, field, dates, whether positions, last connection (``atak_certificates.json``; never a key) | revoked (``erasure``), the device's name replaced and the account unlinked (holder, issuer, revoker) | 30 days after the certificate expired |
 | ``preview_feedback`` (decisions PV-*; only a preview server writes it) | (no account, no address: what a visitor typed, which no one can be matched to; the administrators answer a request to see or delete one by hand: ``DELETE /api/v1/admin/feedback/{id}``) | | the optional contact after 90 days, the row after 12 months |
 | ``atak_cas`` and the relay's audit rows (FU5: ``atak_cert_issued``, ``atak_cert_revoked``, ``atak_connect`` with the device's address, ``atak_refused``) | (a CA is the field's: no person in it) / in the audit log | / as every other audit row, and their details as the certificate's row (FU5-18): the person's devices' names replaced, the account's id taken out of ``holder_id`` and ``issued_by`` | / 36 months, as the audit log |
@@ -125,7 +126,9 @@ from .models import (WALKIN_SOURCE, ROLE_BY_ID, AuditLog, Base, ChronoCopyRevoca
 from .services import branding, history
 from .services import personal_sessions as sessions_svc
 from .services import profile as profile_svc
+from .services import stats as stats_svc
 from .profile_models import PlayerProfile, ProfilePhoto
+from .stats_models import PlayerAchievement, PlayerStatGame, PlayerStats
 
 log = logging.getLogger("atalaia.server.purge")
 
@@ -327,6 +330,7 @@ async def collect(db: AsyncSession, user: User, current_session: Optional[uuid.U
         "game_history": await history.player_history(db, user.id),
         "player_profile": await profile_svc.profile_json(db, user.id),
         "personal_sessions": await sessions_svc.collect(db, user.id),
+        **{f"player_{k}": v for k, v in (await stats_svc.export_json(db, user.id)).items()},
         "atak_certificates": [{"id": str(c.id), "field_id": str(c.field_id), "field": name,
                                "device_name": c.device_name, "positions": c.positions, "issued_at": _iso(c.issued_at),
                                "not_after": _iso(c.not_after), "revoked_at": _iso(c.revoked_at),
@@ -426,6 +430,15 @@ personal_sessions.json
                     field's personal retention (365 days by default).
                     As sessoes de jogo que enviou para a sua conta e se enviou o trajeto; os
                     trajetos estao em personal_sessions/<id>.gpx e <id>.track.json.
+stats.json          Your lifetime stats (games, results, time played, respawns, heals...), counted
+                    from the recorded events of games that ended, never from what you noted down,
+                    and the contribution of each game still held (the games' history is kept 90
+                    days). The counters stay until you reset them or erase your account.
+                    As suas estatísticas (jogos, resultados, tempo, reentradas...), contadas a partir
+                    dos eventos registados de jogos terminados, nunca do que anotou, e a
+                    contribuição de cada jogo ainda guardado.
+achievements.json   The achievements you earned, with when and in which game.
+                    As conquistas obtidas, com a data e o jogo.
 atak_certificates.json
                     The ATAK certificates issued to you for a field's remote ATAK relay: the
                     device's name, when issued, when they expire or were revoked, whether
@@ -458,6 +471,7 @@ def export_zip(data: dict[str, Any], photo: Optional[tuple[str, bytes]] = None,
         "club_reports.json": data["club_reports"], "game_history.json": data["game_history"],
         "atak_certificates.json": data["atak_certificates"], "player_profile.json": data["player_profile"],
         "personal_sessions.json": data["personal_sessions"],
+        "stats.json": data["player_stats"], "achievements.json": data["player_achievements"],
     }
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -502,6 +516,10 @@ async def erase(db: AsyncSession, user_id: uuid.UUID, reason: str = "user_reques
     # The sessions and tracks the person uploaded (RFC 0000 increment 10): deleted, tracks first.
     await sessions_svc.erase(db, user_id)
     await db.execute(delete(PlayerProfile).where(PlayerProfile.user_id == user_id))
+    # The player's stats and achievements (RFC 0000 increment 11): the counters, the per-game ledger and what was earned.
+    await db.execute(delete(PlayerStatGame).where(PlayerStatGame.user_id == user_id))
+    await db.execute(delete(PlayerAchievement).where(PlayerAchievement.user_id == user_id))
+    await db.execute(delete(PlayerStats).where(PlayerStats.user_id == user_id))
     await db.execute(delete(UserGameRole).where(UserGameRole.user_id == user_id))
     # The chrono registry (ADR-P4-8 as amended): signed records stay as they are; the person's replicas
     # lose what describes them; marshal keys stay for the records they signed, unlinked; then the links

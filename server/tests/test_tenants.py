@@ -586,6 +586,45 @@ class SurfaceTests(HubCase):
         for tenant in (self.ta, self.tb):  # the class shares its hub: leave nothing for the next test
             await self.sql(tenant, "DELETE FROM personal_sessions")
             await self.sql(tenant, "DELETE FROM field_profile_settings")
+    async def test_stats_and_achievements_never_cross_fields(self) -> None:
+        """RFC 0000 increment 11: each field's schema has its own stats, ledger and achievements; a game counted in A
+        counts nothing in B, even for an account of the same name holding the same player id there."""
+        ida, name_a, _ = await self.user(self.ta, "cabo")
+        idb, name_b, _ = await self.user(self.tb, "cabo")
+        for tenant, uid in ((self.ta, ida), (self.tb, idb)):
+            await self.sql(tenant, "INSERT INTO field_player_ids (field_id, player_id, user_id) VALUES ($1, $2, $3)",
+                           tenant.field_id, "p-cabocabocabo", uid)
+        key_a = await self.key(self.ta, self.a)
+        bearer = {"Authorization": f"Bearer {key_a}"}
+        r = await self.a.post("/api/v1/sync/games", json=envelope(meta=META), headers=bearer)
+        self.assertEqual(r.status_code, 200, r.text)
+        events = [{"id": 1, "node": 0, "seq": 1, "t": 1000, "type": "player.checkin", "team": "red", "prio": "normal",
+                   "data": {"player": "p-cabocabocabo"}},
+                  {"id": 2, "node": 0, "seq": 2, "t": 2000, "type": "medic.heal", "team": "red", "prio": "normal",
+                   "data": {"player": "p-cabocabocabo"}},
+                  {"id": 3, "node": 0, "seq": 3, "t": 3000, "type": "game.end", "prio": "normal", "data": {}}]
+        r = await self.a.post("/api/v1/sync/events", json=envelope(after_id=0, events=events), headers=bearer)
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual((await self.sql(self.ta, "SELECT games_played, heals_received FROM player_stats"))[0][:], (1, 1))
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM player_stat_games")), 1)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM player_achievements")), 1)
+        for table in ("player_stats", "player_stat_games", "player_achievements"):
+            self.assertEqual(len(await self.sql(self.tb, f"SELECT 1 FROM {table}")), 0, table)
+        token_b = await self.auth(self.b, name_b)
+        self.assertEqual((await self.b.get("/api/v1/me/stats", headers=token_b)).json()["games_played"], 0)
+        self.assertEqual((await self.b.post("/api/v1/me/stats/reset", headers=token_b)).status_code, 200)
+        token_a = await self.auth(self.a, name_a)
+        self.assertEqual((await self.a.get("/api/v1/me/stats", headers=token_a)).json()["games_played"], 1)
+        # A's account in B's host is unknown: the profile of an account of another field is a 404.
+        await self.b.patch("/api/v1/me/profile", headers=token_b, json={"call_sign": "Cabo"})
+        self.assertEqual((await self.b.get(f"/api/v1/profiles/{ida}/achievements", headers=token_b)).status_code, 404)
+        # The export holds this field's stats only; erasure in A leaves B's reset row alone.
+        data = (await self.a.get("/api/v1/me/data", headers=token_a)).json()
+        self.assertEqual(data["player_stats"]["games_played"], 1)
+        r = await self.a.request("DELETE", "/api/v1/me", headers=token_a, json={"password": PASSWORD})
+        self.assertEqual(r.status_code, 204, r.text)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM player_stats")), 0)
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM player_stats")), 1)
 
     async def test_the_purge_runs_per_field(self) -> None:
         out = io.StringIO()

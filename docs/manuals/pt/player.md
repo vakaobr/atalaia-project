@@ -391,6 +391,13 @@ Depois de entrares, toca em **O meu perfil de jogo**. É opcional, e nada num jo
 
 A página da equipa `/staff/account/profile` (ligada a partir de **A conta**) faz o mesmo num navegador.
 
+### As tuas estatísticas e conquistas
+
+Em **O meu perfil de jogo**, dois botões levam a **As minhas estatísticas** e **As minhas conquistas**. Também são opcionais.
+
+- As **estatísticas** são contadas pelo servidor do campo **a partir do que o jogo registou**, depois de um jogo terminar e de o campo o sincronizar: jogos disputados, vitórias, derrotas e empates, tempo de jogo, reentradas, curas recebidas, etiquetas perdidas e recuperadas, extrações de VIP, dinheiro recolhido e depositado, passagens no cronógrafo. **O que anotas numa sessão de jogo no telemóvel nunca é contado**, nem aqui nem nas conquistas. Os contadores não guardam nenhum jogo nem evento, por isso ficam até os **repores** (um botão, com confirmação) ou apagares a conta, mais tempo do que os 90 dias do histórico de jogos. Um jogo que terminou antes de uma reposição não volta a ser contado.
+- As **conquistas** obtêm-se a partir dessas estatísticas por regras escritas às claras (primeiro jogo, 10, 50 e 100 jogos, primeira vitória, não reentrar num jogo com reentradas, e assim por diante). Cada uma mostra o que falta e quando foi obtida. As outras contas com sessão iniciada neste servidor veem as que não **ocultares**, e só enquanto tiveres um indicativo; nunca veem os teus contadores.
+
 ### O teu histórico de jogos
 
 Depois de entrares, toca em **Histórico de jogos** para ver os jogos em que participaste, do mais recente para o mais antigo. Toca num jogo para ver as pontuações, a equipa vencedora e os teus eventos. A app não guarda nada: pergunta ao site de cada vez. Os mesmos acontecimentos de rotina também ficam de fora da lista de um jogo aí.

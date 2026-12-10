@@ -55,6 +55,7 @@ from ..audit import record
 from ..auth import Principal, current_principal
 from ..db import get_session
 from ..profile_models import PersonalSession, PlayerProfile, ProfilePhoto
+from ..services import stats as stats_svc
 from ..models import (Base, Consent, GameRegistration, HubShareLink, Passkey, User, UserFieldRole, UserGameRole,
                       UserIdentity, UserSession)
 from ..oidc import PROVIDER_LABELS
@@ -179,6 +180,8 @@ async def merge_into(db: AsyncSession, a: User, b: User) -> dict[str, int]:
     # A session uploaded from the same phone to both accounts: A's stays, B's goes (the rest moves with the account).
     await db.execute(delete(PersonalSession).where(PersonalSession.user_id == b.id, PersonalSession.local_id.in_(
         select(PersonalSession.local_id).where(PersonalSession.user_id == a.id))))
+    # Lifetime stats: B's counters, per-game ledger and achievements are added to A's before the rows are moved.
+    await stats_svc.merge(db, a.id, b.id)
     mine = {(c.purpose, c.field_id) for c in await db.scalars(select(Consent).where(
         Consent.user_id == a.id, Consent.withdrawn_at.is_(None)))}
     for consent in await db.scalars(select(Consent).where(Consent.user_id == b.id, Consent.withdrawn_at.is_(None))):

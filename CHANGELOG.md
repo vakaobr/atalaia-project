@@ -35,6 +35,22 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
   and zh-TW; manuals en and pt (player, site administration); one sentence of the privacy notice templates names the
   automatic switch. Tested on a computer only, not on a phone.
 
+- **Player stats and achievements from recorded games** (draft RFC "player profile, game session and after-action",
+  increment 11; PRF-22, PRF-23, PRF-25, STS-1 to STS-16; migration `0035_player_stats`, which follows
+  `0034_personal_sessions`). The site server counts a player's **lifetime stats** once a synced game has ended, from the
+  game's **recorded events only** (a `player.checkin` of one of the account's player ids, the result against the game's
+  winner, time played, respawns, heals received, tags lost and recovered, VIP extractions, money collected and deposited,
+  chrono passes): each game's contribution is kept in a ledger, so a re-sync adds nothing and a late event changes the
+  counters by exactly the difference. **What a player noted down on the phone never counts** (a negative test). The
+  counters hold no game and no event, so they are **kept until the account is erased or the player resets them**, longer
+  than the 90-day game history (the privacy notice templates, en and pt, say so); the ledger goes with its game. A
+  catalogue of 12 **achievements** in code (pt-PT, en, de, zh-TW) is earned from the stats; the owner sees all of it with
+  progress, other signed-in accounts of the server see the earned ones the player does not hide, and only while the
+  profile has a call sign. `GET /me/stats`, `POST /me/stats/reset`, `GET /me/achievements`,
+  `GET /profiles/{user}/achievements`; access and export (`stats.json`, `achievements.json`), erasure, the account merge
+  and hosted isolation follow the profile's plumbing. The app gains **My stats** and **My achievements** from the profile
+  screen (`lib/site/stats_screen.dart`, texts in four languages, goldens). Tests: `server/tests/test_stats.py`,
+  `app/test/site/stats_screen_test.dart`.
 - **Share card, GPX and CSV export of a game** (draft RFC "player profile, game session and after-action",
   increments 7 and 8; PRF-19, PRF-20, SHR-1 to SHR-10). A finished game's after-action view gains **Share and export**:
   a **share card** (a PNG of 1080 x 1350 or 1080 x 1920 drawn on the phone from a widget: the field's name and logo, the
