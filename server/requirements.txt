@@ -9,7 +9,7 @@
 # day>; the commit that bumps it gives the full command.
 # Bumped so far (pass these again on a re-lock, for both files, or they fall back):
 #   --exclude-newer-package asyncpg=2026-10-06T21:00:00Z
-#   --exclude-newer-package sqlalchemy=2026-10-21T20:00:00Z
+#   --exclude-newer-package sqlalchemy=2026-11-05
 #   --exclude-newer-package fastapi=2026-10-23T19:00:00Z
 #   --exclude-newer-package httpx2=2026-10-21T08:00:00Z (requirements-test.txt)
 #   --exclude-newer-package httpcore2=2026-10-21T08:00:00Z (requirements-test.txt)
