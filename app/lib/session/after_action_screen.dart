@@ -273,6 +273,7 @@ class _AfterActionViewState extends State<AfterActionView> {
           TrackSection(
             session,
             onDelete: session.hasTrack ? _deleteTrack : null,
+            teams: widget.teams.teams.keys.toList(),
           ),
         ...widget.extraSections,
         if (_history != null) ...[

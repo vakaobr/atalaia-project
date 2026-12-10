@@ -15,10 +15,12 @@ library;
 import 'package:atalaia_app/l10n/strings.dart';
 import 'package:atalaia_app/session/session_model.dart';
 import 'package:atalaia_app/session/share_card.dart';
+import 'package:atalaia_app/session/track_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/plan_fixtures.dart';
 import '../support/session_fixtures.dart';
 
 GameSession game() {
@@ -113,5 +115,31 @@ void main() {
     );
     await tester.pumpAndSettle();
     await snap(tester, 'card_story', AppLanguage.en);
+  });
+
+  testWidgets('card with the track over the kept plan, two levels (en)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(540, 675);
+    tester.view.devicePixelRatio = 0.5;
+    addTearDown(tester.view.reset);
+    final plan = keptPlan(second: true);
+    await tester.pumpWidget(
+      harness(language: AppLanguage.en).app(
+        home: Scaffold(
+          body: ShareCard(
+            session: game(),
+            fieldName: 'Campo Norte',
+            trackLayer: CardTrackLayer(
+              [...planWalk(n: 30), ...planWalk(n: 14, level: 1, from: 400000)],
+              plan: plan,
+              teams: const ['red', 'blue'],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await snap(tester, 'card_track_plan', AppLanguage.en);
   });
 }

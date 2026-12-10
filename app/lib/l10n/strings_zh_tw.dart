@@ -1741,7 +1741,8 @@ const Map<String, String> zhTwStrings = {
   'share.include_self': '包含自行記錄的次數',
   'share.include_self_hint': '會分開顯示並標明為自行記錄：玩家自己的筆記，絕不是遊戲的結果。',
   'share.include_track': '包含我的路線',
-  'share.include_track_hint': '只畫出走過的路線，沒有地圖。只有在分享卡片時，路線才會離開這支手機。',
+  'share.include_track_hint':
+      '把走過的路線畫在這場遊戲保存的場地平面圖上（沒有平面圖時只畫路線），沒有地圖。只有在分享卡片時，路線才會離開這支手機。',
   'share.send': '分享',
   'share.failed': '無法開啟分享選單。',
   'share.unavailable': '這支手機目前還不能從應用程式分享。',
@@ -1769,6 +1770,7 @@ const Map<String, String> zhTwStrings = {
   'aar.track_summary': '{n} 個點，約 {dist}。',
   'aar.track_indoors': '其中 {n} 個在室內，由信標得出。',
   'aar.track_only': '這場遊戲沒有保存場地平面圖：圖中只畫出軌跡，上方為北。',
+  'aar.track_on_plan': '軌跡畫在這場遊戲保存的場地平面圖上：區域、標記與邊界都和這支手機顯示的一樣，依各級顯示，上方為北。',
   'aar.track_delete': '刪除軌跡',
   'aar.track_delete_text': '已記錄的點會從這支手機上這場遊戲的紀錄中移除，紀錄的其他部分保留。此操作無法復原。',
   'aar.track_delete_yes': '刪除',

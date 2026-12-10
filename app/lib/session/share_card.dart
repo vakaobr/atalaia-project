@@ -571,7 +571,11 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                         callSign: widget.callSign,
                         photo: widget.photo,
                         trackLayer: _track && _fixes.length >= 2
-                            ? CardTrackLayer(_fixes)
+                            ? CardTrackLayer(
+                                _fixes,
+                                plan: widget.session.plan,
+                                teams: widget.teams.teams.keys.toList(),
+                              )
                             : null,
                       ),
                     ),

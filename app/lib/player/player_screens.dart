@@ -472,7 +472,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final seen = feed.mapFeatures;
     if (seen != null && !identical(seen, _planSeen)) {
       _planSeen = seen;
-      unawaited(_plan?.load(streamFeatures: seen));
+      unawaited(
+        _plan?.load(streamFeatures: seen).then((_) => _keepPlan(force: true)),
+      );
+    }
+    // The plan the player is shown goes into the session when it starts.
+    final running = _recorder.session;
+    if (_recorder.active && running != null && _planKeptFor != running.id) {
+      final now = DateTime.now();
+      final last = _planTriedAt;
+      if (last == null || now.difference(last) >= const Duration(seconds: 15)) {
+        _planTriedAt = now;
+        unawaited(_keepPlan());
+      }
     }
     // The GM changed the map features: the boundary again (MF-10, MF-35).
     final features = feed.mapFeatures;
@@ -536,6 +548,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   /// The field plan for the map and the floor picker (null: no pinned field).
   FieldPlanLoader? _plan;
+
+  /// The session that has its plan snapshot, and when one was last tried.
+  String? _planKeptFor;
+  DateTime? _planTriedAt;
+  final _planTries = <String, int>{};
+
+  /// Keeps the plan the player is shown in the running session (RFC section
+  /// 9): when it starts, and again when the stream says it changed
+  /// ([force]). Saved on the phone only; a field with no plan keeps none.
+  Future<void> _keepPlan({bool force = false}) async {
+    final plan = _plan;
+    final session = _recorder.session;
+    if (plan == null || session == null || !_recorder.active) return;
+    if (!force && _planKeptFor == session.id) return;
+    final snap = await plan.snapshot(DateTime.now().millisecondsSinceEpoch);
+    if (!mounted || _recorder.session != session) return;
+    // Nothing to keep (a field with no map features) or the controller gave
+    // none after a few tries (the phone's own controller has no plan): stop
+    // asking until the stream says the plan changed.
+    if (snap == null) {
+      if ((plan.levels != null && plan.features.isEmpty) ||
+          (_planTries[session.id] = (_planTries[session.id] ?? 0) + 1) >= 4) {
+        _planKeptFor = session.id;
+      }
+      return;
+    }
+    _planKeptFor = session.id;
+    _recorder.setPlan(snap);
+  }
+
   List<Map<String, Object?>>? _planSeen;
 
   /// What the player said about their floor (decision PM-1): null until they

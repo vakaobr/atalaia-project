@@ -328,6 +328,22 @@ class SessionRecorder extends ChangeNotifier {
     return true;
   }
 
+  /// Keeps [plan], the field plan the player was shown, in the running
+  /// session: when it starts and again when the plan changes (RFC section 9).
+  /// False when there is no running session or nothing changed. The plan is
+  /// read from what the player's token may already read; it is saved with
+  /// the session on the phone and goes nowhere else.
+  bool setPlan(PlanSnapshot? plan) {
+    final s = session;
+    if (s == null || s.ended || plan == null || plan.isEmpty) return false;
+    final kept = s.plan;
+    if (kept != null && kept.samePlan(plan)) return false;
+    s.plan = plan;
+    _save();
+    notifyListeners();
+    return true;
+  }
+
   /// Deletes the track from the session on the phone (the player's choice).
   void deleteTrack() {
     final s = session;

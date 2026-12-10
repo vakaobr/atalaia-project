@@ -18,6 +18,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../checkin/checkin_client.dart';
+import '../session/session_model.dart' show PlanLevel, PlanSnapshot;
 import 'field_bounds.dart';
 
 /// The levels in use (`GET /field/levels`): one while levels are off.
@@ -311,6 +312,38 @@ class FieldPlanLoader extends ChangeNotifier {
       _loading.remove(n);
     }
     _changed();
+  }
+
+  /// The plan as the player is shown it now, to keep with the game: the
+  /// levels with their map positions, and the features this token may see.
+  /// The map positions are read again (a few small requests, no image).
+  /// Null with no features to draw, or when the controller cannot be
+  /// reached; the caller tries again later.
+  Future<PlanSnapshot?> snapshot(int nowMs) async {
+    if (levels == null || _features == null) await load();
+    final lv = levels, features = _features;
+    if (lv == null || features == null) return null;
+    if (features.isEmpty) return null;
+    final out = <PlanLevel>[];
+    try {
+      final http = httpOf();
+      for (var n = 0; n < lv.count; n++) {
+        final g = await http.send(
+          'GET',
+          '/field/levels/$n/georef',
+          token: token(),
+        );
+        out.add(
+          PlanLevel(
+            lv.names[n],
+            g.ok ? PlanToGround.fromApi(g.json['georef']) : null,
+          ),
+        );
+      }
+    } on Object {
+      return null;
+    }
+    return PlanSnapshot.of(out, features, nowMs);
   }
 
   void _changed() {
