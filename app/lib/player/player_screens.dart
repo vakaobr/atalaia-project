@@ -53,6 +53,9 @@ import '../platform/platform_check.dart';
 import '../position/beacon_scanner.dart';
 import '../protocol/checkin_poster.dart' show shortFingerprint;
 import '../security/bytes.dart';
+import '../session/deploy_screen.dart';
+import '../session/session_recorder.dart';
+import '../session/sessions_screen.dart';
 import '../position/field_bounds.dart';
 import '../position/position_reporter.dart';
 import '../prop/game_timer.dart';
@@ -230,6 +233,26 @@ class _PlayerStartScreenState extends State<PlayerStartScreen> {
               MaterialPageRoute<void>(builder: (_) => const ArsenalScreen()),
             ),
           ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('player-deploy-manual'),
+            icon: const Icon(Icons.timer_outlined),
+            label: Text(s.t('deploy.manual_button')),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const DeployScreen()),
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('player-sessions'),
+            icon: const Icon(Icons.history),
+            label: Text(s.t('sessions.title')),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const SessionsScreen()),
+            ),
+          ),
           SectionTitle(s.t('player.watch')),
           FilledButton.icon(
             key: const Key('player-scan'),
@@ -356,6 +379,10 @@ class PlayerScreen extends StatefulWidget {
 
 class _PlayerScreenState extends State<PlayerScreen> {
   late final FieldFeed feed;
+
+  /// The player's game session, kept on the phone (lib/session/): it reads
+  /// the feed and sends nothing (PRF-13).
+  late final SessionRecorder _recorder;
   Timer? _clock;
   FieldBranding? _brand;
   TeamBranding _teams = TeamBranding.none;
@@ -592,6 +619,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _planSeen = feed.mapFeatures;
       unawaited(plan.load(streamFeatures: _planSeen));
     }
+    _recorder = SessionRecorder(services.sessions)
+      ..attach(
+        feed,
+        fieldId: widget.link.field?.fieldId ?? 'link:${widget.link.base}',
+      )
+      ..addListener(_syncBuzzService);
     feed.addListener(_onFeed);
     // The buzzes for key game events (VB-1 to VB-9): live events only.
     final app = AppScope.read(context);
@@ -604,7 +637,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
     _liveBuzz = feed.liveEvents.listen(_buzzer.onEvent);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _onFeed();
+      if (!mounted) return;
+      _recorder.onFeed(); // a feed that is running already (a reconnect)
+      _onFeed();
     });
     _clock = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (mounted && feed.gameState == 'running') setState(() {});
@@ -961,7 +996,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _serviceTurn = Future.value();
 
   bool get _wantBuzzService {
-    if (!AppScope.read(context).settings.vibrateOnEvents) return false;
+    // A session being recorded needs the service as much as the buzzes do
+    // (PRF-14): with the phone locked, the process must keep running.
+    if (!AppScope.read(context).settings.vibrateOnEvents && !_recorder.active) {
+      return false;
+    }
     if (feed.me?['role'] == 'spectator' || feed.state == FeedState.denied) {
       return false;
     }
@@ -980,9 +1019,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _startBuzzService() async {
     if (!mounted || (_reporter?.running ?? false)) return;
     final s = context.s;
+    final buzzing = AppScope.read(context).settings.vibrateOnEvents;
     await _services.foreground.start(
-      title: s.t('player.buzz_title'),
-      text: s.t('player.buzz_text'),
+      title: s.t(buzzing ? 'player.buzz_title' : 'player.session_title'),
+      text: s.t(buzzing ? 'player.buzz_text' : 'player.session_text'),
     );
   }
 
@@ -997,6 +1037,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _beaconsTimer?.cancel();
     unawaited(_liveBuzz?.cancel());
     feed.removeListener(_onFeed);
+    _recorder
+      ..removeListener(_syncBuzzService)
+      ..dispose();
     if (_buzzService || (_reporter?.running ?? false)) {
       _buzzService = false;
       unawaited(_services.foreground.stop());
@@ -1033,6 +1076,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   child: PlayerView(
                     feed: feed,
                     teams: _teams,
+                    deploy: widget.link.field == null
+                        ? null
+                        : _DeployCard(
+                            recorder: _recorder,
+                            feed: feed,
+                            teams: _teams,
+                          ),
                     sharing: widget.link.field == null
                         ? null
                         : _SharePosition(
@@ -1076,11 +1126,15 @@ class PlayerView extends StatelessWidget {
   const PlayerView({
     required this.feed,
     this.sharing,
+    this.deploy,
     this.teams = TeamBranding.none,
     this.map,
     super.key,
   });
   final FieldFeed feed;
+
+  /// The way into the deploy screen (a check-in's link only).
+  final Widget? deploy;
 
   /// The field plan with the positions (a check-in's link only).
   final Widget? map;
@@ -1170,6 +1224,7 @@ class PlayerView extends StatelessWidget {
               key: const Key('player-me'),
             ),
           if (sharing != null && feed.gameState == 'running') sharing!,
+          ?deploy,
           ?map,
           if (feed.positions.length > 1)
             Text(
@@ -1270,6 +1325,50 @@ class PlayerView extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// The way into the deploy screen (lib/session/deploy_screen.dart): what the
+/// session holds so far, or a line saying it starts by itself.
+class _DeployCard extends StatelessWidget {
+  const _DeployCard({
+    required this.recorder,
+    required this.feed,
+    required this.teams,
+  });
+  final SessionRecorder recorder;
+  final FieldFeed feed;
+  final TeamBranding teams;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    return ListenableBuilder(
+      listenable: recorder,
+      builder: (context, _) {
+        final n = recorder.session?.entries.length ?? 0;
+        return Card(
+          child: ListTile(
+            key: const Key('player-deploy'),
+            leading: const Icon(Icons.sports_martial_arts),
+            title: Text(s.t('deploy.title')),
+            subtitle: Text(
+              recorder.active
+                  ? s.t('deploy.card_recording', {'n': n})
+                  : s.t('deploy.card_hint'),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    DeployScreen(recorder: recorder, feed: feed, teams: teams),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

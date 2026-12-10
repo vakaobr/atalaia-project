@@ -67,6 +67,9 @@ process.
 | my replicas (the arsenal) | as minhas réplicas (arsenal) | meine Repliken (Arsenal) | 我的槍（裝備庫） | the app's list of the player's replicas (draft RFC on the player profile, ARS-*) *(check)* |
 | loadout | loadout | Loadout | 配置 | a named preset of one replica (CQB, outdoor...); kept as a loanword in pt and de *(check)* |
 | energy estimate | estimativa de energia | Energie-Schätzung | 能量估算 | never a chrono reading; the app says so next to it |
+| deploy (the player's session) | em jogo | Einsatz | 出擊 | the player's own page during a game (draft RFC on the player profile, DEP-*) *(check)* |
+| self-reported | autodeclarado | selbst notiert | 自行記錄 | what the player taps; never counts in a score; drawn differently from "recorded by the game" (pt: not "registado por ti", to stay impersonal) *(check)* |
+| recorded by the game | registado pelo jogo | vom Spiel aufgezeichnet | 遊戲紀錄 | what the boxes and the controller recorded *(check)* |
 | game prop | dispositivo de jogo | Spielprop, Prop | 遊戲道具 | *(check)* |
 | Field Box | Field Box, caixa | Field Box, Box | Field Box、盒子 | product name kept; zh-tw: 產品名不譯 |
 | box (any game device) | caixa | Box | 盒子 | |

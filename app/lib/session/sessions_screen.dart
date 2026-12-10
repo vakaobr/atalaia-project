@@ -1,0 +1,160 @@
+// SPDX-FileCopyrightText: 2026 The Atalaia contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/// "My sessions": the game sessions this phone keeps (lib/session/), how
+/// long it keeps them, and a way to read or delete each. Nothing here is
+/// uploaded or sent (RFC increment 2: sessions are on the phone only).
+library;
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../app.dart';
+import '../l10n/strings.dart';
+import '../site/site_screens.dart' show siteMoment;
+import 'deploy_screen.dart';
+import 'session_model.dart';
+import 'session_store.dart';
+
+class SessionsScreen extends StatefulWidget {
+  const SessionsScreen({super.key});
+
+  @override
+  State<SessionsScreen> createState() => _SessionsScreenState();
+}
+
+class _SessionsScreenState extends State<SessionsScreen> {
+  late final SessionStore store = context.services.sessions;
+  var _keep = 0;
+  var _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    await store.load();
+    final days = await store.keepDays();
+    if (mounted) {
+      setState(() {
+        _keep = days;
+        _loaded = true;
+      });
+    }
+  }
+
+  Future<void> _open(SessionSummary row) async {
+    final session = await store.open(row.id);
+    if (session == null || !mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => session.manual && !session.ended
+            ? DeployScreen(resume: session)
+            : DeployScreen.past(session),
+      ),
+    );
+  }
+
+  Future<void> _delete(SessionSummary row) async {
+    final s = context.s;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(s.t('sessions.delete_title')),
+        content: Text(s.t('sessions.delete_text')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(s.t('common.cancel')),
+          ),
+          FilledButton(
+            key: const Key('sessions-delete-yes'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(s.t('sessions.delete_yes')),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await store.delete(row.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.t('sessions.title'))),
+      body: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(s.t('sessions.intro')),
+            const SizedBox(height: 12),
+            if (_loaded)
+              DropdownButtonFormField<int>(
+                key: const Key('sessions-keep'),
+                initialValue: _keep,
+                decoration: InputDecoration(
+                  labelText: s.t('sessions.keep'),
+                  helperText: s.t('sessions.keep_hint'),
+                  helperMaxLines: 2,
+                ),
+                items: [
+                  for (final d in sessionKeepChoices)
+                    DropdownMenuItem(
+                      value: d,
+                      child: Text(s.t('sessions.keep_$d')),
+                    ),
+                ],
+                onChanged: (d) async {
+                  if (d == null) return;
+                  setState(() => _keep = d);
+                  await store.setKeepDays(d);
+                },
+              ),
+            if (store.summaries.isEmpty) ...[
+              const SizedBox(height: 16),
+              Text(s.t('sessions.none'), key: const Key('sessions-none')),
+            ],
+            for (final row in store.summaries)
+              Card(
+                child: ListTile(
+                  key: Key('session-${row.id}'),
+                  title: Text(
+                    row.gameName.isEmpty
+                        ? s.t('sessions.untitled')
+                        : row.gameName,
+                  ),
+                  subtitle: Text(
+                    [
+                      siteMoment(
+                        DateTime.fromMillisecondsSinceEpoch(row.startedAtMs),
+                      ),
+                      s.t('deploy.counts', {
+                        'recorded': row.recorded,
+                        'self': row.self,
+                      }),
+                      if (row.manual) s.t('sessions.manual_tag'),
+                      if (!row.ended) s.t('deploy.not_ended'),
+                    ].join('\n'),
+                  ),
+                  isThreeLine: true,
+                  onTap: () => _open(row),
+                  trailing: IconButton(
+                    key: Key('session-delete-${row.id}'),
+                    tooltip: s.t('sessions.delete'),
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _delete(row),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

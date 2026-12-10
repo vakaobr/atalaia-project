@@ -1,0 +1,151 @@
+// SPDX-FileCopyrightText: 2026 The Atalaia contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The deploy screen and "My sessions" in the app's four languages, on a
+// 360x780 phone (draft RFC "player profile, game session and after-action",
+// increment 2): a game in progress with what the game recorded (a box icon
+// and a solid bar) beside what the player noted (a hand, a dashed frame and
+// the words "self-reported"), a session started by hand, and the sessions
+// list. Drawn with Roboto, as on Android.
+
+@Tags(['golden'])
+library;
+
+import 'package:atalaia_app/checkin/my_replicas.dart';
+import 'package:atalaia_app/l10n/strings.dart';
+import 'package:atalaia_app/session/deploy_screen.dart';
+import 'package:atalaia_app/session/session_model.dart';
+import 'package:atalaia_app/session/session_recorder.dart';
+import 'package:atalaia_app/session/sessions_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/app_harness.dart';
+import '../support/session_fixtures.dart';
+
+Future<void> phone(WidgetTester tester, {double height = 780}) async {
+  tester.view.physicalSize = Size(360, height);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> snap(WidgetTester tester, String name, AppLanguage lang) =>
+    expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('images/session/${name}_${lang.code}.png'),
+    );
+
+void main() {
+  for (final lang in AppLanguage.values) {
+    testWidgets('deploy, a game in progress (${lang.code})', (tester) async {
+      // taller than a phone, to show the whole timeline
+      await phone(tester, height: 1500);
+      final clock = Clock();
+      final h = harness(language: lang);
+      await h.services.checkins.saveReplica(
+        MyReplica(
+          id: '6f1d2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b',
+          type: 'aeg',
+          replicaClass: 'rifle',
+          makeModel: 'Tokyo Marui M4',
+          nickname: 'Rex',
+          loadouts: [Loadout(id: 'cqb', name: 'CQB', context: 'cqb')],
+        ),
+      );
+      final feed = playerFeed(
+        clock: clock,
+        events: [
+          wireEvent(
+            'player.respawn',
+            t: 540000,
+            data: {'player': 'p1', 'lives_left': 2},
+          ),
+          wireEvent('zone.captured', t: 580000, team: 'red'),
+          wireEvent(
+            'medic.heal',
+            t: 600000,
+            data: {'player': 'p1', 'remaining': 2},
+          ),
+        ],
+      );
+      addTearDown(feed.dispose);
+      final rec = SessionRecorder(
+        h.services.sessions,
+        now: clock.call,
+        newId: () => '00000000-0000-4000-8000-000000000001',
+      );
+      addTearDown(rec.dispose);
+      rec.attach(feed, fieldId: 'f1');
+      feed.onMessage({'type': 'noop'});
+      await tester.pump();
+      await tester.pump();
+      rec.setKit(
+        const SessionKit(
+          replicaId: '6f1d2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b',
+          replicaName: 'Rex',
+          loadoutId: 'cqb',
+          loadoutName: 'CQB',
+        ),
+      );
+      clock.advance(const Duration(seconds: 20));
+      rec.addSelf('hit');
+      clock.advance(const Duration(seconds: 15));
+      rec.addSelf('kill');
+      clock.advance(const Duration(seconds: 30));
+      rec.addSelf('note', note: 'Low on mags');
+      await tester.pumpWidget(
+        h.app(
+          home: DeployScreen(recorder: rec, feed: feed, now: clock.call),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await snap(tester, 'deploy', lang);
+    });
+
+    testWidgets('deploy by hand, before the start (${lang.code})', (
+      tester,
+    ) async {
+      await phone(tester);
+      final h = harness(language: lang);
+      await tester.pumpWidget(h.app(home: const DeployScreen()));
+      await tester.pumpAndSettle();
+      await snap(tester, 'deploy_manual', lang);
+    });
+
+    testWidgets('my sessions (${lang.code})', (tester) async {
+      await phone(tester);
+      final h = harness(language: lang);
+      final base = t0.millisecondsSinceEpoch;
+      const rec = SessionEntry(
+        kind: EntryKind.recorded,
+        type: 'medic.heal',
+        atMs: 1,
+        gameMs: 1200,
+      );
+      const self = SessionEntry(kind: EntryKind.self, type: 'hit', atMs: 2);
+      await h.services.sessions.save(
+        GameSession(
+          id: '11111111-1111-4111-8111-111111111111',
+          startedAtMs: base,
+          endedAtMs: base + 3600000,
+          fieldId: 'f1',
+          gameId: 7,
+          gameName: 'Domingo',
+          entries: [rec, rec, self, self, self],
+        ),
+      );
+      await h.services.sessions.save(
+        GameSession(
+          id: '22222222-2222-4222-8222-222222222222',
+          startedAtMs: base + 7 * 86400000,
+          manual: true,
+          gameName: 'Quarry',
+          entries: [self, self],
+        ),
+      );
+      await tester.pumpWidget(h.app(home: const SessionsScreen()));
+      await tester.pumpAndSettle();
+      await snap(tester, 'sessions', lang);
+    });
+  }
+}

@@ -4678,3 +4678,22 @@ Draft RFC `docs/rfcs/0000-player-profile-session-and-after-action.md`, inspired 
 | PRF-38 | Minors? | **Account consents need an account (16+); the phone's consent asks for a 16+ confirmation; the Portuguese age question to the lawyer.** | LEG-61. | open |
 | PRF-39 | Health retention and erasure? | **Heart-rate series 90 days; summaries until deleted, withdrawn or 365 days; erasure deletes.** | A series is not made anonymous by removing the account. | open |
 | PRF-40 | Impact on the radio? | **None; only optional JSON fields on the controller's HTTP API.** | Airtime is for game frames. | open |
+
+## The deploy screen: a personal game session on the phone (DEP-1 to DEP-12, 2026-12-10)
+
+Increment 2 of the draft RFC `docs/rfcs/0000-player-profile-session-and-after-action.md`: a session starts with a running game for a checked-in player (or by hand with no field), keeps the game's recorded events and the player's self-reported ones apart (PRF-1), stays on the phone, and sends nothing to a controller or site server (PRF-13, enforced by tests).
+
+| # | Question | Answer chosen | Why | Status |
+| --- | --- | --- | --- | --- |
+| DEP-1 | Who gets a session by itself? | **A checked-in player only, when the stream shows the game running**; spectators, marshals and the GM get none. | PRF-10; staff have no personal game. | open |
+| DEP-2 | Which recorded events are kept? | **Events naming the player (`player`, `owner`, `holder`), the team's events and GM messages**, minus housekeeping events. | The RFC: events that concern the player and the team. | open |
+| DEP-3 | One session per game, and re-entry? | **One per field and game id; re-entering resumes it; a finished game never restarts it.** | "One session per game per phone". | open |
+| DEP-4 | How are sessions stored? | **An index list `sessions` and one blob `session-<uuid>` each.** | The RFC's phone model with the existing `AppStore`. | open |
+| DEP-5 | Retention on the phone? | **The player's setting: until deleted (default), 30, 90 or 365 days; at most 200 sessions, oldest dropped.** | The RFC: by the player, default keep. | open |
+| DEP-6 | Entry limits? | **2000 recorded and 1000 self-reported per session; notes up to 200 characters; undo of the newest self-reported entry for 10 s.** | A small file however long the game. | open |
+| DEP-7 | Buttons? | **Large Hit, Respawned, Healed; smaller Kill claimed and Note.** | The RFC's three first, the rest without crowding. | open |
+| DEP-8 | Locked phone? | **The existing Android foreground service (APX-3), also while a session records; iOS on screen only.** | PRF-14; no new service or permission. | open |
+| DEP-9 | How is PRF-13 enforced? | **No client reaches the recorder or screens; `FeedSocket` cannot send; a fake that fails on any request; a static check of `lib/session/` imports.** | Prove no path exists, not only that none was taken. | open |
+| DEP-10 | A session with no field? | **Started by hand with an optional name; self-reported entries and the phone's clock only; resumable from My sessions.** | PRF-10. | open |
+| DEP-11 | pt-PT wording? | **"Em jogo", "Autodeclarado", and nouns on the buttons ("Tiro sofrido", "Regresso ao jogo", "Cura recebida", "Abate reclamado").** | Gender-neutral and impersonal; noted *(check)* in the glossary. | open |
+| DEP-12 | Milestones from self-reported data (PRF-26)? | **Not yet: with the after-action view (increment 6), on the phone only.** | No stats view to draw them in. | open |

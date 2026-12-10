@@ -14,6 +14,18 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Deploy: the player's own session on the phone** (draft RFC "player profile, game session and after-action",
+  increment 2; PRF-1, PRF-10, PRF-13, PRF-14, PRF-26; DEP-1 to DEP-12). A session starts by itself when the player's
+  stream shows a running game (or by hand, with no field) and ends with the game or by hand. The deploy screen keeps
+  **self-reported** entries (hit, respawned, healed, kill claimed, a note; undo for 10 s) with the phone's time and the
+  game's time, the replica and loadout chosen from the arsenal, and the **recorded** events of the stream that concern
+  the player or their team, once each across reconnects; the two kinds are drawn differently (box icon and solid bar,
+  hand icon and dashed frame). **Nothing is sent to the controller**: the session code has no client, and a test fails
+  on any request or game event. Sessions are kept on the phone only (an index and one file each, in the app's private
+  storage), until deleted or for the keep time the player picks (default: keep); the Android foreground service the
+  buzzes and position sharing use keeps recording with the phone locked, iOS records only on screen. **My sessions**
+  lists, opens and deletes them. No upload, no track, no timer yet. Texts in pt-PT, en, de and zh-TW.
+
 - **My replicas, the player's arsenal on the phone** (draft RFC "player profile, game session and after-action",
   increment 1; PRF-6 to PRF-8, ARS-1 to ARS-10). From the player start screen, each replica the phone keeps for
   check-in gets a nickname, notes, a photo from the camera or the gallery (kept in the app's private storage, redrawn

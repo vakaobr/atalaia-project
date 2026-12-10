@@ -856,3 +856,36 @@ choices ARS-1 to ARS-10).
   estimate in the four languages.
 - **Not done:** not tried on a real phone (the camera, the chooser, the iOS pickers); the iOS plugin is compiled by
   CI's `ios-build` job.
+
+## Deploy: the player's own session on the phone (2026-12-10, software only)
+
+Increment 2 of the draft RFC "player profile, game session and after-action"
+(`docs/rfcs/0000-player-profile-session-and-after-action.md`, decisions PRF-1, PRF-10, PRF-13, PRF-14, PRF-26; this
+increment's choices DEP-1 to DEP-12).
+
+- **The session** (`app/lib/session/`): `session_model.dart` (a `GameSession` with entries of two kinds, `recorded` and
+  `self`, never mixed: PRF-1), `session_store.dart` (the index `sessions` plus one blob `session-<uuid>` per session in
+  the app's private storage, at most 200, a keep time of 0, 30, 90 or 365 days in `AppSettings.sessionKeepDays`,
+  default keep), `session_recorder.dart` (reads a `FieldFeed`, writes the store), `deploy_screen.dart` and
+  `sessions_screen.dart` ("My sessions").
+- **Start and end** (PRF-10): by itself when the stream shows `game.state == running` for a checked-in **player**
+  (spectators, marshals and the game master get none); by hand from the player start screen when there is no field; it
+  ends when the game ends (the final totals are kept), another game starts, or by hand. One session per game per phone:
+  coming back to the same game carries on in the same session; a game that ended is not started again.
+- **Recorded entries**: the stream's events that name the player (`player`, `owner` or `holder` is `me.player_id`),
+  their team's, and the GM's messages, minus the events the player's list hides; saved as they arrive and from every
+  snapshot, deduplicated by `(game time, type, node)`, so a reconnect adds nothing twice. At most 2000 per session.
+- **Self-reported entries**: hit, respawned, healed, kill claimed, note (200 characters), at most 1000, each with the
+  phone's time and the game's clock; the newest can be undone for 10 s. The replica and loadout come from the arsenal
+  and are kept with their names.
+- **Nothing is sent** (PRF-13): the recorder and the screens take no HTTP client; `FeedSocket` has no way to send;
+  `test/session/deploy_sends_nothing_test.dart` fails on any request to a controller or a site server and on any game
+  event, and checks that nothing under `lib/session/` imports a client.
+- **Locked phone** (PRF-14): the Android foreground service the buzzes (APX-3) and position sharing already use also
+  runs while a session is recorded, with the buzzes off too (its own notification text). On iOS the session records
+  only while the app is on screen; the track switch and background location are a later increment.
+- **Texts** in pt-PT, en, de and zh-TW (the test font's subsets made again); goldens of the deploy screen (a game with
+  both kinds of entries), a session by hand and the sessions list in the four languages; player manual en and pt.
+- **Not done**, as the RFC schedules it: the timer (increment 3), the track (5), the after-action view (6), the share
+  card and exports (7, 8), the upload (10); personal milestones from self-reported data (PRF-26) wait for the
+  after-action view. Not tried on a real phone (the locked-screen recording needs one).
