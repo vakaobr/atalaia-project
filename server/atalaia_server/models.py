@@ -1130,3 +1130,5 @@ from . import atak_models  # noqa: E402,F401
 from . import preview_models  # noqa: E402,F401
 # The player's profile (increment 9 of RFC 0000, migration 0033_player_profiles).
 from . import profile_models  # noqa: E402,F401
+# The player's lifetime stats and achievements (increment 11 of RFC 0000, migration 0035_player_stats).
+from . import stats_models  # noqa: E402,F401
