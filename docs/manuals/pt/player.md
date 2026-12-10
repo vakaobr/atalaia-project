@@ -334,6 +334,16 @@ Volta à mesma página para ver, alterar ou cancelar a inscrição. Se perdeste 
 
 Depois de entrares, toca em **Formas de entrar na conta** para ligar ou desligar Google, Microsoft ou Apple, juntar, mudar o nome ou remover chaves de acesso, definir, mudar ou remover a palavra-passe e ligar ou desligar o código de autenticação. A conta fica sempre com pelo menos uma forma de entrar, e a app diz por palavras quando uma coisa é recusada. Uma conta com palavra-passe pede-a no topo do ecrã antes de cada alteração; uma conta sem ela pede primeiro uma confirmação com um código de autenticação, uma chave de acesso ou o fornecedor, e depois repete-se a ação. Se uma entrada social abre o navegador do telemóvel mas nunca volta à app, o site ainda não foi preparado para a app: usa a palavra-passe e avisa a organização.
 
+### O teu perfil de jogador: indicativo e fotografia
+
+Depois de entrares, toca em **O meu perfil de jogo**. É opcional, e nada num jogo precisa dele.
+
+- **Indicativo**: o nome que as outras pessoas veem. Não é o teu nome de utilizador, que continua a ser só para entrar. Tem de 2 a 24 caracteres (letras e algarismos de qualquer alfabeto, espaço, `-`, `_` e `.`; sem espaço no início ou no fim, nem dois espaços seguidos), e cada servidor só tem um de cada: maiúsculas e minúsculas contam como o mesmo, por isso *Lobo* e *LOBO* chocam. Sem indicativo não há presença pública: nem kudos recebidos nem classificações. Se a equipa do campo retirou um indicativo ofensivo, o ecrã di-lo até escolheres outro.
+- **Fotografia**: tira uma ou escolhe da galeria. Num iPhone com iOS 17 ou mais recente podes **recortar o fundo**; é feito no telemóvel, nada é enviado para isso, e se não encontrar nenhuma pessoa a fotografia fica como está. A fotografia fica no telemóvel até tocares em **Enviar**, depois do aviso: **um rosto reconhecível é um dado pessoal**, e depois de enviada a fotografia é mostrada às outras contas deste servidor do site que veem o teu indicativo (e a mais ninguém; as páginas públicas e as classificações mostram indicativos, nunca fotografias). PNG, JPEG ou WebP, até 1 MiB. Podes removê-la quando quiseres, e apagar a conta apaga-a.
+- **Kudos e classificações**: três interruptores. As classificações precisam de indicativo e estão desligadas até as ligares.
+
+A página da equipa `/staff/account/profile` (ligada a partir de **A conta**) faz o mesmo num navegador.
+
 ### O teu histórico de jogos
 
 Depois de entrares, toca em **Histórico de jogos** para ver os jogos em que participaste, do mais recente para o mais antigo. Toca num jogo para ver as pontuações, a equipa vencedora e os teus eventos. A app não guarda nada: pergunta ao site de cada vez. Os mesmos acontecimentos de rotina também ficam de fora da lista de um jogo aí.
