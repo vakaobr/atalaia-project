@@ -45,6 +45,7 @@ from ..audit import record
 from ..auth import Principal, current_principal, load_roles
 from ..db import get_session
 from ..models import Consent, Field as FieldRow, UserSession
+from ..profile_models import ProfilePhoto
 from .auth import (NO_STORE, Strict, _check_code, _check_password, _clear_cookie, _secret, _user_for_update,
                    email_problem, normalise_email, user_json, username_problem)
 
@@ -83,7 +84,9 @@ async def my_export(principal: Principal = Depends(current_principal),
                     db: AsyncSession = Depends(get_session)) -> Response:
     data = await personal_data.collect(db, principal.user, principal.session.id)
     day = datetime.now(timezone.utc).strftime("%Y%m%d")
-    return Response(personal_data.export_zip(data), media_type="application/zip", headers={
+    photo = (await db.execute(select(ProfilePhoto.content_type, ProfilePhoto.data)
+                              .where(ProfilePhoto.user_id == principal.user.id))).first()
+    return Response(personal_data.export_zip(data, (photo[0], photo[1]) if photo else None), media_type="application/zip", headers={
         **NO_STORE, "Content-Disposition": f'attachment; filename="atalaia-export-{principal.user.username}-{day}.zip"'})
 
 

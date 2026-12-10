@@ -14,6 +14,21 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **The player profile on the site server: call sign and photo** (draft RFC "player profile, game session and after-action",
+  increment 9; PRF-3 to PRF-5; PRO-1 to PRO-9). An account can set a **call sign** (2-24 characters, letters and digits of any
+  script, space, `-`, `_`, `.`; unique on the server, per field on a hosted hub, ignoring case and width after Unicode NFKC),
+  one **photo** (PNG, JPEG or WebP, up to 1 MiB, metadata stripped, in its own table, never shared by hash) and switches for
+  kudos and event leaderboards (off by default). Signed-in accounts of the server see call signs and photos; public pages
+  and leaderboards will show call signs and never photos. New: migration `0033_player_profiles`; `GET`/`PATCH
+  /api/v1/me/profile`, `PUT`/`DELETE /api/v1/me/profile/photo`, `GET /api/v1/profiles/{user}/photo` and, for a field's admin,
+  `DELETE /api/v1/fields/{field}/profiles/{user}/call-sign` (audit `call_sign_cleared`; the player is told on the account
+  page); the profile is in the personal-data access and export (`player_profile.json` and the photo), deleted at erasure
+  and kept by an account merge for the surviving account only. The app has **My player profile** on the field screen, with
+  **background removal on the phone** on iOS 17+ (Vision; Android stays off behind a build constant until a model's licence
+  is checked), and the web page `/staff/account/profile`; texts in pt-PT, en, de and zh-TW; shared vectors
+  `protocol/vectors/call_sign.json`; manuals en and pt (player, site administration); the privacy notice templates list the
+  profile (basis: contract, until the lawyer answers PRF-43). Tested on a computer only, not on a phone.
+
 - **After-action view and My games on the phone** (draft RFC "player profile, game session and after-action",
   increment 6; PRF-18, AAR-1 to AAR-7). When a session ends the deploy screen becomes the **after-action**, and a
   finished game in **My games** (the former *My sessions*) opens it later: the summary (game, field, mode, time played,

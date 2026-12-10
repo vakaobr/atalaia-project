@@ -345,6 +345,16 @@ Come back to the same page to see, change or cancel your registration. If you lo
 
 After you log in, tap **Ways to log in to the account** to link or unlink Google, Microsoft or Apple, add, rename or remove passkeys, set, change or remove your password, and turn the authenticator code on or off. The account keeps at least one way to log in, and the app tells you in words when something is refused. An account with a password asks for it at the top of the screen before each change; an account without one asks you to confirm first with an authenticator code, a passkey or the provider, then repeat the action. If a social login opens the phone's browser but never comes back to the app, the site was not set up for the app yet: use the password, and tell the organisers.
 
+### Your player profile: call sign and photo
+
+After you log in, tap **My player profile**. It is optional, and nothing in a game needs it.
+
+- **Call sign**: the name other people see. It is not your username, which stays a private login name. It is 2 to 24 characters (letters and digits of any script, space, `-`, `_` and `.`; no space at the start or the end, no two spaces in a row), and a site server holds only one of each: capitals and small letters count as the same, so *Lobo* and *LOBO* clash. Without a call sign you have no public presence: no kudos received and no leaderboards. If the field's staff removed an offensive call sign, the screen says so until you choose another.
+- **Photo**: take one or choose one from the gallery. On an iPhone with iOS 17 or later you can **cut out the background**; it is done on the phone, nothing is sent for it, and if no person is found the photo stays as it is. The photo stays on the phone until you tap **Upload**, after the notice: **a recognisable face is personal data**, and once uploaded the photo is shown to the other accounts on this site server that see your call sign (and to no one else; public pages and leaderboards show call signs, never photos). PNG, JPEG or WebP, up to 1 MiB. You can remove it at any time, and erasing your account deletes it.
+- **Kudos and leaderboards**: three switches. Leaderboards need a call sign and are off until you turn them on.
+
+The staff page `/staff/account/profile` (linked from **Account**) does the same in a browser.
+
 ### Your game history
 
 After you log in, tap **Game history** to see the games you played, newest first. Tap a game for its scores, the winner and your own events. The app keeps nothing: it asks the site each time. The same housekeeping events are left out of a game's list there too.

@@ -1,0 +1,46 @@
+<!-- SPDX-FileCopyrightText: 2026 The Atalaia contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<h1>$prof_title</h1>
+<p><a id="prof-back" href="$account_page">$prof_back</a></p>
+<p>$prof_intro</p>
+<p id="prof-cleared" class="status" role="status" hidden></p>
+<section id="prof-cs-section" class="acct" aria-labelledby="prof-cs-title">
+<h2 id="prof-cs-title">$prof_cs_title</h2>
+<p>$prof_cs_text</p>
+<p id="prof-cs-current"></p>
+<form id="cs-form" class="staff-form" method="post" novalidate>
+<fieldset disabled>
+<label for="cs-input">$prof_cs_label</label>
+<input id="cs-input" name="call_sign" autocomplete="off" spellcheck="false" maxlength="48">
+<p class="hint">$prof_cs_rules</p>
+<button type="submit" id="cs-save">$prof_cs_save</button>
+</fieldset>
+</form>
+<p><button type="button" id="cs-clear" class="danger" hidden>$prof_cs_clear</button></p>
+</section>
+<section id="prof-photo-section" class="acct" aria-labelledby="prof-photo-title">
+<h2 id="prof-photo-title">$prof_photo_title</h2>
+<p>$prof_photo_text</p>
+<p id="prof-photo-current"></p>
+<p><img id="prof-photo-img" alt="$prof_photo_alt" width="128" hidden></p>
+<form id="photo-form" class="staff-form" method="post" novalidate>
+<fieldset disabled>
+<label for="photo-file">$prof_photo_file</label>
+<input id="photo-file" type="file" accept="image/png,image/jpeg,image/webp">
+<p class="check"><input type="checkbox" id="photo-ack"> <label for="photo-ack">$prof_photo_ack</label></p>
+<button type="submit" id="photo-upload">$prof_photo_upload</button>
+</fieldset>
+</form>
+<p><button type="button" id="photo-remove" class="danger" hidden>$prof_photo_remove</button></p>
+</section>
+<section id="prof-sw-section" class="acct" aria-labelledby="prof-sw-title">
+<h2 id="prof-sw-title">$prof_sw_title</h2>
+<form id="sw-form" class="staff-form" method="post" novalidate>
+<fieldset disabled>
+<p class="check"><input type="checkbox" id="sw-receive"> <label for="sw-receive">$prof_sw_kudos_receive</label></p>
+<p class="check"><input type="checkbox" id="sw-give"> <label for="sw-give">$prof_sw_kudos_give</label></p>
+<p class="check"><input type="checkbox" id="sw-board"> <label for="sw-board">$prof_sw_board</label></p>
+<button type="submit" id="sw-save">$prof_sw_save</button>
+</fieldset>
+</form>
+</section>

@@ -129,6 +129,7 @@ each separate, granular and withdrawable.
 | **Authenticator app (TOTP)**: whether it is on, and its secret, stored encrypted. Compulsory for marshals, game masters and administrators | A second step at login; protects staff accounts | (f) security (and Art. 32); (b) contract |
 | **Passkeys** (WebAuthn): a name (yours, or one the server gives), the host name, the dates. The server keeps only the public part; **never** the private key or the passkey's identifier shown to you | To log in without a password | (b) contract |
 | **Google, Microsoft or Apple sign-in**: **only the provider's name and the opaque identifier ("subject") the provider gives for you, and when you linked it**. The server asks for no email, no photo, nothing else when you sign in. **One exception, only when you press "Use my Google name" or "Use my Microsoft name" on your account page**: the provider then also tells the server your name, once, so that a username can be suggested to you. **That name is read only because you asked, is turned into a suggestion you can edit and is not kept**: only the username you confirm is saved. The provider is told which site you are signing in to, as in any social login | To log in without a password | (b) contract for the sign-in. **Reading your name to suggest a username: (a) your consent**, given by pressing the button |
+| **Player profile (optional)**: a **call sign** (the name other players see; not your username), one **photo** if you upload one (a recognisable face is personal data), and your switches: whether you can give and receive kudos, whether you appear on event leaderboards (off by default), which achievements you hide. Nothing here is asked for or needed to play. The photo and the call sign are shown **only to signed-in accounts of this server**; public pages and leaderboards show call signs, **never photos**. A call sign is unique on the server; staff can clear an offensive one (the account page tells you). The photo is checked and its metadata (place, camera) stripped on the server, and is never shared with another server or matched with another account's | To let you be known by a name other than your username, and to show your photo to other players if you choose | (b) contract: the service you signed up for. **[LAWYER: Art. 6(1)(b), or a separate consent for each (a)? Open, decision PRF-43. Until she answers, this notice says contract for the profile; leaderboards stay opt-in.]** |
 | Your **roles** at the field (player, squad leader, VIP, marshal, game master, spectator, administrator) | To let you do what your role allows | (b) contract; for staff roles also (f) |
 | Login sessions: a hash of the refresh token, the address and the browser or app of each login, the times | To keep you logged in and your account safe | (f) security of the service |
 | **Security log**: logins, failed logins, lockouts, changes to the account, roles granted, with the address. Never a password or a code | Security and accountability | (f) |
@@ -390,6 +391,11 @@ period and the people with access. LAWYER: basis (Art. 6(1)(f), security), wheth
   role allows (section 2).
 - **Other players**: your position as in 2.5 only, and what the field's
   game rules make visible (for example your team and callsign in a game).
+- **Other accounts on the same site server**: the call sign and photo of
+  your player profile (2.1), only if you set them, and only signed-in
+  accounts of **this** server (on a hosted hub, of this field) see the
+  photo. Public pages and leaderboards show the call sign and never the
+  photo.
 - **The hub operator**, only if the site server is hosted: it stores and
   backs up the data as the field's processor, under the agreement. Its own
   sub-processors: [LIST IN THE DPA'S ANNEX: HOSTING PROVIDER, BACKUP
@@ -497,6 +503,7 @@ CHOICE]** is one the field can change; the others are fixed in the code.
 | Data | Where | Kept for |
 | --- | --- | --- |
 | Account (username, email, login methods, roles, consents) | site server | Until you erase your account |
+| Player profile: call sign, photo, kudos and leaderboard switches (2.1) | site server | Until you change or remove them, or erase your account (both are deleted at once; the call sign is free again) |
 | Login sessions | site server | 30 days after they end or expire; a login that was never finished: 10 minutes |
 | Security log | site server | 36 months; the **network address** in each entry only **180 days** (the operator can set 90 to 365), after which the entry stays without it. Erasing your account removes your addresses from it at once |
 | An account nobody has used for **24 months** (no login, no passkey or social login, no session, no game registration to come; accounts with a role at a field and server administrators are left out) | site server | A warning on the account page when you come back, then anonymised 30 days later (as if you had erased it). The server cannot send e-mail, so **the warning reaches you only if you log in**; the operator can switch this off or change the periods |
@@ -830,3 +837,9 @@ Decided by the maintainer on 2026-10-30, consistent with the approved brief:
    controller's default check-in notice says the name is never sent; a field
    that turns this on gives its own, `[checkin] notice_pt`/`notice_en`), and
    the wording are for the lawyer.
+7. **The player profile's basis** (2.1, decision PRF-43, added 2026-12-10): the
+   call sign, the photo and the switches rest on contract (Art. 6(1)(b)) in
+   this text; whether the lawyer wants a separate, withdrawable consent
+   (Art. 6(1)(a)) for the profile, stats, kudos and leaderboards is open.
+   Leaderboards are opt-in either way; the photo's upload screen already
+   says that a recognisable face is personal data shown to other players.

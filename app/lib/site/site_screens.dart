@@ -35,6 +35,7 @@ import 'history_screens.dart';
 import 'hub_share.dart';
 import 'privacy_notice.dart';
 import 'privacy_screens.dart';
+import 'profile_screen.dart';
 import 'site_api.dart';
 import 'site_auth.dart';
 import 'site_client.dart';
@@ -894,6 +895,18 @@ class _SiteScreenState extends State<SiteScreen> {
           context,
           MaterialPageRoute<void>(
             builder: (_) => ClubsScreen(session: _session!),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        key: const Key('site-profile'),
+        icon: const Icon(Icons.badge_outlined),
+        label: Text(s.t('profile.open')),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => PlayerProfileScreen(session: _session!),
           ),
         ),
       ),

@@ -52,6 +52,7 @@ from atalaia_server.config import Settings
 from atalaia_server.models import Field, User, UserFieldRole
 
 from .base import METRICS_TOKEN, PASSWORD, SECRET_KEY, TempDatabase, _admin, next_time, server_url
+from .pngs import png
 from .test_remote_gm import LIVE, Stream
 
 DOMAIN = "hub.test"
@@ -501,6 +502,35 @@ class SurfaceTests(HubCase):
         self.assertEqual(r.status_code, 204, r.text)
         self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM users WHERE username = 'marta'")), 1)
         self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM users WHERE username = 'marta'")), 0)
+
+    async def test_call_signs_and_photos_never_cross_fields(self) -> None:
+        """RFC 0000 increment 9: a call sign is unique per field (each has its own schema), so two fields may both
+        hold "Lobo"; one field's photo and account ids are unknown in the other."""
+        ida, name_a, _ = await self.user(self.ta, "lobo-user")
+        idb, name_b, _ = await self.user(self.tb, "lobo-user")
+        token_a, token_b = await self.auth(self.a, name_a), await self.auth(self.b, name_b)
+        for client, token in ((self.a, token_a), (self.b, token_b)):
+            r = await client.patch("/api/v1/me/profile", headers=token, json={"call_sign": "Lobo"})
+            self.assertEqual(r.status_code, 200, r.text)  # the same call sign in two fields: no clash
+        r = await self.a.put("/api/v1/me/profile/photo", params={"acknowledged": "true"}, content=png(100, 100),
+                             headers={**token_a, "Content-Type": "image/png"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual((await self.a.get(f"/api/v1/profiles/{ida}/photo", headers=token_a)).status_code, 200)
+        self.assertEqual((await self.b.get(f"/api/v1/profiles/{ida}/photo", headers=token_b)).status_code, 404)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM player_profiles")), 1)
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM player_profiles")), 1)
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM profile_photos")), 0)
+        # Within a field it is still unique, whatever the case.
+        _, other, _ = await self.user(self.ta, "lobo-outro")
+        r = await self.a.patch("/api/v1/me/profile", headers=await self.auth(self.a, other), json={"call_sign": "LOBO"})
+        self.assertEqual((r.status_code, r.json()["detail"]), (409, "call_sign_taken"))
+        # The export holds this field's profile only; erasure in A leaves B's alone.
+        data = (await self.a.get("/api/v1/me/data", headers=token_a)).json()
+        self.assertEqual(data["player_profile"]["call_sign"], "Lobo")
+        r = await self.a.request("DELETE", "/api/v1/me", headers=token_a, json={"password": PASSWORD})
+        self.assertEqual(r.status_code, 204, r.text)
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM player_profiles WHERE call_sign IS NOT NULL")), 0)
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM player_profiles WHERE call_sign = 'Lobo'")), 1)
 
     async def test_the_purge_runs_per_field(self) -> None:
         out = io.StringIO()

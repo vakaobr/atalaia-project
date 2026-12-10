@@ -1,0 +1,69 @@
+{
+ "description": "Call sign vectors (RFC 0000 increment 9, PRF-3). valid / invalid: texts every implementation must accept / refuse (the server, then the app's check before it asks: 2-24 characters, letters and digits of any script and combining marks after a letter, space, - _ ., no leading or trailing space, no two spaces in a row). Only texts that need no Unicode normalisation are here: the app has none, the server decides the rest. same_key / different_key: pairs the SERVER compares by NFKC and case folding (call_sign_key); the app does not run them.",
+ "valid": [
+  "Ana",
+  "Zé-Tó",
+  "Lobo_01",
+  "A.B",
+  "Dr Who",
+  "Ñandú",
+  "李小龍",
+  "Сергей",
+  "ab",
+  "xxxxxxxxxxxxxxxxxxxxxxxx",
+  "Ｆｕｌｌ"
+ ],
+ "invalid": [
+  "",
+  "a",
+  "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  " Ana",
+  "Ana ",
+  "Ana  Dois",
+  "Ana!",
+  "Ana@home",
+  "😀😀",
+  "a\tb",
+  "Ana\n",
+  "́ab",
+  "ab​",
+  "<b>",
+  "a/b"
+ ],
+ "same_key": [
+  [
+   "Ana",
+   "ANA"
+  ],
+  [
+   "Ana",
+   "Ａｎａ"
+  ],
+  [
+   "Straße",
+   "STRASSE"
+  ],
+  [
+   "José",
+   "José"
+  ],
+  [
+   "İ",
+   "i̇"
+  ]
+ ],
+ "different_key": [
+  [
+   "Ana",
+   "Anna"
+  ],
+  [
+   "a b",
+   "a-b"
+  ],
+  [
+   "a_b",
+   "a.b"
+  ]
+ ]
+}
