@@ -236,6 +236,44 @@ class ChannelFileSharer implements FileSharer {
       });
 }
 
+/// SharePlugin.kt on Android, SharePlugin.swift on iOS (channel
+/// `org.atalaia.app/sharesheet`): "available" -> bool, "share" {name, bytes,
+/// mime, title} -> bool, "clear" -> null. A missing plugin (the web, a widget
+/// test) is "not available", never a crash.
+class ChannelSessionSharer implements SessionSharer {
+  static const _ch = MethodChannel('$_prefix/sharesheet');
+
+  @override
+  Future<bool> get available => _call<bool>(_ch, 'available', false);
+
+  @override
+  Future<bool> share(
+    SharedFile file, {
+    required String mime,
+    String title = '',
+  }) async {
+    try {
+      return await _call<bool>(_ch, 'share', false, {
+        'name': file.name,
+        'bytes': file.bytes,
+        'mime': mime,
+        'title': title,
+      });
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> clear() async {
+    try {
+      await _call<Object?>(_ch, 'clear', null);
+    } on PlatformException {
+      // nothing to do
+    }
+  }
+}
+
 /// Android's file chooser (FilePickerPlugin.kt). A missing plugin (iOS, the
 /// web, a widget test) is "not available", never a crash.
 class ChannelFilePicker implements FilePicker {

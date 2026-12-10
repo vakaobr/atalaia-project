@@ -49,6 +49,7 @@ final class TrackPoint {
     this.level,
     this.beaconId,
     this.room,
+    this.hr,
   });
 
   /// The phone's clock, milliseconds since the epoch.
@@ -65,8 +66,24 @@ final class TrackPoint {
   final String? beaconId;
   final String? room;
 
+  /// Heart rate in beats per minute. Only from a player's ticked health
+  /// disclosure (RFC section 8, on hold): nothing fills it today and the
+  /// share card never shows it.
+  final int? hr;
+
   /// Whether the point has a place on the ground (a GPS point).
   bool get hasFix => lat != null && lon != null;
+
+  /// Whether this is a GPS fix with coordinates GPX can carry.
+  bool get isGps =>
+      lat != null &&
+      lon != null &&
+      lat!.isFinite &&
+      lon!.isFinite &&
+      lat! >= -90 &&
+      lat! <= 90 &&
+      lon! >= -180 &&
+      lon! <= 180;
 
   Map<String, Object?> toJson() => {
     't': tMs,
@@ -77,6 +94,7 @@ final class TrackPoint {
     'level': ?level,
     'beacon': ?beaconId,
     'room': ?room,
+    'hr': ?hr,
   };
 
   static TrackPoint? fromJson(Object? json) {
@@ -96,6 +114,7 @@ final class TrackPoint {
       level: json['level'] is int ? json['level']! as int : null,
       beaconId: beacon is String ? beacon : null,
       room: json['room'] is String ? json['room']! as String : null,
+      hr: json['hr'] is int ? json['hr']! as int : null,
     );
   }
 }

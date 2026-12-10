@@ -186,3 +186,26 @@ class TrackPainter extends CustomPainter {
   bool shouldRepaint(TrackPainter old) =>
       old.points != points || old.line != line;
 }
+
+/// The track alone, as the share card draws it (a flat drawing of the points,
+/// north up, no map and no field plan), in the card's own dark colours.
+class CardTrackLayer extends StatelessWidget {
+  const CardTrackLayer(this.points, {super.key});
+
+  /// The GPS points, oldest first.
+  final List<TrackPoint> points;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: TrackPainter(
+      points,
+      line: const Color(0xFFF2F4F6),
+      start: const Color(0xFF66BB6A),
+      end: const Color(0xFFEF5350),
+      frame: const Color(0xFF5B6570),
+      fill: const Color(0xFF1B2128),
+      maxGap: const Duration(minutes: 2),
+    ),
+    child: const SizedBox.expand(),
+  );
+}

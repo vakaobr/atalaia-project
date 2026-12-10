@@ -63,6 +63,7 @@ class MainActivity : FlutterActivity() {
         KeystorePlugin(messenger)
         links = LinkPlugin(messenger, intent)
         ShareFilePlugin(this, messenger)
+        SharePlugin(this, messenger)
         files = FilePickerPlugin(this, messenger)
         photos = PhotoPlugin(this, messenger)
         BrowserPlugin(this, messenger)

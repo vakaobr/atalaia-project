@@ -14,6 +14,24 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Share card, GPX and CSV export of a game** (draft RFC "player profile, game session and after-action",
+  increments 7 and 8; PRF-19, PRF-20, SHR-1 to SHR-10). A finished game's after-action view gains **Share and export**:
+  a **share card** (a PNG of 1080 x 1350 or 1080 x 1920 drawn on the phone from a widget: the field's name and logo, the
+  game, mode, date, time played, the teams' totals and the recorded counts; the self-reported counts only when the player
+  ticks them, in a dashed frame marked as the player's own notes, never as a result; no heart rate, nobody else), and a
+  **GPX 1.1** and a **CSV** file named `atalaia-<date>-<game>.<ext>`. All three go to the system share sheet through new
+  native plugins (`SharePlugin.kt` with a `FileProvider` on `cache/shares/`, `SharePlugin.swift` with
+  `UIActivityViewController`; channel `org.atalaia.app/sharesheet`) and are the only way anything leaves the phone from
+  the view. The recorded track (increment 5, `TrackPoint` of the session model as the one type; `hr` stays unused while
+  health data is on hold) goes into the GPX (one `trk` per level, beacon points left out with a note) and the CSV
+  (`position` rows merged by time); the card draws it only when the player ticks **Include my track** (off by default,
+  INT-1 to INT-4), and shows the account's call sign when the player is signed in to a site server (no photo). The CSV's `detail` leaves out player ids and guards text
+  a spreadsheet would run as a formula. Shared vectors `protocol/vectors/session_export.json` written by a second
+  writer in Python (`tools/session_export_vectors.py`, in `check.sh` and CI) and checked byte for byte by the Dart
+  writers, which a hand-written GPX 1.1 structure check also validates. Texts in pt-PT, en, de and zh-TW (the zh-TW test
+  fonts regenerated); the player manuals (en, pt); golden tests of the card in the four languages and plugin channel
+  tests with a fake.
+
 - **The player's own track, recorded on the phone** (draft RFC "player profile, game session and after-action",
   increment 5; PRF-14 to PRF-17, TRC-1 to TRC-11). A separate switch, **Record my track on this phone** (pt-PT
   "Gravar o meu trajeto neste telemóvel"), next to position sharing and in the deploy screen of a session started by

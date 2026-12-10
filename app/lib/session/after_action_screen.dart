@@ -15,6 +15,10 @@
 /// * a link to the account's history of the game, only when the site server
 ///   already has it.
 ///
+/// * for an ended session, the share card (a PNG) and the GPX and CSV
+///   exports through the system share sheet (share_card.dart,
+///   session_export.dart): the only way anything leaves the phone from here.
+///
 /// The player's own track (increment 5) is drawn by [TrackSection] and its
 /// beacon and room changes join the timeline through [mergeTimeline]'s
 /// `extra` ([trackTimeline]); no heart rate yet (health is held):
@@ -34,6 +38,7 @@ import '../ui/widgets.dart';
 import 'after_action.dart';
 import 'deploy_screen.dart' show EntryTile;
 import 'session_model.dart';
+import 'share_card.dart';
 import 'track_view.dart';
 
 /// The after-action of one session as a page, from "My games".
@@ -63,12 +68,16 @@ class AfterActionView extends StatefulWidget {
     this.session, {
     this.teams = TeamBranding.none,
     this.findHistory,
+    this.findCallSign,
     this.extraSections = const [],
     super.key,
   });
   final GameSession session;
   final TeamBranding teams;
   final Future<WidgetBuilder?> Function(GameSession session)? findHistory;
+
+  /// The signed-in account's call sign for the share card (tests give one).
+  final Future<String?> Function()? findCallSign;
 
   /// Sections a later increment adds between the summary and the timeline
   /// (the map on the kept plan), each a titled block of its own.
@@ -81,6 +90,8 @@ class AfterActionView extends StatefulWidget {
 class _AfterActionViewState extends State<AfterActionView> {
   WidgetBuilder? _history;
   String? _fieldName;
+  FieldBranding? _branding;
+  String? _callSign;
 
   @override
   void initState() {
@@ -95,6 +106,20 @@ class _AfterActionViewState extends State<AfterActionView> {
     if (fid != null) {
       final f = await services.trust.known(fid);
       if (mounted && f != null) setState(() => _fieldName = f.fieldName);
+      try {
+        final b = await services.branding.cached(fid);
+        if (mounted && b != null) setState(() => _branding = b);
+      } on Object {
+        // the card then has no logo: no branding is not an error
+      }
+    }
+    if (session.ended) {
+      try {
+        final cs = await (widget.findCallSign ?? services.callSignFor)();
+        if (mounted && cs != null) setState(() => _callSign = cs);
+      } on Object {
+        // the card then has no call sign
+      }
     }
     if (!session.ended || session.manual || session.fieldId == null) return;
     WidgetBuilder? link;
@@ -261,6 +286,16 @@ class _AfterActionViewState extends State<AfterActionView> {
             ),
           ),
         ],
+        if (session.ended)
+          ShareButtons(
+            session,
+            fieldName: _fieldName,
+            logo: _branding?.logo?.bytes,
+            accent: _branding?.accent,
+            teams: widget.teams,
+            track: session.trackPoints,
+            callSign: _callSign,
+          ),
         SectionTitle(s.t('deploy.timeline')),
         Text(
           s.t('aar.timeline_hint'),

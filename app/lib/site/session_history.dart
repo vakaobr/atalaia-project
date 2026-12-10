@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import '../session/session_model.dart';
 import 'history_screens.dart';
+import 'profile_screen.dart';
 import 'site_api.dart';
 import 'site_client.dart';
 
@@ -63,6 +64,24 @@ Future<WidgetBuilder?> sessionHistoryLink(
       final games = await SiteApi(sites.of(uri)).history();
       final g = matchHistoryGame(session, games);
       if (g != null) return (_) => GameHistoryDetailScreen(g);
+    } on Object {
+      continue; // offline, signed out, an older server
+    }
+  }
+  return null;
+}
+
+/// The call sign of the account this phone is signed in to, to put on the
+/// share card, or null when no site is signed in, the account has none or
+/// none answers (the card then has no name). Reads only the profile
+/// (`GET /me/profile`); the photo is left out.
+Future<String?> accountCallSign(SiteSessions sites) async {
+  for (final site in await sites.accounts.loggedIn()) {
+    final uri = Uri.tryParse(site);
+    if (uri == null) continue;
+    try {
+      final cs = (await ProfileApi(sites.of(uri)).get()).callSign;
+      if (cs != null && cs.isNotEmpty) return cs;
     } on Object {
       continue; // offline, signed out, an older server
     }

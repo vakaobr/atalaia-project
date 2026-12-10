@@ -180,6 +180,31 @@ class FakeSharer implements FileSharer {
   }
 }
 
+/// The session share sheet: records what it was given.
+class FakeSessionSharer implements SessionSharer {
+  FakeSessionSharer({this.isAvailable = true, this.opens = true});
+  final bool isAvailable;
+  final bool opens;
+  final shared = <(SharedFile, String, String)>[];
+  var cleared = 0;
+
+  @override
+  Future<bool> get available async => isAvailable;
+
+  @override
+  Future<bool> share(
+    SharedFile file, {
+    required String mime,
+    String title = '',
+  }) async {
+    shared.add((file, mime, title));
+    return opens;
+  }
+
+  @override
+  Future<void> clear() async => cleared++;
+}
+
 /// The file chooser: hands out [next] (null: the user cancels).
 class FakePicker implements FilePicker {
   FakePicker([this.next, this.isAvailable = true]);

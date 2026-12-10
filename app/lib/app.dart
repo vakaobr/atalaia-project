@@ -86,6 +86,7 @@ class AppServices {
     this.authBrowser,
     this.passkeys,
     this.share,
+    this.sessionShare,
     this.picker,
     this.photos,
     this.wifi,
@@ -140,6 +141,7 @@ class AppServices {
         authBrowser: ChannelAuthBrowser(),
         passkeys: ChannelPasskeyService(),
         share: ChannelFileSharer(),
+        sessionShare: ChannelSessionSharer(),
         picker: ChannelFilePicker(),
         photos: ChannelPhotoSource(),
         wifi: ChannelFieldWifi(),
@@ -221,8 +223,14 @@ class AppServices {
   Future<WidgetBuilder?> historyLinkFor(GameSession session) =>
       sessionHistoryLink(sites, session);
 
+  /// The signed-in account's call sign for the share card (null: none).
+  Future<String?> callSignFor() => accountCallSign(sites);
+
   /// The share sheet, for a replica's QR label as a PNG (null: none).
   final FileSharer? share;
+
+  /// The share sheet for a game's share card and exports (null: none).
+  final SessionSharer? sessionShare;
 
   /// Android's file chooser, for the phone controller's registration import
   /// (null: none).

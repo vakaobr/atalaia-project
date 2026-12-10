@@ -6,9 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 The folders the app's FileProvider may hand out, both under the app's
 cache: labels/, where ShareFilePlugin writes the PNG files of replica labels
 for the share sheet, and photos/, where the camera app writes a replica's
-photo for PhotoPlugin (the arsenal), deleted once it is read.
+photo for PhotoPlugin (the arsenal), deleted once it is read, and shares/, where
+SharePlugin writes a game's share card, GPX and CSV for the share sheet.
 -->
 <paths>
     <cache-path name="labels" path="labels/" />
     <cache-path name="photos" path="photos/" />
+    <cache-path name="shares" path="shares/" />
 </paths>

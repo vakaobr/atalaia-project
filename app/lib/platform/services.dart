@@ -187,6 +187,27 @@ abstract interface class FileSharer {
   Future<bool> sharePng(List<SharedFile> files, {String title = ''});
 }
 
+/// The system share sheet for a game's share card (PNG) and its exports (GPX,
+/// CSV) (draft RFC "player profile, game session and after-action",
+/// increments 7 and 8; decisions PRF-19, PRF-20, SHR-*): SharePlugin.kt (a
+/// `FileProvider` on `cache/shares/`) and SharePlugin.swift
+/// (`UIActivityViewController`). A file goes to the app's cache, is handed to
+/// the sheet and is deleted after sharing (iOS) or at the next share and
+/// [clear] (Android, which is not told when the other app is done). Nothing
+/// else leaves the phone. Not on every platform: [available] says.
+abstract interface class SessionSharer {
+  Future<bool> get available;
+
+  /// Opens the share sheet for one [file] of [mime] (`image/png`,
+  /// `application/gpx+xml` or `text/csv`, matching the file's extension);
+  /// false when it could not be opened or the person closed it without
+  /// sharing (iOS tells; Android does not).
+  Future<bool> share(SharedFile file, {required String mime, String title});
+
+  /// Deletes what a share left in the cache.
+  Future<void> clear();
+}
+
 /// A file the user picked: its plain [name] and its [bytes] (at most the
 /// limit asked for, plus one byte, so that a file over it can be told).
 final class PickedFile {
