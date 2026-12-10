@@ -249,6 +249,21 @@ i18n:
 
 String parameters may set `max` (bytes). A game's parameters travel to the boxes in the join payload, whose parameter JSON is at most 200 bytes.
 
+## Standard parameters
+
+A parameter name can have a meaning the platform gives it. A mode or role package that declares such a name declares it as the platform reads it (the loaders and the mode editor refuse another type or range). None is required, and no built-in mode sets a default for any.
+
+| Name | Type | What it is for |
+| --- | --- | --- |
+| `bleed_out_s` | `int`, `min` and `max` within 0-1800 | The seconds a hit player may wait for a medic before they are out (decision PRF-12). The player's app counts it down on the deploy screen after a hit. Where a mode has its own times, they come first (Respawn and Lives: `respawn_cooldown_s`; Medic Kit: `heal_hold_s`, `cooldown_s`, `max_heals_per_player`); then `bleed_out_s` of the game's parameters; then the field's default (`[checkin] bleed_out_s`, told to the app as `house_rules`); then the player's own setting. Advice only: nothing in a game reads it, and no radio frame carries it. |
+
+```yaml
+params:
+  bleed_out_s: { type: int, min: 30, max: 900, default: 300, label: "Seconds a hit player may wait for a medic" }
+```
+
+Declare it with `optional: true` and no default when the mode only wants the setting to be there for a GM who chooses it. It reaches the app with the game's other public parameters (the controller's stream and game views), unless the mode marks it `gm_only`.
+
 ## Inputs from the hardware
 
 Modes react to semantic capabilities, so the same script works on a box with team buttons, a keypad or a touchscreen. The platform shell turns hardware into these events:

@@ -218,6 +218,7 @@
     "problem_param_undeclared": "A definição \"{name}\" é usada mas não tem um bloco \"a definição … é …\".",
     "problem_param_twice": "A definição \"{name}\" está declarada duas vezes.",
     "problem_param_default": "O valor por omissão da definição \"{name}\" não condiz com o tipo ou os limites.",
+    "problem_param_bleed": "A definição \"{name}\" é o tempo de sangramento normalizado: um número inteiro com o mínimo e o máximo entre 0 e 1800.",
     "problem_state_undeclared": "\"{name}\" não está no bloco de memória: dá-lhe lá um valor inicial.",
     "problem_bad_id": "O identificador do modo tem de ser como org.clube.o-meu-modo (minúsculas, pelo menos um ponto).",
     "problem_no_name": "O modo precisa de um nome.",

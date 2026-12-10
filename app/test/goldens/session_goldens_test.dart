@@ -102,6 +102,58 @@ void main() {
       await snap(tester, 'deploy', lang);
     });
 
+    testWidgets('deploy, the timer with the field\'s rule and a medic kit '
+        '(${lang.code})', (tester) async {
+      // increment 3 (PRF-11, PRF-12): the countdown after a hit, its time
+      // from the field's house rule, the Medic Kit's times and heals left
+      await phone(tester, height: 1100);
+      final clock = Clock();
+      final h = harness(language: lang);
+      final feed = playerFeed(
+        clock: clock,
+        me: const {
+          'player_id': 'p1',
+          'role': 'player',
+          'team': 'red',
+          'house_rules': {'bleed_out_s': 420},
+        },
+        params: const {
+          'heal_hold_s': 10,
+          'cooldown_s': 60,
+          'max_heals_per_player': 2,
+          'respawn_cooldown_s': 30,
+        },
+        events: [
+          wireEvent(
+            'medic.heal',
+            t: 500000,
+            data: {'player': 'p1', 'remaining': 3, 'player_heals_used': 1},
+          ),
+        ],
+      );
+      addTearDown(feed.dispose);
+      final rec = SessionRecorder(
+        h.services.sessions,
+        now: clock.call,
+        newId: () => '00000000-0000-4000-8000-000000000002',
+      );
+      addTearDown(rec.dispose);
+      rec.attach(feed, fieldId: 'f1');
+      feed.onMessage({'type': 'noop'});
+      await tester.pump();
+      await tester.pump();
+      clock.advance(const Duration(seconds: 20));
+      rec.addSelf('hit');
+      clock.advance(const Duration(seconds: 95));
+      await tester.pumpWidget(
+        h.app(
+          home: DeployScreen(recorder: rec, feed: feed, now: clock.call),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await snap(tester, 'deploy_timer', lang);
+    });
+
     testWidgets('deploy by hand, before the start (${lang.code})', (
       tester,
     ) async {

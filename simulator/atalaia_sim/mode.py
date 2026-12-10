@@ -183,6 +183,31 @@ def _check_param(mode_id: str, name: str, spec: dict[str, Any], value: Any, team
         raise ModeError(f"{where} has unknown type {kind!r}")
 
 
+# Standard parameters: names with a meaning the platform gives them, so a mode that declares one must declare
+# it as the platform reads it. `bleed_out_s` (RFC player profile, PRF-12): the seconds a hit player may wait for
+# a medic before they are out. Optional, and no mode has to set it; the player's app uses it for its timer
+# when the mode (or a role package) declares it. Advice only: it changes nothing in a game.
+BLEED_OUT_PARAM = "bleed_out_s"
+BLEED_OUT_MAX_S = 1800
+
+
+def check_standard_params(params: dict[str, Any], where: str) -> None:
+    """A declared standard parameter has the type and range the platform reads: ``bleed_out_s`` is an
+    ``int`` with ``min`` and ``max`` inside 0-1800 (and a default, when it has one, inside them too)."""
+    spec = params.get(BLEED_OUT_PARAM)
+    if spec is None:
+        return
+    name = f"{where}: parameter {BLEED_OUT_PARAM!r}"
+    if spec.get("type") != "int":
+        raise ModeError(f"{name} is the standard bleed-out time: type int")
+    low, high = spec.get("min"), spec.get("max")
+    for bound in (low, high):
+        if isinstance(bound, bool) or not isinstance(bound, int):
+            raise ModeError(f"{name} needs min and max, whole numbers within 0-{BLEED_OUT_MAX_S}")
+    if not 0 <= low <= high <= BLEED_OUT_MAX_S:
+        raise ModeError(f"{name} needs min and max within 0-{BLEED_OUT_MAX_S}")
+
+
 def check_scoring(manifest: dict[str, Any], where: str) -> None:
     """The optional `scoring` block (decision BSC-2): ``scoring: {hold: {every: tick_s, points:
     points_per_tick}}`` says the mode's box scores `points` for the team that owns it every `every`
@@ -247,6 +272,7 @@ def check_manifest(manifest: dict[str, Any], where: str) -> None:
     for name, spec in params.items():
         if not isinstance(spec.get("gm_only", False), bool):
             raise ModeError(f"{where}: parameter {name!r}: gm_only is true or false")
+    check_standard_params(params, where)
     check_scoring(manifest, where)
     check_roles(manifest.get("roles"), where)
     commands = manifest.get("commands")

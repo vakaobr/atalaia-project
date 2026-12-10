@@ -208,6 +208,7 @@ class CheckinConfig {
     this.federationLabel = 'FPA',
     this.country = '',
     this.zoneName,
+    this.bleedOutS = 0,
     this.maxReplicas = 5,
     this.maxPlayers = 300,
     this.chronoValidFor = 'day',
@@ -240,6 +241,10 @@ class CheckinConfig {
 
   /// The IANA name of the phone's time zone, when known.
   final String? zoneName;
+
+  /// The field's bleed-out time in seconds, told to players as the house
+  /// rule `bleed_out_s` (`[checkin] bleed_out_s`; 0: none; PRF-12).
+  final int bleedOutS;
   final int maxReplicas;
   final int maxPlayers;
   final String chronoValidFor;
@@ -2024,12 +2029,24 @@ class ControllerCheckin {
     return raw;
   }
 
+  /// The field's rules for the player's own timer (PRF-12): `bleed_out_s`
+  /// from the configuration, none when it is 0. Advice only.
+  Map<String, Object?> houseRules() => {
+    if (config.bleedOutS > 0) 'bleed_out_s': config.bleedOutS,
+  };
+
+  Map<String, Object?> _withHouseRules(Map<String, Object?> out) {
+    final rules = houseRules();
+    if (rules.isNotEmpty) out['house_rules'] = rules;
+    return out;
+  }
+
   Map<String, Object?> _tokenAnswer(
     Map<String, Object?> game,
     Map<String, Object?> row,
     String token,
     int exp,
-  ) => {
+  ) => _withHouseRules({
     'game_id': game['id'],
     'player_id': row['player_id'],
     'token': token,
@@ -2041,7 +2058,7 @@ class ControllerCheckin {
     'role': row['role'],
     'position_share': shareInForce(row),
     'app_binding': bindingState(row),
-  };
+  });
 
   /// GET /api/v1/checkin/challenge: what a registering phone signs with its
   /// check-in (TKB-3).
@@ -2435,7 +2452,7 @@ class ControllerCheckin {
           if (!_playerHidden.contains(e.key)) e.key: e.value,
       };
     }
-    return out;
+    return _withHouseRules(out);
   }
 
   List<Map<String, Object?>> _checkDeclarations(

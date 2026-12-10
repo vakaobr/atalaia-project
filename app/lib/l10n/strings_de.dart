@@ -1157,6 +1157,7 @@ const Map<String, String> deStrings = {
       'Starte zuerst ein Spiel: Tags werden mit dem Schlüssel des laufenden '
       'Spiels signiert.',
   'ctl.tags_open': 'Tags der Spielenden schreiben',
+  'ctl.house': 'Regeln für Spielende',
   'ctl.firmware': 'Firmware-Updates',
   'ctl.fw_keys': 'Firmware-Release-Schlüssel',
   'ctl.fw_keys_none':
@@ -1172,6 +1173,18 @@ const Map<String, String> deStrings = {
       'ihrer eigenen Firmware. Ein laufender Controller startet dafür neu.',
   'ctl.fw_keys_bad':
       'Jeder Schlüssel hat 44 Base64-Zeichen (32 Bytes); höchstens 8.',
+  'ctl.bleed': 'Ausblutzeit',
+  'ctl.bleed_none': 'Keine: Jede Person nutzt die eigene Einstellung.',
+  'ctl.bleed_set':
+      '{n} Sekunden, den Timern der Spielenden mitgeteilt (die Zeiten des '
+      'Spielmodus gelten zuerst).',
+  'ctl.bleed_hint':
+      'Sekunden, 1 bis 1800, die eine getroffene Person hat, bevor sie '
+      'ausscheidet, wie [checkin] bleed_out_s beim Pi. Die Apps der Spielenden '
+      'nutzen es für ihren Timer, wenn der Spielmodus keine eigene Zeit hat. '
+      'Nur ein Hinweis: Die Boxen entscheiden. Leer für keine Regel. Ein '
+      'laufender Controller startet neu, um es zu übernehmen.',
+  'ctl.bleed_bad': 'Eine ganze Zahl von 1 bis 1800 oder leer.',
   'ctl.code_hidden': 'Verborgen',
   'ctl.show_codes': 'Codes zeigen',
   'ctl.hide_codes': 'Codes verbergen',
@@ -1920,6 +1933,33 @@ const Map<String, String> deStrings = {
   'deploy.lives_line': 'Verbleibende Leben: {n}',
   'deploy.no_game': 'Noch kein Spiel im Stream.',
   'deploy.elapsed': 'Sitzungszeit',
+  'timer.title': 'Timer',
+  'timer.idle': 'Der Timer startet mit „Getroffen“.',
+  'timer.bleed': 'Ausbluten: vor Ablauf der Zeit behandelt werden.',
+  'timer.respawn': 'Zu einem Respawn-Punkt gehen. Respawnen ist nach Ablauf der Zeit möglich.',
+  'timer.over_bleed':
+      'Zeit abgelaufen: aus dem Spiel. Den Regeln des Spiels folgen.',
+  'timer.over_respawn': 'Zeit abgelaufen: Respawnen ist jetzt möglich.',
+  'timer.stopped_heal': 'Gestoppt: Das Spiel hat die Heilung erfasst.',
+  'timer.stopped_respawn': 'Gestoppt: Das Spiel hat den Respawn erfasst.',
+  'timer.self_heal': 'Gestoppt: „Geheilt“ wurde angetippt.',
+  'timer.self_respawn': 'Gestoppt: „Respawnt“ wurde angetippt.',
+  'timer.from': '{time} · {source}',
+  'timer.src_game': 'Regel des Spiels selbst',
+  'timer.src_field': 'Regel des Feldes',
+  'timer.src_player': 'eigene Einstellung, keine Regel des Feldes',
+  'timer.then_respawn':
+      'Danach gilt im Spiel eine Respawn-Wartezeit von {time}.',
+  'timer.heal_hold':
+      'Ein Medic-Kit heilt, wenn sein Knopf {time} lang gehalten wird.',
+  'timer.heal_wait': '{time} Wartezeit zwischen zwei Behandlungen.',
+  'timer.heals_left': 'Verbleibende Behandlungen: {n}',
+  'timer.heals_none': 'Keine Behandlungen mehr: Das Medic-Kit lehnt ab.',
+  'timer.advice': 'Nur ein Hinweis: Die Boxen entscheiden, und nichts davon wird an das Feld gesendet.',
+  'timer.own': 'Eigene Zeit',
+  'timer.own_hint': 'Sekunden, 1 bis 1800, falls weder das Spiel noch das Feld eine Ausblutzeit vorgibt.',
+  'timer.own_bad': 'Eine ganze Zahl von 1 bis 1800.',
+  'timer.own_set': 'Eigene Zeit: {time}',
   'player.session_title': 'Atalaia: Sitzung wird aufgezeichnet',
   'player.session_text': 'Nur auf diesem Telefon gespeichert',
   'sessions.title': 'Meine Sitzungen',

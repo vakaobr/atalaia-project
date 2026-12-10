@@ -89,6 +89,7 @@ final class ControllerStart {
     this.firmwareKeys = const [],
     this.modes = const ModesConfig(),
     this.failoverMode = 'manual',
+    this.bleedOutS = 0,
     this.sync,
     this.atak,
   });
@@ -110,12 +111,16 @@ final class ControllerStart {
 
   /// Slice S7: failover, the site server and ATAK (the app's settings).
   final String failoverMode;
+
+  /// The field's bleed-out time in seconds (`[checkin] bleed_out_s`; 0: none).
+  final int bleedOutS;
   final Map<String, Object?>? sync;
   final Map<String, Object?>? atak;
 
   ControllerStart _with({
     bool? open,
     List<String>? firmwareKeys,
+    int? bleedOutS,
     bool keepPod = true,
   }) => ControllerStart(
     joinKey: joinKey,
@@ -127,6 +132,7 @@ final class ControllerStart {
     firmwareKeys: firmwareKeys ?? this.firmwareKeys,
     modes: modes,
     failoverMode: failoverMode,
+    bleedOutS: bleedOutS ?? this.bleedOutS,
     sync: sync,
     atak: atak,
   );
@@ -135,6 +141,8 @@ final class ControllerStart {
 
   ControllerStart withFirmwareKeys(List<String> keys) =>
       _with(firmwareKeys: keys);
+
+  ControllerStart withBleedOutS(int seconds) => _with(bleedOutS: seconds);
 
   ControllerStart withOpen(bool open) => _with(open: open);
 }
@@ -214,6 +222,7 @@ class ControllerShell extends ChangeNotifier {
         firmwareKeys: how.firmwareKeys,
         modes: how.modes,
         failoverMode: how.failoverMode,
+        bleedOutS: how.bleedOutS,
         sync: how.sync,
         atak: how.atak,
       );

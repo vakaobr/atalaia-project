@@ -145,6 +145,8 @@ O telemóvel controlador guarda os jogos, os códigos, a autoridade de certifica
 - quem joga lê o cartaz novo e volta a confiar no campo, porque o certificado é novo;
 - as caixas que estavam num jogo quando o telemóvel se perdeu podem ficar presas nele: o [Manual da organização](game-master.md#recover-from-problems) diz como as libertar.
 
+**Temporizador de quem joga.** Em **Regras para quem joga** podes definir o **tempo de sangramento** do campo (1 a 1800 segundos, ou vazio para nenhum): o `[checkin] bleed_out_s` do Pi. As apps de quem joga usam-no no temporizador depois de um tiro sofrido quando o jogo não tem tempo próprio; é apenas um aviso ([Guia de montagem do controlador](controller-setup.md#players-timer)). Um controlador ligado reinicia para usar um valor novo.
+
 **Retenção.** Os mesmos prazos que num Pi: os eventos e as pontuações de um jogo terminado 90 dias, as leituras do cronógrafo 365 dias, os nomes e os números de federado 30 dias depois do jogo. Os dois primeiros definem-se na consola, **Check-in › Regras do check-in**. Nada é apagado enquanto o relógio estiver errado (a partir da v0.9.0). A tabela está no [Guia de montagem do controlador](controller-setup.md#how-long-the-controller-keeps-data).
 
 **Servidor do site.** Nas **Definições**, **Servidor do site, substituição e ATAK (controlador de campo)**, o telemóvel recebe o endereço do servidor do site do campo e a chave da API, como o `[sync]` de um Pi. **Enviar as chegadas sem inscrição ao servidor do site como convidados** é o `push_walkins` do Pi: lê o [Manual da administração do site](site-admin.md) antes de o ligares.

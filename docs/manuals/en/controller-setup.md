@@ -265,6 +265,19 @@ The boxes keep working, because the join key is the same. Without a backup you m
 
 If a game was running when the old controller was lost, its boxes may stay in it. The [Game master manual](game-master.md#recover-from-problems) says how to free them.
 
+<a id="players-timer"></a>
+
+### The players' timer: a bleed-out time for the field
+
+After a hit, a player's app can count down the time they have left to be healed. It takes the times from the game itself first (the Respawn and Lives and Medic Kit settings, and a `bleed_out_s` setting if the game mode has one), and then from the field's own default, which you set once in the `[checkin]` section of `/etc/atalaia/controller.toml`:
+
+```toml
+[checkin]
+bleed_out_s = 300   # seconds, 1 to 1800; 0 (the default) sends no rule
+```
+
+The controller tells each checked-in player's app this number (as `house_rules`). A player whose game gives no time of its own sees it, labelled as the field's rule; without it the app uses the time the player set themselves. It is **advice only**: the boxes decide who is out, nothing in a game reads it, and the app never sends anything back. An older app ignores it. Restart the controller after editing the file. The Android phone controller has the same setting under **Rules for players**.
+
 <a id="how-long-the-controller-keeps-data"></a>
 
 ### How long the controller keeps data

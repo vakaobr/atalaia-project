@@ -108,6 +108,10 @@ The **player token** is `protocol/player-token.md`'s, keyed with the controller'
 
 **The row is the authority.** On every request the controller checks a token against the player's check-in: a `left` or `removed` check-in refuses it (401); the team and squad are the row's; the role is the token's only if the row still says it, otherwise the lesser of the two (spectator < player < squad leader = VIP < marshal < GM; squad leader against VIP gives player). When the GM changes a player's team, squad or role, that player's stream connections get a `checkin` message with `"assignment": true` and are closed with code 4409: the app fetches a new token and reconnects.
 
+### House rules
+
+Optional, additive, advice only (RFC player profile, decision PRF-12). When the field sets `[checkin] bleed_out_s` (1-1800 seconds; 0 or absent: none) the controller adds `house_rules: {"bleed_out_s": <seconds>}` to the answers a player's token gets: the check-in answer and `POST /api/v1/checkin/token`, `GET /api/v1/checkin/me`, and the `me` of the stream's `hello`. It is **never** in the staff views (the check-in list, the poster, the public `GET /api/v1/checkin`). Without a rule the key is absent, so an older app that ignores it and an older controller that never sends it both work. The app's timer uses it after the running game mode's own times and the game's `bleed_out_s` parameter, and before the player's own setting; it changes nothing in a game and no radio frame carries it (PRF-40). The Android controller sends the same (`controller_checkin.dart`); the shared case is in `protocol/vectors/controller_api.json` (`bleed_out_s`).
+
 ### The player's own check-in
 
 | Method | Path | |

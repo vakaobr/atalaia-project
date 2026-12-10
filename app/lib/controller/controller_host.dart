@@ -112,6 +112,7 @@ final class ControllerBoot {
     this.firmwareKeys = const [],
     this.modes = const ModesConfig(),
     this.failoverMode = 'manual',
+    this.bleedOutS = 0,
     this.sync,
     this.atak,
   });
@@ -175,6 +176,10 @@ final class ControllerBoot {
 
   /// `manual` or `auto` (ADR-P2-8; slice S7's failover).
   final String failoverMode;
+
+  /// The Pi's `[checkin] bleed_out_s`: the field's bleed-out time in
+  /// seconds, sent to players as a house rule (0: none).
+  final int bleedOutS;
 
   /// The site server's settings ([SyncConfig.toJson]); null: no sync.
   final Map<String, Object?>? sync;
@@ -384,6 +389,7 @@ class ControllerHost {
         noticePt: boot.noticePt,
         noticeEn: boot.noticeEn,
         apdsJson: boot.apdsJson,
+        bleedOutS: boot.bleedOutS,
         zoneName: apdZoneOfAbbreviation(DateTime.now().timeZoneName),
       ),
       caSha256: tls.caSha256,

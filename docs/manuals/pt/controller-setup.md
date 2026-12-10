@@ -267,6 +267,19 @@ As caixas continuam a funcionar, porque a chave de entrada é a mesma. Sem cópi
 
 Se um jogo estava a decorrer quando o controlador antigo se perdeu, as caixas podem ficar presas nele. O [Manual da organização](game-master.md#recover-from-problems) diz como as libertar.
 
+<a id="players-timer"></a>
+
+### O temporizador de quem joga: um tempo de sangramento para o campo
+
+Depois de um tiro sofrido, a app de quem joga pode contar o tempo que resta para receber tratamento. Vai buscar os tempos primeiro ao próprio jogo (as definições de Reentrada e Vidas e do Kit de primeiros socorros, e uma definição `bleed_out_s` se o modo de jogo a tiver) e depois ao valor por omissão do campo, que defines uma vez na secção `[checkin]` de `/etc/atalaia/controller.toml`:
+
+```toml
+[checkin]
+bleed_out_s = 300   # segundos, 1 a 1800; 0 (o predefinido) não envia regra
+```
+
+O controlador comunica este número à app de cada pessoa com check-in (como `house_rules`). Quem joga um jogo sem tempo próprio vê-o, indicado como regra do campo; sem ele, a app usa o tempo que a própria pessoa definiu. É **apenas um aviso**: quem decide quem sai são as caixas, nada num jogo lê este valor e a app nunca envia nada de volta. Uma app mais antiga ignora-o. Reinicia o controlador depois de editar o ficheiro. O controlador do telemóvel Android tem a mesma definição em **Regras para quem joga**.
+
 <a id="how-long-the-controller-keeps-data"></a>
 
 ### Durante quanto tempo o controlador guarda os dados

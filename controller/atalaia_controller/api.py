@@ -1863,7 +1863,7 @@ def _snapshot(controller: Controller, viewer: Optional[Viewer] = None) -> dict[s
         game = controller.store.game(viewer.game_id)
         row = controller.store.checkin(viewer.game_id, viewer.player_id)
         if game is not None and row is not None:
-            out["me"] = {**svc.row_view(game, row), "stale_token": viewer.stale}
+            out["me"] = svc.with_house_rules({**svc.row_view(game, row), "stale_token": viewer.stale})
     if controller.positions is not None:
         out["positions"] = controller.positions.visible(viewer)
     return out

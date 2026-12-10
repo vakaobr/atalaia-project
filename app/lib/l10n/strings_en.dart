@@ -1113,6 +1113,7 @@ const Map<String, String> enStrings = {
   'ctl.tags_none':
       "Start a game first: tags are signed with the running game's key.",
   'ctl.tags_open': "Write players' tags",
+  'ctl.house': 'Rules for players',
   'ctl.firmware': 'Firmware updates',
   'ctl.fw_keys': 'Firmware release keys',
   'ctl.fw_keys_none':
@@ -1125,6 +1126,15 @@ const Map<String, String> enStrings = {
       'every release again with the keys in their own firmware. A running '
       'controller restarts to take them.',
   'ctl.fw_keys_bad': 'Each key is 44 base64 characters (32 bytes); at most 8.',
+  'ctl.bleed': 'Bleed-out time',
+  'ctl.bleed_none': 'None: players use their own setting.',
+  'ctl.bleed_set': '{n} seconds, told to the players\' timers (a game mode\'s own times win).',
+  'ctl.bleed_hint':
+      'Seconds, 1 to 1800, a hit player has before they are out, as the Pi\'s '
+      '[checkin] bleed_out_s. The players\' apps use it for their timer when '
+      'the game\'s mode has no time of its own. Advice only: the boxes decide. '
+      'Empty for no rule. A running controller restarts to use it.',
+  'ctl.bleed_bad': 'A whole number from 1 to 1800, or empty.',
   'ctl.code_hidden': 'Hidden',
   'ctl.show_codes': 'Show the codes',
   'ctl.hide_codes': 'Hide the codes',
@@ -1871,6 +1881,32 @@ const Map<String, String> enStrings = {
   'deploy.lives_line': 'Lives left: {n}',
   'deploy.no_game': 'No game on the stream yet.',
   'deploy.elapsed': 'Session time',
+  'timer.title': 'Timer',
+  'timer.idle': 'The timer starts when Hit is tapped.',
+  'timer.bleed': 'Bleeding out: get healed before the time runs out.',
+  'timer.respawn':
+      'Go to a respawn point. Respawning is possible when the time is up.',
+  'timer.over_bleed': 'Time is up: out of the game. Follow the game\'s rules.',
+  'timer.over_respawn': 'Time is up: respawning is possible now.',
+  'timer.stopped_heal': 'Stopped: the game recorded the heal.',
+  'timer.stopped_respawn': 'Stopped: the game recorded the respawn.',
+  'timer.self_heal': 'Stopped: Healed was tapped.',
+  'timer.self_respawn': 'Stopped: Respawned was tapped.',
+  'timer.from': '{time} · {source}',
+  'timer.src_game': 'the game\'s own rule',
+  'timer.src_field': 'the field\'s rule',
+  'timer.src_player': 'your setting, not the field\'s rule',
+  'timer.then_respawn': 'Then the game has a respawn wait of {time}.',
+  'timer.heal_hold': 'A medic kit heals when its button is held for {time}.',
+  'timer.heal_wait': 'Wait {time} between two heals.',
+  'timer.heals_left': 'Heals left: {n}',
+  'timer.heals_none': 'No heals left: a medic kit refuses.',
+  'timer.advice':
+      'Advice only: the boxes decide, and nothing here is sent to the field.',
+  'timer.own': 'Your own time',
+  'timer.own_hint': 'Seconds, 1 to 1800, used when neither the game nor the field gives a bleed-out time.',
+  'timer.own_bad': 'A whole number from 1 to 1800.',
+  'timer.own_set': 'Your own time: {time}',
   'player.session_title': 'Atalaia: recording your session',
   'player.session_text': 'Kept on this phone only',
   'sessions.title': 'My sessions',

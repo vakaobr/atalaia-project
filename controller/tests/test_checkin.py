@@ -19,6 +19,7 @@ import threading
 import unittest
 from unittest import mock
 
+from support import config
 from p3support import GM, READ, T0, Marshal, P3Case, bearer, declaration, new_identity
 from atalaia_controller import player_token
 from atalaia_controller.mqtt import MqttBridge
@@ -445,6 +446,47 @@ class CheckinTests(P3Case):
                             json={"replicas": [{"declaration_id": decls[0]["declaration_id"], "type": "aeg",
                                                 "class": "rifle"}]})
         self.assertEqual(r.status_code, 409)
+
+
+class HouseRulesTests(P3Case):
+    """The field's house rules for the player's own timer (RFC player profile, PRF-12): ``[checkin] bleed_out_s``."""
+
+    cfg_overrides = {"bleed_out_s": 300}
+
+    def test_a_player_is_told_the_bleed_out_time_by_every_answer_and_the_stream(self):
+        g = self.new_game()
+        me = self.check_in(g["id"], name=NAME)
+        self.assertEqual(me["house_rules"], {"bleed_out_s": 300})
+        got = self.client.get("/api/v1/checkin/me", headers=bearer(me["token"])).json()
+        self.assertEqual(got["house_rules"], {"bleed_out_s": 300})
+        again = self.client.post("/api/v1/checkin/token", headers=bearer(me["token"])).json()
+        self.assertEqual(again["house_rules"], {"bleed_out_s": 300})
+        with self.client.websocket_connect("/api/v1/stream", headers=bearer(me["token"])) as ws:
+            self.assertEqual(ws.receive_json()["me"]["house_rules"], {"bleed_out_s": 300})
+
+    def test_staff_views_and_the_public_info_carry_no_house_rules(self):
+        g = self.new_game()
+        self.check_in(g["id"], name=NAME)
+        rows = self.client.get(f"/api/v1/games/{g['id']}/checkins", headers=GM).json()
+        self.assertNotIn("house_rules", str(rows))
+        self.assertNotIn("house_rules", self.info())
+
+    def test_the_value_is_checked(self):
+        from atalaia_controller.config import ConfigError  # noqa: PLC0415
+
+        for bad in (-1, 1801, True, "300"):
+            with self.assertRaises(ConfigError, msg=repr(bad)):
+                config(self.tmp.name, bleed_out_s=bad)
+        config(self.tmp.name, bleed_out_s=1800)
+
+
+class NoHouseRulesTests(P3Case):
+    def test_none_is_sent_when_the_field_sets_none(self):
+        g = self.new_game()
+        me = self.check_in(g["id"], name=NAME)
+        self.assertNotIn("house_rules", me)
+        self.assertNotIn("house_rules", self.client.get("/api/v1/checkin/me", headers=bearer(me["token"])).json())
+
 
 
 class StreamAndPrivacyTests(P3Case):

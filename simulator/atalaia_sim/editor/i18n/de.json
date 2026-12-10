@@ -218,6 +218,7 @@
     "problem_param_undeclared": "Die Einstellung „{name}“ wird benutzt, hat aber keinen Block „Einstellung … hat den Typ …“.",
     "problem_param_twice": "Die Einstellung „{name}“ ist zweimal festgelegt.",
     "problem_param_default": "Die Einstellung „{name}“ hat einen Standardwert, der nicht zu ihrem Typ oder Bereich passt.",
+    "problem_param_bleed": "Die Einstellung „{name}“ ist die Standard-Ausblutzeit: eine ganze Zahl, deren kleinster und größter Wert zwischen 0 und 1800 liegen.",
     "problem_state_undeclared": "„{name}“ steht nicht im Speicher-Block: Gib ihm dort einen Startwert.",
     "problem_bad_id": "Die Modus-ID muss wie org.club.my-mode aussehen (Kleinbuchstaben, mindestens ein Punkt).",
     "problem_no_name": "Der Modus braucht einen Namen.",

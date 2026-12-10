@@ -305,6 +305,21 @@ class EditorTests(unittest.TestCase):
         bad = self.generate(page, project(id="Not An Id", name=""))
         self.assertEqual(sorted(p["key"] for p in bad["problems"]), ["problem_bad_id", "problem_no_name"])
 
+    def test_the_standard_bleed_out_setting_needs_its_range(self):
+        page = self.open()
+
+        def declared(**fields):
+            return [B("atalaia_param_declare", {"NAME": "bleed_out_s", "TYPE": "int", "LABEL": "Bleed-out",
+                                                "LABEL_PT": "", **fields}, x=500, y=0)]
+
+        ok = self.generate(page, project(node=declared(DEFAULT="", MIN="0", MAX="1800", OPTIONAL="TRUE")))
+        self.assertNotIn("problem_param_bleed", [p["key"] for p in ok["problems"]])
+        self.assertEqual(yaml.safe_load(ok["mode_yaml"])["params"]["bleed_out_s"],
+                         {"type": "int", "min": 0, "max": 1800, "optional": True, "label": "Bleed-out"})
+        for fields in ({"DEFAULT": "10", "MIN": "1", "MAX": "5000"}, {"DEFAULT": "", "MIN": "", "MAX": ""}):
+            bad = self.generate(page, project(node=declared(**fields)))
+            self.assertIn("problem_param_bleed", [p["key"] for p in bad["problems"]], fields)
+
     def test_generated_scripts_load_in_the_core(self):
         """Every small project above, run for a few seconds in the simulator: no script error."""
         page = self.open()

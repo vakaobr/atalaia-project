@@ -110,6 +110,8 @@ country = ""                      # the field's country (PT, ES, ...); empty: PT
 apd_checkin = false               # check the player's APD membership (association, number, expiry) at check-in
 apd_expiry = false                # ... and require its expiry date and check it
 apd_accepted = []                 # APD ids accepted, e.g. ["x-meu-clube"]; empty: any (protocol/apd.md)
+bleed_out_s = 0                   # the field's bleed-out time in seconds (1-1800), told to players' apps as a house rule for their
+                                  # timer after a hit (a game mode's own times win); 0: no rule
 max_replicas = 5                  # per player and game
 max_players = 300                 # per game
 chrono_valid_for = "day"          # or "game"

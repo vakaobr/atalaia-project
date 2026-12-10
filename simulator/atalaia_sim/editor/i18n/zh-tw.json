@@ -217,6 +217,7 @@
     "problem_param_undeclared": "用了設定「{name}」，但沒有「設定 … 是 …」積木。",
     "problem_param_twice": "設定「{name}」宣告了兩次。",
     "problem_param_default": "設定「{name}」的預設值不符合它的類型或範圍。",
+    "problem_param_bleed": "設定「{name}」是標準的失血時間：必須是整數，且最小值與最大值都在 0 到 1800 之間。",
     "problem_state_undeclared": "「{name}」不在記憶積木中：請在那裡給它一個起始值。",
     "problem_bad_id": "模式 ID 必須像 org.club.my-mode（小寫，至少一個點）。",
     "problem_no_name": "模式需要一個名稱。",

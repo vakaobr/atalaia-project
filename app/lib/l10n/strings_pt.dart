@@ -1127,6 +1127,7 @@ const Map<String, String> ptStrings = {
       'Começa primeiro um jogo: as etiquetas são assinadas com a chave do '
       'jogo em curso.',
   'ctl.tags_open': 'Escrever etiquetas de quem joga',
+  'ctl.house': 'Regras para quem joga',
   'ctl.firmware': 'Atualizações de firmware',
   'ctl.fw_keys': 'Chaves das versões de firmware',
   'ctl.fw_keys_none':
@@ -1141,6 +1142,18 @@ const Map<String, String> ptStrings = {
       'firmware. Um controlador ligado reinicia para as usar.',
   'ctl.fw_keys_bad':
       'Cada chave tem 44 caracteres base64 (32 bytes); no máximo 8.',
+  'ctl.bleed': 'Tempo de sangramento',
+  'ctl.bleed_none': 'Nenhum: cada pessoa usa a sua definição.',
+  'ctl.bleed_set':
+      '{n} segundos, comunicados aos temporizadores (os tempos do modo de jogo '
+      'têm prioridade).',
+  'ctl.bleed_hint':
+      'Segundos, de 1 a 1800, que uma pessoa atingida tem antes de sair, como '
+      'em [checkin] bleed_out_s do Pi. As aplicações usam-no no temporizador '
+      'quando o modo de jogo não tem tempo próprio. É apenas um aviso: quem '
+      'decide são as caixas. Vazio para não haver regra. Um controlador ligado '
+      'reinicia para o usar.',
+  'ctl.bleed_bad': 'Um número inteiro de 1 a 1800, ou vazio.',
   'ctl.code_hidden': 'Escondido',
   'ctl.show_codes': 'Mostrar os códigos',
   'ctl.hide_codes': 'Esconder os códigos',
@@ -1892,6 +1905,31 @@ const Map<String, String> ptStrings = {
   'deploy.lives_line': 'Vidas restantes: {n}',
   'deploy.no_game': 'Ainda não há jogo na transmissão.',
   'deploy.elapsed': 'Tempo de sessão',
+  'timer.title': 'Temporizador',
+  'timer.idle': 'O temporizador começa com «Tiro sofrido».',
+  'timer.bleed': 'Em sangramento: receber tratamento antes de o tempo acabar.',
+  'timer.respawn': 'Seguir para um ponto de reentrada; a reentrada fica possível quando o tempo acabar.',
+  'timer.over_bleed': 'Tempo esgotado: fora de jogo. Seguir as regras do jogo.',
+  'timer.over_respawn': 'Tempo esgotado: a reentrada já é possível.',
+  'timer.stopped_heal': 'Parado: o jogo registou a cura.',
+  'timer.stopped_respawn': 'Parado: o jogo registou o regresso ao jogo.',
+  'timer.self_heal': 'Parado: foi tocado «Cura recebida».',
+  'timer.self_respawn': 'Parado: foi tocado «Regresso ao jogo».',
+  'timer.from': '{time} · {source}',
+  'timer.src_game': 'regra do próprio jogo',
+  'timer.src_field': 'regra do campo',
+  'timer.src_player': 'definição própria, não é regra do campo',
+  'timer.then_respawn': 'Depois, o jogo tem uma espera de reentrada de {time}.',
+  'timer.heal_hold':
+      'O kit trata quando o botão é mantido premido durante {time}.',
+  'timer.heal_wait': 'Espera de {time} entre dois tratamentos.',
+  'timer.heals_left': 'Tratamentos restantes: {n}',
+  'timer.heals_none': 'Sem tratamentos restantes: o kit recusa.',
+  'timer.advice': 'Apenas um aviso: quem decide são as caixas, e nada daqui é enviado ao campo.',
+  'timer.own': 'Tempo próprio',
+  'timer.own_hint': 'Segundos, de 1 a 1800, usados quando nem o jogo nem o campo indicam um tempo de sangramento.',
+  'timer.own_bad': 'Um número inteiro de 1 a 1800.',
+  'timer.own_set': 'Tempo próprio: {time}',
   'player.session_title': 'Atalaia: a registar a sessão',
   'player.session_text': 'Guardada só neste telemóvel',
   'sessions.title': 'As minhas sessões',

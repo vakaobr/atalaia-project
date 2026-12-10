@@ -136,6 +136,12 @@ void main() {
     for (final type in ['hit', 'respawned', 'healed', 'kill']) {
       await tapKey(tester, 'deploy-self-$type');
     }
+    // the taps above resolved the timer; the player sets their own time: still nothing sent
+    expect(find.byKey(const Key('timer-clock')), findsNothing);
+    await tapKey(tester, 'timer-own');
+    await tester.enterText(find.byKey(const Key('timer-own-field')), '90');
+    await tester.tap(find.text(const Strings(AppLanguage.en).t('common.save')));
+    await tester.pumpAndSettle();
     await tapKey(tester, 'deploy-self-note');
     await tester.enterText(find.byKey(const Key('deploy-note-text')), 'ouch');
     await tapKey(tester, 'deploy-note-save');
@@ -171,6 +177,25 @@ void main() {
           .group(0)!;
       expect(iface, isNot(contains('send')));
       expect(iface, isNot(contains('add(')));
+
+      // The timer (increment 3) reads the recorder and the feed and buzzes
+      // the phone: its imports are these and nothing else.
+      final timerSource = File('lib/session/session_timer.dart')
+          .readAsStringSync();
+      final imports = {
+        for (final m in RegExp(
+          r"^import '([^']+)';",
+          multiLine: true,
+        ).allMatches(timerSource))
+          m.group(1),
+      };
+      expect(imports, {
+        'dart:async',
+        'package:flutter/foundation.dart',
+        '../player/field_feed.dart',
+        'session_model.dart',
+        'session_recorder.dart',
+      });
 
       final forbidden = [
         'checkin_client',
