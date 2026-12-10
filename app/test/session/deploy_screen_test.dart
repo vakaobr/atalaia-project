@@ -118,6 +118,8 @@ void main() {
       await tapKey(tester, 'deploy-end'); // by hand: no game running to ask
       expect(find.text(s.t('deploy.ended')), findsWidgets);
       expect(find.byKey(const Key('deploy-self-hit')), findsNothing);
+      // the after-action takes the screen when it ends
+      expect(find.byKey(const Key('aar-game')), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       final saved = h.services.sessions.summaries;
@@ -270,6 +272,8 @@ void main() {
       await tapKey(tester, 'player-deploy');
       expect(find.text(s.t('deploy.ended')), findsWidgets);
       expect(find.byKey(const Key('deploy-self-hit')), findsNothing);
+      // the after-action takes the screen when it ends
+      expect(find.byKey(const Key('aar-game')), findsOneWidget);
     });
 
     testWidgets('a locked phone keeps recording: the foreground service runs '
