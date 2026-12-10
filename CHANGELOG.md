@@ -25,6 +25,29 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
   heart rate yet: `AfterActionView.extraSections` and `mergeTimeline(extra:)` are where they go. Nothing is sent: the view
   reads the session file; the history link reads what the site server already answers a player. Texts in pt-PT, en, de and
   zh-TW; the player manuals (en, pt). Widget, merge and golden tests.
+
+## [0.13.0](https://github.com/vakaobr/atalaia-project/compare/v0.12.0...v0.13.0) (2026-12-10)
+
+### Features
+
+* **app:** deploy, the player's own game session on the phone ([9a97c8b](https://github.com/vakaobr/atalaia-project/commit/9a97c8be2a997fc6a93c5b953bce4acfb20e2ace))
+* **app:** my replicas, the player's arsenal on the phone ([#162](https://github.com/vakaobr/atalaia-project/issues/162)) ([70938e3](https://github.com/vakaobr/atalaia-project/commit/70938e3d92e0a45b8ac4ee943c79e8822ea1dfde))
+* **app:** my replicas, the player's arsenal on the phone ([#164](https://github.com/vakaobr/atalaia-project/issues/164)) ([0a90e0b](https://github.com/vakaobr/atalaia-project/commit/0a90e0b9fccc6c7140f2769b8acf1c37958a12c3))
+
+
+### Bug Fixes
+
+* **firmware:** the hardened emulator test's first start answers (QDL-1 to QDL-4) ([#148](https://github.com/vakaobr/atalaia-project/issues/148)) ([3a9a53d](https://github.com/vakaobr/atalaia-project/commit/3a9a53df3a1143f07049a09994f970a6b398fb83))
+
+
+### Documentation
+
+* draft RFC for the player's profile, deploy session, after-action, kudos and health data ([#161](https://github.com/vakaobr/atalaia-project/issues/161)) ([c28aba1](https://github.com/vakaobr/atalaia-project/commit/c28aba1d0bcdb3ad4961e8550d91f62722485856))
+* **site:** the test server and the live demo are offline until about 3 December 2026 ([#150](https://github.com/vakaobr/atalaia-project/issues/150)) ([eb0bec1](https://github.com/vakaobr/atalaia-project/commit/eb0bec14eabc441cf3df9d101bcf7a994cd2d6c1))
+* v0.12.0 is released: README, manuals, STATUS and the project page ([#151](https://github.com/vakaobr/atalaia-project/issues/151)) ([fab7088](https://github.com/vakaobr/atalaia-project/commit/fab70884f7d1e1a674d4356c53682aaf4bbe00ea))
+
+### Details
+
 - **Deploy: the timer, and house rules for it** (draft RFC "player profile, game session and after-action", increment 3;
   PRF-11, PRF-12, PRF-13; TMR-1 to TMR-12). After **Hit** the deploy screen counts down, the phone vibrates at 10 s left
   and at zero, and the **Timer** card says where its time comes from, in order: the running game's own times (Respawn
