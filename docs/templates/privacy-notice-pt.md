@@ -279,8 +279,9 @@ Esta é a parte a ler com mais atenção.
   do próprio jogo que te nomeiam a ti ou à tua equipa, tal como o
   controlador os enviou, e um temporizador. Fica na pasta privada da app
   (secção 9). O controlador nunca recebe as entradas que tocas. Se enviares
-  uma sessão para a tua conta (um botão, nunca por si), fica guardada na tua
-  conta como diz a secção 7.
+  uma sessão para a tua conta (pelo botão, ou sozinha se ligares «Enviar os
+  jogos automaticamente»: desligado por omissão, e nunca envia o teu
+  trajeto), fica guardada na tua conta como diz a secção 7.
 - **Balizas Bluetooth.** A app só escuta as balizas do próprio campo
   (registadas pelo campo) e só envia qual é a mais forte. O Android pede-te
   as permissões de Bluetooth e de localização para isso. Sem elas, usa-se só

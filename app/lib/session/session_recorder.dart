@@ -44,12 +44,17 @@ class SessionRecorder extends ChangeNotifier {
     this.store, {
     DateTime Function()? now,
     String Function()? newId,
+    this.onEnded,
   }) : _now = now ?? DateTime.now,
        _newId = newId ?? newUuid;
 
   final SessionStore store;
   final DateTime Function() _now;
   final String Function() _newId;
+
+  /// Called once the ended session is saved (the app queues it for upload
+  /// when the player turned that on; this folder reaches no site itself).
+  final void Function(GameSession session)? onEnded;
 
   FieldFeed? _feed;
   String? _fieldId;
@@ -343,6 +348,8 @@ class SessionRecorder extends ChangeNotifier {
     if (g != null) _finished.add(g);
     s.endedAtMs = _t.millisecondsSinceEpoch;
     _save();
+    final done = onEnded;
+    if (done != null) _turn = _turn.then((_) => done(s));
     notifyListeners();
   }
 

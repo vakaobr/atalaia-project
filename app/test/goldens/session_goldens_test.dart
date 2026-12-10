@@ -327,5 +327,70 @@ void main() {
       await tester.pumpAndSettle();
       await snap(tester, 'sessions', lang);
     });
+
+    // increment 10 (PRF-16, PRF-21): the "My account" block, with the upload
+    // states kept in the store so that no clock but the fixed one is read
+    for (final state in ['waiting', 'done']) {
+      testWidgets('after-action, upload $state (${lang.code})', (tester) async {
+        await phone(tester, height: 1900);
+        final h = harness(language: lang);
+        final at = t0.millisecondsSinceEpoch;
+        const sid = '00000000-0000-4000-8000-000000000005';
+        final session = GameSession(
+          id: sid,
+          startedAtMs: at,
+          endedAtMs: at + 23 * 60000 + 5000,
+          fieldId: 'f1',
+          gameId: 7,
+          gameName: 'Domingo',
+          team: 'red',
+          trackOn: true,
+          track: [
+            for (var i = 0; i < 4; i++)
+              TrackPoint(
+                tMs: at + 5000 * i,
+                lat: 38.7 + 1e-4 * i,
+                lon: -9.1,
+                accuracyM: 4,
+              ),
+          ],
+          entries: [
+            SessionEntry(kind: EntryKind.self, type: 'hit', atMs: at + 300000),
+          ],
+        );
+        await h.services.sessions.save(session);
+        if (state == 'waiting') {
+          await h.store.saveList('session_upload_queue', [
+            {
+              'id': sid,
+              'kind': 'session',
+              'site': 'https://campo.example.pt',
+              'attempts': 1,
+              'next_ms': at + 86400000 * 365,
+            },
+          ]);
+        } else {
+          await h.store.saveList('session_uploads', [
+            {
+              'id': sid,
+              'site': 'https://campo.example.pt',
+              'server_id': 'srv-1',
+              'uploaded_at': at + 30 * 60000,
+              'matched': false,
+              'expires_at': '2027-12-10T15:23:05+00:00',
+            },
+          ]);
+        }
+        await tester.pumpWidget(
+          h.app(
+            home: AfterActionScreen(session, findHistory: (_) async => null),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+        await tester.pumpAndSettle();
+        await snap(tester, 'after_action_upload_$state', lang);
+      });
+    }
   }
 }

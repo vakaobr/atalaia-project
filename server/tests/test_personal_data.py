@@ -28,7 +28,7 @@ from .base import PASSWORD, SECRET_KEY, AppTestCase
 
 # Plan phase 14's to 18's counts.
 NO_CHRONO = {"chrono_readings": 0, "chrono_rejects": 0, "replicas": 0, "marshal_keys": 0, "copy_revocations": 0,
-             "scheduled_games": 0, "game_results": 0, "game_results_expired": 0,
+             "personal_sessions": 0, "scheduled_games": 0, "game_results": 0, "game_results_expired": 0,
              "federation_numbers": 0, "player_id_claims": 0, "walkin_guests": 0, "imported_registrations": 0,
              "club_invitations": 0,
              "club_reports": 0, "branding_images": 0, "atak_certificates": 0, "feedback_contacts": 0,
@@ -86,7 +86,7 @@ class AccessTests(PersonalDataTestCase):
         self.assertEqual(set(data), {"format", "generated_at", "user", "field_roles", "sessions", "audit_log",
                                      "audit_log_about_you", "consents", "notices", "games", "player_ids", "chrono_records",
                                      "marshal_keys", "scheduled_games", "registrations", "player_id_claims",
-                                     "clubs", "club_reports", "game_history", "player_profile", "atak_certificates", "identities",
+                                     "clubs", "club_reports", "game_history", "player_profile", "personal_sessions", "atak_certificates", "identities",
                                      "passkeys"})
         self.assertEqual(data["format"], "atalaia-personal-data/1")
         self.assertEqual((data["user"]["id"], data["user"]["username"], data["user"]["email"]),
@@ -138,7 +138,7 @@ class AccessTests(PersonalDataTestCase):
                 "profile.json", "field_roles.json", "sessions.json", "audit_log.json", "audit_log_about_you.json",
                 "consents.json", "notices.json", "games.json", "player_ids.json", "chrono_records.json", "marshal_keys.json",
                 "scheduled_games.json", "registrations.json", "player_id_claims.json", "clubs.json",
-                "club_reports.json", "game_history.json", "player_profile.json", "atak_certificates.json", "identities.json",
+                "club_reports.json", "game_history.json", "player_profile.json", "personal_sessions.json", "atak_certificates.json", "identities.json",
                 "passkeys.json", "README.txt")))
             files = {n: zf.read(n).decode("utf-8") for n in names}
         self.assertEqual(json.loads(files["export/profile.json"]), data["user"])
@@ -468,7 +468,7 @@ class PurgeTests(PersonalDataTestCase):
                 else:
                     os.environ[k] = v
         rest = (", 0 chrono readings rows, 0 chrono rejects rows, 0 replicas rows, 0 marshal keys rows, "
-                "0 copy revocations rows, 0 scheduled games rows, 0 federation numbers rows, 0 player id claims rows, "
+                "0 copy revocations rows, 0 personal sessions rows, 0 scheduled games rows, 0 federation numbers rows, 0 player id claims rows, "
                 "0 walkin guests rows, 0 imported registrations rows, 0 club invitations rows, 0 club reports rows, "
                 "0 branding images rows, 0 atak certificates rows, 0 feedback contacts rows, "
                 "0 preview feedback rows, 0 oidc logins rows, 0 inactive warned rows, 0 inactive cleared rows, "

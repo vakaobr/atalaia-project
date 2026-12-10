@@ -749,6 +749,79 @@ class FakeSite {
     return null;
   }
 
+  // --- uploaded game sessions and tracks (RFC 0000 increment 10; api/personal_sessions.py) ---
+  /// The sessions the account holds, by the phone's `local_id`, with the server's id.
+  final uploadedSessions = <String, Map<String, Object?>>{};
+
+  /// The tracks, by the server's session id (the body as sent).
+  final uploadedTracks = <String, Map<String, Object?>>{};
+
+  /// What `POST /me/sessions` answers for `matched`.
+  var sessionMatched = false;
+
+  /// The most a track body may hold, as the server's.
+  static const maxTrackPoints = 20000;
+
+  SiteResponse? _sessionRoutes(
+    String method,
+    String path,
+    Object? body,
+    String? bearer,
+  ) {
+    if (!path.startsWith('/me/sessions')) return null;
+    if (bearer == null || !_access.contains(bearer)) {
+      return SiteResponse(401, {'detail': 'not_authenticated'});
+    }
+    SiteResponse err(int status, String detail) =>
+        SiteResponse(status, {'detail': detail});
+    final b = body is Map ? body.cast<String, Object?>() : <String, Object?>{};
+    if (method == 'POST' && path == '/me/sessions') {
+      final local = b['local_id'];
+      if (local is! String || b.containsKey('track') || b['entries'] is! List) {
+        return err(422, 'bad_body');
+      }
+      final had = uploadedSessions[local];
+      final row = had ?? {'id': 'srv-${uploadedSessions.length + 1}'};
+      uploadedSessions[local] = {...row, 'body': b};
+      return SiteResponse(had == null ? 201 : 200, {
+        'id': row['id'],
+        'local_id': local,
+        'matched': sessionMatched,
+        'expires_at': '2027-12-10T15:50:00+00:00',
+      });
+    }
+    final track = RegExp(r'^/me/sessions/([^/]+)/track$').firstMatch(path);
+    final one = RegExp(r'^/me/sessions/([^/]+)$').firstMatch(path);
+    final known = uploadedSessions.values.map((r) => r['id']);
+    if (track != null) {
+      final id = track.group(1)!;
+      if (!known.contains(id)) return err(404, 'session_not_found');
+      if (method == 'PUT') {
+        final pts = b['points'];
+        if (pts is! List || pts.isEmpty || pts.length > maxTrackPoints) {
+          return err(422, 'bad_track');
+        }
+        uploadedTracks[id] = b;
+        return SiteResponse(200, {
+          'point_count': pts.length,
+          'uploaded_at': '2026-12-10T16:00:00+00:00',
+        });
+      }
+      if (method == 'DELETE') {
+        uploadedTracks.remove(id);
+        return const SiteResponse(204, null);
+      }
+    }
+    if (one != null && method == 'DELETE') {
+      final id = one.group(1)!;
+      if (!known.contains(id)) return err(404, 'session_not_found');
+      uploadedSessions.removeWhere((_, r) => r['id'] == id);
+      uploadedTracks.remove(id);
+      return const SiteResponse(204, null);
+    }
+    return null;
+  }
+
   /// The profile's endpoints (api/profile.py), or null for another path.
   SiteResponse? _profileRoutes(
     String method,
@@ -1002,6 +1075,8 @@ class FakeSite {
     if (refused != null) return err(refused.$1, refused.$2);
     final profile = _profileRoutes(method, path, body, bearer);
     if (profile != null) return profile;
+    final sessionsReply = _sessionRoutes(method, path, body, bearer);
+    if (sessionsReply != null) return sessionsReply;
     switch ('$method $path') {
       case 'GET /auth/methods':
         return SiteResponse(200, offers);
