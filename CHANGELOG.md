@@ -14,6 +14,33 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.14.0](https://github.com/vakaobr/atalaia-project/compare/v0.13.0...v0.14.0) (2026-12-10)
+
+### Features
+
+* **app:** after-action view and My games on the phone ([#172](https://github.com/vakaobr/atalaia-project/issues/172)) ([22fb56a](https://github.com/vakaobr/atalaia-project/commit/22fb56a63f65c5411505b9dd2c225082c80a3460))
+* **app:** keep the field plan with the game and draw the track on it ([#178](https://github.com/vakaobr/atalaia-project/issues/178)) ([0547f1e](https://github.com/vakaobr/atalaia-project/commit/0547f1ee057c1db276d86fae583b8cdab6210904))
+* **app:** record the player's own track on the phone ([#174](https://github.com/vakaobr/atalaia-project/issues/174)) ([3e1c726](https://github.com/vakaobr/atalaia-project/commit/3e1c726369c514f55389f5254e587e7a6e1d08ac))
+* **app:** share card and GPX/CSV export of a game ([#175](https://github.com/vakaobr/atalaia-project/issues/175)) ([731e535](https://github.com/vakaobr/atalaia-project/commit/731e53589f94addc918b28e8c9fc167ec66b9958))
+* **server:** kudos, an inbox and event leaderboards from recorded games ([#180](https://github.com/vakaobr/atalaia-project/issues/180)) ([109a03a](https://github.com/vakaobr/atalaia-project/commit/109a03a58f7b51300606d8fc6bff52182133cb54))
+* **server:** player profiles with call signs and photos ([#173](https://github.com/vakaobr/atalaia-project/issues/173)) ([7d52a5d](https://github.com/vakaobr/atalaia-project/commit/7d52a5d2adda550fa1ce9d6821f36c305a329a17))
+* **server:** player stats and achievements from recorded games ([#177](https://github.com/vakaobr/atalaia-project/issues/177)) ([9438373](https://github.com/vakaobr/atalaia-project/commit/94383736dfa5d4e9d579fa00af8b6fcfcd8b776c))
+* **server:** upload a game session and its track to the player's account ([#176](https://github.com/vakaobr/atalaia-project/issues/176)) ([7b43d5d](https://github.com/vakaobr/atalaia-project/commit/7b43d5de25d219f25c4c14ab7dab6d5ee245e716))
+
+
+### Bug Fixes
+
+* **app:** readable text on the leaderboard's own row ([#181](https://github.com/vakaobr/atalaia-project/issues/181)) ([096b768](https://github.com/vakaobr/atalaia-project/commit/096b768c775ef42915b6ae2eb25089e1684f7586))
+
+
+### Documentation
+
+* accept the player RFC and record the lawyer's answers ([#169](https://github.com/vakaobr/atalaia-project/issues/169)) ([eb7a840](https://github.com/vakaobr/atalaia-project/commit/eb7a840c2308225ac7ff63e8df0684658b7d31f3))
+* notice and DPIA text for tracks and sessions on the phone ([#170](https://github.com/vakaobr/atalaia-project/issues/170)) ([1163883](https://github.com/vakaobr/atalaia-project/commit/116388384b1556f18f6c9e2470e2820db04652b0))
+* **site:** the player app's profile, game session, after-action, stats and kudos on the project page ([#182](https://github.com/vakaobr/atalaia-project/issues/182)) ([5cf0c93](https://github.com/vakaobr/atalaia-project/commit/5cf0c932f1b2babfefffa1b067a79ca9b2fabd0f))
+
+### Details
+
 - **Kudos, an inbox and event leaderboards from recorded games** (draft RFC "player profile, game session and
   after-action", increment 12; PRF-24, PRF-27, PRF-28; KUD-1 to KUD-18; migration `0036_kudos_leaderboards`, which
   follows `0035_player_stats`). **Kudos**: a thumbs-up, with no text, from one account to another that played the same
