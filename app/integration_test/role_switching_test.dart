@@ -29,7 +29,10 @@ void main() {
     expect(find.text('Participante'), findsOneWidget);
 
     await tapVisible(tester, find.byKey(const Key('role-player')));
-    await waitFor(tester, find.byKey(const Key('player-connect')));
+    // The start screen's first button; the typed connect sits at the bottom of
+    // a lazy list, below the fold on CI's emulator.
+    await waitFor(tester, find.byKey(const Key('player-checkin')));
+    await reveal(tester, find.byKey(const Key('player-connect')));
     await tester.pumpAndSettle();
     await goBack(tester);
     await tester.pumpAndSettle();

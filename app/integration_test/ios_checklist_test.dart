@@ -723,7 +723,8 @@ void main() {
       await tester.pumpWidget(deviceApp());
       await waitFor(tester, find.byKey(const Key('role-player')));
       await tapVisible(tester, find.byKey(const Key('role-player')));
-      await waitFor(tester, find.byKey(const Key('player-connect')));
+      await waitFor(tester, find.byKey(const Key('player-checkin')));
+      await reveal(tester, find.byKey(const Key('player-connect')));
       await tester.enterText(
         find.byKey(const Key('player-address')),
         _controller,
@@ -806,7 +807,8 @@ void main() {
         findsOneWidget,
         reason: 'the app says there is no scanner',
       );
-      // The typed way is still on the screen.
+      // The typed way is still on the screen (below the fold on a small one).
+      await reveal(tester, find.byKey(const Key('player-connect')));
       expect(find.byKey(const Key('player-address')), findsOneWidget);
       expect(find.byKey(const Key('player-connect')), findsOneWidget);
       expect(tester.takeException(), isNull);
