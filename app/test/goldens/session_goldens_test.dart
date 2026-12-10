@@ -13,6 +13,7 @@ library;
 
 import 'package:atalaia_app/checkin/my_replicas.dart';
 import 'package:atalaia_app/l10n/strings.dart';
+import 'package:atalaia_app/session/after_action_screen.dart';
 import 'package:atalaia_app/session/deploy_screen.dart';
 import 'package:atalaia_app/session/session_model.dart';
 import 'package:atalaia_app/session/session_recorder.dart';
@@ -162,6 +163,71 @@ void main() {
       await tester.pumpWidget(h.app(home: const DeployScreen()));
       await tester.pumpAndSettle();
       await snap(tester, 'deploy_manual', lang);
+    });
+
+    testWidgets('after-action, a finished game (${lang.code})', (tester) async {
+      // increment 6 (PRF-18): the summary, the recorded counts apart from
+      // the self-reported ones, and the one timeline; the link to the
+      // account's history shown as when the site server has the game
+      await phone(tester, height: 1500);
+      final h = harness(language: lang);
+      final at = t0.millisecondsSinceEpoch;
+      final session = GameSession(
+        id: '00000000-0000-4000-8000-000000000003',
+        startedAtMs: at,
+        endedAtMs: at + 23 * 60000 + 5000,
+        fieldId: 'f1',
+        gameId: 7,
+        gameName: 'Domingo',
+        modeId: 'org.atalaia.domination',
+        team: 'red',
+        kit: const SessionKit(
+          replicaId: 'r1',
+          replicaName: 'Rex',
+          loadoutName: 'CQB',
+        ),
+        totals: {'red': 120, 'blue': 90},
+        entries: [
+          SessionEntry(
+            kind: EntryKind.recorded,
+            type: 'player.respawn',
+            atMs: at + 540000,
+            gameMs: 540000,
+            data: const {'player': 'p1', 'lives_left': 2},
+          ),
+          SessionEntry(
+            kind: EntryKind.self,
+            type: 'hit',
+            atMs: at + 530000,
+            gameMs: 530000,
+          ),
+          SessionEntry(
+            kind: EntryKind.recorded,
+            type: 'medic.heal',
+            atMs: at + 600000,
+            gameMs: 600000,
+            data: const {'player': 'p1', 'remaining': 2},
+          ),
+          SessionEntry(
+            kind: EntryKind.self,
+            type: 'note',
+            atMs: at + 900000,
+            gameMs: 900000,
+            note: 'Low on mags',
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        h.app(
+          home: AfterActionScreen(
+            session,
+            findHistory: (_) async =>
+                (_) => const SizedBox(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await snap(tester, 'after_action', lang);
     });
 
     testWidgets('my sessions (${lang.code})', (tester) async {

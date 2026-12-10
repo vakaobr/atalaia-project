@@ -32,11 +32,13 @@ import 'platform/services.dart';
 import 'platform/links.dart';
 import 'player/field_feed.dart';
 import 'pod/pod_transports.dart';
+import 'session/session_model.dart' show GameSession;
 import 'session/session_store.dart';
 import 'site/site_api.dart';
 import 'site/site_auth.dart';
 import 'site/site_client.dart';
 import 'site/site_link.dart';
+import 'site/session_history.dart';
 import 'site/site_screens.dart';
 import 'storage/app_store.dart';
 import 'ui/home_screen.dart';
@@ -213,6 +215,11 @@ class AppServices {
     passkeys: passkeys,
     returns: authReturns,
   );
+
+  /// The page of the account's history of a session's game, when a site this
+  /// phone is signed in to already has it (the after-action view's link).
+  Future<WidgetBuilder?> historyLinkFor(GameSession session) =>
+      sessionHistoryLink(sites, session);
 
   /// The share sheet, for a replica's QR label as a PNG (null: none).
   final FileSharer? share;

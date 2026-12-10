@@ -14,6 +14,18 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **After-action view and My games on the phone** (draft RFC "player profile, game session and after-action",
+  increment 6; PRF-18, AAR-1 to AAR-7). When a session ends the deploy screen becomes the **after-action**, and a
+  finished game in **My games** (the former *My sessions*) opens it later: the summary (game, field, mode, time played,
+  replica and loadout, the team result from the stream's final totals, the recorded counts of respawns, heals, tags and
+  money and, marked apart, the self-reported counts) and the **timeline** of recorded events and self-reported entries on
+  one time axis (a reconnect's repeated events keep their place, anchored on the player's own taps). A link to the
+  account's history of the game (`history_screens.dart`) shows **only when a site the phone is signed in to already has
+  the game** (same name, start within 10 minutes); otherwise it is hidden. No map (needs the track, increment 5) and no
+  heart rate yet: `AfterActionView.extraSections` and `mergeTimeline(extra:)` are where they go. Nothing is sent: the view
+  reads the session file; the history link reads what the site server already answers a player. Texts in pt-PT, en, de and
+  zh-TW; the player manuals (en, pt). Widget, merge and golden tests.
+
 ## [0.13.0](https://github.com/vakaobr/atalaia-project/compare/v0.12.0...v0.13.0) (2026-12-10)
 
 ### Features
