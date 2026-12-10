@@ -24,6 +24,8 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
   registrations are unchanged byte for byte (tested); nothing is synced to the account yet. Texts in pt-PT, en, de and
   zh-TW.
 
+- Docs: draft RFC for the player's profile and arsenal, a personal game session ("deploy"), the after-action view with a share card and GPX/CSV export, achievements, kudos and leaderboards from recorded data only, and watch/health data behind separate explicit consents and a lawyer's review (`docs/rfcs/0000-player-profile-session-and-after-action.md`, decisions PRF-1 to PRF-40). Nothing is built.
+
 ## [0.12.0](https://github.com/vakaobr/atalaia-project/compare/v0.11.0...v0.12.0) (2026-11-10)
 
 ### Features
@@ -41,6 +43,9 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 * v0.11.0 is released: README, manuals, STATUS and the project page ([#142](https://github.com/vakaobr/atalaia-project/issues/142)) ([f327b81](https://github.com/vakaobr/atalaia-project/commit/f327b81910a810387d62e83b94c4f0ab2f525298))
 
 ### Details
+
+- **The test server and the live demo are back** (2026-12-10): the project page's notice and the README line saying
+  they were offline are removed (`header.server_notice` is empty again, so the notice is hidden).
 
 - **The project page says the test server is away.** Every page, in the five languages, and the README say that the test
   server and the live demo (tests.atalaia-project.link, demo.atalaia-project.link) are offline until about 3 December 2026
