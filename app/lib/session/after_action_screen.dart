@@ -15,9 +15,10 @@
 /// * a link to the account's history of the game, only when the site server
 ///   already has it.
 ///
-/// No map and no heart rate yet (the track is increment 5; health is held):
-/// [AfterActionView.extraSections] and [mergeTimeline]'s `extra` are where
-/// they go, so nothing here is a placeholder.
+/// The player's own track (increment 5) is drawn by [TrackSection] and its
+/// beacon and room changes join the timeline through [mergeTimeline]'s
+/// `extra` ([trackTimeline]); no heart rate yet (health is held):
+/// [AfterActionView.extraSections] is where it goes.
 library;
 
 import 'dart:async';
@@ -33,6 +34,7 @@ import '../ui/widgets.dart';
 import 'after_action.dart';
 import 'deploy_screen.dart' show EntryTile;
 import 'session_model.dart';
+import 'track_view.dart';
 
 /// The after-action of one session as a page, from "My games".
 class AfterActionScreen extends StatelessWidget {
@@ -132,7 +134,7 @@ class _AfterActionViewState extends State<AfterActionView> {
     final counts = recordedCounts(session);
     final mine = selfCounts(session);
     final played = timePlayed(session);
-    final timeline = mergeTimeline(session);
+    final timeline = mergeTimeline(session, extra: trackTimeline(session));
     final teamNames = <String>[...?totals?.keys]
       ..sort((a, b) => (totals![b] ?? 0).compareTo(totals[a] ?? 0));
     return Column(
@@ -241,6 +243,11 @@ class _AfterActionViewState extends State<AfterActionView> {
                 ),
             ],
           ),
+        if (session.hasTrack || session.trackOn)
+          TrackSection(
+            session,
+            onDelete: session.hasTrack ? _deleteTrack : null,
+          ),
         ...widget.extraSections,
         if (_history != null) ...[
           const SizedBox(height: 16),
@@ -265,13 +272,59 @@ class _AfterActionViewState extends State<AfterActionView> {
         else
           for (var i = 0; i < timeline.length; i++)
             if (timeline[i].entry case final e?)
-              EntryTile(
-                key: Key('aar-entry-$i'),
-                entry: e,
-                teams: widget.teams,
-              ),
+              EntryTile(key: Key('aar-entry-$i'), entry: e, teams: widget.teams)
+            else if (timeline[i].point case final p?)
+              _positionTile(i, p, s),
       ],
     );
+  }
+
+  /// A change of beacon or room on the player's own track.
+  Widget _positionTile(int i, TrackPoint p, Strings s) {
+    final time = DateTime.fromMillisecondsSinceEpoch(p.tMs);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return ListTile(
+      key: Key('aar-position-$i'),
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.place_outlined, size: 20),
+      title: Text(
+        p.room != null
+            ? s.t('aar.track_room', {'room': p.room})
+            : s.t('aar.track_beacon', {'id': p.beaconId}),
+      ),
+      trailing: Text(
+        '${two(time.hour)}:${two(time.minute)}:${two(time.second)}',
+      ),
+    );
+  }
+
+  /// The player's button: the track leaves the session on the phone.
+  Future<void> _deleteTrack() async {
+    final s = context.s;
+    final services = context.services;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(s.t('aar.track_delete')),
+        content: Text(s.t('aar.track_delete_text')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(s.t('common.cancel')),
+          ),
+          FilledButton(
+            key: const Key('aar-track-delete-yes'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(s.t('aar.track_delete_yes')),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    widget.session.clearTrack();
+    await services.sessions.save(widget.session);
+    if (mounted) setState(() {});
   }
 
   Widget _chip(String label, int n, String id) => Chip(

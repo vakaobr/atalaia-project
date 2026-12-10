@@ -9,6 +9,13 @@
 //         iPhone; whether Location Services is on is "enabled").
 //     "granted"   -> Bool: the app may read the location (when in use).
 //     "enabled"   -> Bool: Location Services is on in the phone's settings.
+//     "background" -> Bool, argument {on: Bool}: fixes with the app in the
+//         background, WHILE THE PLAYER'S OWN TRACK IS BEING RECORDED only
+//         (increment 5, PRF-14): Dart calls it with true when the track
+//         switch is turned on and with false when it is turned off, and the
+//         system's blue indicator shows while it is on. Needs the `location`
+//         background mode in Info.plist; asks for nothing more than "when in
+//         use" (no "Always").
 //   org.atalaia.app/location/fixes (events), arguments {interval_ms}
 //     a map per fix: lat, lon, accuracy_m, altitude_m, heading_deg,
 //     speed_mps (each only when the phone knows it) and t (Unix ms); about
@@ -17,9 +24,10 @@
 //
 // The permission is asked through the device channel, as on Android: Dart
 // calls requestPermission("ACCESS_FINE_LOCATION") there, and AppDelegate
-// hands it to [LocationPlugin.requestPermission]. WHEN IN USE ONLY: no
-// background mode, no "Always" request (decision iOS-5), so updates stop
-// when the app leaves the screen and go on when it comes back.
+// hands it to [LocationPlugin.requestPermission]. WHEN IN USE ONLY, no "Always"
+// request (decision iOS-5): position sharing alone stops when the app leaves
+// the screen and goes on when it comes back; only the track switch asks for
+// background updates ("background" above).
 //
 // Accuracy: the app wants the precise location. If the person gave the app
 // only the approximate one (iOS 14 and later), the app asks once for a
@@ -70,8 +78,11 @@ final class LocationPlugin: NSObject {
     m.distanceFilter = kCLDistanceFilterNone
     m.activityType = .fitness
     m.pausesLocationUpdatesAutomatically = false
-    // No background updates: the capability is not declared (iOS-5).
+    // No background updates until the player turns the track switch on
+    // ("background" method; the `location` background mode is declared for
+    // that and for nothing else).
     m.allowsBackgroundLocationUpdates = false
+    m.showsBackgroundLocationIndicator = false
     return m
   }()
 
@@ -117,6 +128,11 @@ final class LocationPlugin: NSObject {
       result(true)
     case "granted":
       result(granted)
+    case "background":
+      let on = (call.arguments as? [String: Any])?["on"] as? Bool ?? false
+      manager.allowsBackgroundLocationUpdates = on
+      manager.showsBackgroundLocationIndicator = on
+      result(true)
     case "enabled":
       // locationServicesEnabled() can block: not on the main thread.
       DispatchQueue.global(qos: .userInitiated).async {

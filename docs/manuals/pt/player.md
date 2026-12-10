@@ -244,9 +244,26 @@ Com check-in feito num campo e o jogo **a decorrer**, a app começa a tua **sess
 - **Só tuas.** O que tocas **fica neste telemóvel**. Nunca é enviado ao controlador do campo, nunca altera o jogo e nunca conta em nenhum resultado nem classificação. Só conta o que as caixas registam.
 - **O temporizador.** Depois de tocares em **Tiro sofrido**, um cartão **Temporizador** faz a contagem decrescente e o telemóvel **vibra aos 10 segundos finais e a zero** (quando *Vibrar nos eventos do jogo* está ligado nas definições). Diz de onde vem o tempo, e usa-o por esta ordem: as regras do próprio jogo (a espera de reentrada de Reentrada e Vidas; o tempo de pressão, a espera entre tratamentos e os tratamentos que te restam do Kit de primeiros socorros; um tempo de sangramento definido pelo modo de jogo), depois o **tempo de sangramento do campo**, se a organização definiu um, e depois o **teu tempo próprio**, que o cartão indica como *definição própria, não é regra do campo*. Toca em **Tempo próprio** no cartão para o mudar (1 a 1800 segundos, cinco minutos ao início). O temporizador pára sozinho quando o jogo regista o teu regresso ou a tua cura, e quando tocas em **Regresso ao jogo** ou **Cura recebida**; diz qual dos casos foi. **É apenas um aviso**: quem decide quem sai são as caixas, e o temporizador não envia nada ao campo.
 - **A sessão termina** com o jogo, ou quando tocas em **Terminar a sessão**.
-- **Com o telemóvel bloqueado.** No Android a app continua a registar com o ecrã apagado, atrás de uma notificação (a mesma que as vibrações e a partilha de posição usam). No iPhone a sessão só é registada **enquanto a app está no ecrã**. **Manter o ecrã ligado** é um interruptor à tua escolha; vem desligado.
+- **Com o telemóvel bloqueado.** No Android a app continua a registar com o ecrã apagado, atrás de uma notificação (a mesma que as vibrações e a partilha de posição usam). No iPhone a sessão só é registada **enquanto a app está no ecrã** (o teu trajeto, abaixo, é a exceção, se o ligares). **Manter o ecrã ligado** é um interruptor à tua escolha; vem desligado.
 
 **Participante › Os meus jogos** mostra os jogos guardados neste telemóvel (são as sessões acima): toca num para o ler, o caixote apaga-o. **Guardar as sessões** define durante quanto tempo o telemóvel as guarda: até as apagares (o predefinido), ou 30, 90 ou 365 dias; uma sessão mais antiga é apagada do telemóvel. Nada é enviado: as sessões ficam só neste telemóvel.
+
+### Gravar o teu trajeto
+
+Ao lado de **Partilhar a minha posição** há um interruptor à parte, **Gravar o meu trajeto neste telemóvel**. Está **desligado** a menos que o ligues, **nunca vem marcado por ti** e é pedido **jogo a jogo**: só se pode ligar com a sessão a decorrer, e cada sessão nova começa com ele desligado. Funciona **com ou sem** partilha da posição. (Também em **Em jogo, sem campo**: o interruptor está nesse ecrã.)
+
+1. Liga o interruptor. A app explica o que vai fazer (abaixo) e pergunta **Começar a gravar**; toca em **Cancelar** e nada muda.
+2. Permite a **localização** quando o telemóvel pedir. No iPhone pede também para continuar a usar a localização em segundo plano e mostra o **indicador azul** enquanto grava; **só agora**, nunca antes.
+3. Se o campo tem balizas Bluetooth e não partilhas a posição, a app pergunta, uma vez, se deve ouvi-las (a mesma pergunta da partilha, com o texto do trajeto).
+
+O que faz:
+
+- De 10 em 10 segundos o telemóvel guarda um **ponto**: a hora, o lugar (latitude, longitude), a precisão e a altitude do GPS; no interior, num campo com balizas, **qual a baliza que ouve mais forte** e a divisão, se o controlador do campo a deu. Também o piso, se disseste em que piso estás.
+- Os pontos ficam guardados **na sessão, no teu telemóvel**, na pasta privada da app, fora de qualquer cópia de segurança. **Nada é enviado ao controlador do campo, a outros participantes nem à organização.** O trajeto só sai do telemóvel se **tu** carregares num botão de exportar ou de carregar, nas versões futuras que os tiverem; nunca é enviado por si.
+- Só **entre o início e o fim da sessão**. E só **dentro do limite do campo**, quando o campo o tem: um ponto fora é deitado fora, por isso o caminho de ida e de volta ao campo nunca é gravado. A app lê o limite no controlador (uma leitura, nada é escrito); enquanto não o tiver, não guarda nada.
+- **Com o telemóvel bloqueado.** No Android fica a mesma notificação da partilha (**Atalaia: a gravar o trajeto**) e a gravação continua. No iPhone continua em segundo plano, com o indicador azul, **enquanto o interruptor estiver ligado**; sem o interruptor do trajeto o iPhone só regista com a app no ecrã. No iPhone as balizas só funcionam com a app no ecrã.
+- Desliga-o quando quiseres: o que foi gravado fica na sessão. **Apagar o trajeto** (no balanço do jogo, abaixo) tira-o da sessão.
+- Se saíres do ecrã de uma sessão começada em **Em jogo, sem campo**, a gravação pára.
 
 ### Balanço do jogo: como foi o jogo
 
@@ -255,9 +272,10 @@ Quando uma sessão termina, o ecrã passa a mostrar o **balanço do jogo**; mais
 - **O resumo.** O nome do jogo, o campo e o modo, **o tempo de jogo**, a réplica e o loadout se escolheste um, e **o resultado das equipas**, com as pontuações finais do jogo (a tua equipa a negrito). Se o jogo não deu pontuações finais, diz isso.
 - **Duas contagens, separadas.** *Registado pelo jogo* (regressos ao jogo, curas recebidas, abates, dinheiro: o que as caixas e o controlador registaram sobre ti e a tua equipa) e *Autodeclarado* (o que tocaste: tiros sofridos, regressos, curas, abates reclamados, notas), marcado como só teu. As contagens autodeclaradas nunca se somam às registadas.
 - **A cronologia.** Tudo no mesmo eixo de tempo, do mais antigo para o mais recente, os eventos registados com o ícone da caixa e as tuas entradas com o ícone da mão, como durante o jogo.
+- **O teu trajeto**, se gravaste um: o número de pontos e cerca de quanto andaste, um **desenho** dos pontos GPS (norte para cima, o início a verde, o fim a vermelho; uma pausa ou um troço no interior interrompe a linha) e **Apagar o trajeto**, que tira os pontos desta sessão no telemóvel depois de uma confirmação. O desenho é só o trajeto: a sessão não guarda cópia da planta do campo. As divisões por onde passaste (por baliza) aparecem na cronologia. Se gravaste e nada ficou dentro do limite do campo, diz isso.
 - **Uma ligação ao histórico dos teus jogos**, **só quando** um servidor de site em que tens sessão iniciada já tem este jogo (depois de o controlador do campo o ter sincronizado). Sem site, sem rede, ou com um jogo que o servidor não tem, a ligação não aparece.
 
-Ainda não há mapa do teu percurso nem frequência cardíaca.
+Ainda não há frequência cardíaca.
 
 ## 6. Partilha a tua posição e o limite do campo
 
@@ -366,7 +384,7 @@ Só num servidor que aloja vários campos: **Partilha da cronografagem entre cam
 - **Sair do jogo** na app (em **O meu check-in**) apaga o teu nome e o número de federado deste jogo. As réplicas já cronografadas ficam registadas. Não é o **Sair do jogo** do menu de administração de uma caixa, que tira uma caixa do jogo (para quem cuida das caixas).
 - A organização e os marshals veem o teu nome. Nunca vai para os acontecimentos do jogo, o marcador nem as vistas de quem joga.
 - O controlador apaga o número de filiação em APD logo que um marshal compara o teu cartão (a APD, a validade e o resultado ficam com o check-in), e os nomes e os números de federado alguns dias depois do jogo (30 por omissão).
-- A tua posição só é partilhada se marcaste a caixa própria no check-in, e o controlador guarda só a tua última posição, para esse jogo.
+- A tua posição só é partilhada se marcaste a caixa própria no check-in, e o controlador guarda só a tua última posição, para esse jogo. O teu trajeto, se o gravares, fica só no teu telemóvel, na sessão.
 
 ## Resolução de problemas
 

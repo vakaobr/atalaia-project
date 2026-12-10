@@ -59,6 +59,8 @@ import '../session/session_timer.dart';
 import '../session/sessions_screen.dart';
 import '../position/field_bounds.dart';
 import '../position/position_reporter.dart';
+import '../position/track_recorder.dart';
+import '../position/track_switch.dart';
 import '../prop/game_timer.dart';
 import '../site/site_screens.dart';
 import '../ui/code_kind.dart';
@@ -385,6 +387,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// the feed and sends nothing (PRF-13).
   late final SessionRecorder _recorder;
   late final SessionTimer _timer;
+
+  /// The player's own track, recorded on the phone (lib/position/
+  /// track_recorder.dart): a switch of its own, next to the sharing one; it
+  /// reads the phone's fixes itself and sends nothing (PRF-15).
+  TrackRecorder? _track;
+
+  /// A beacon scanner for the track alone, when the player does not share
+  /// their position (the reporter owns the scanner otherwise).
+  BeaconScanner? _trackScanner;
+  bool _boundsLoaded = false;
+  DateTime? _boundsTriedAt;
   Timer? _clock;
   FieldBranding? _brand;
   TeamBranding _teams = TeamBranding.none;
@@ -465,9 +478,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final features = feed.mapFeatures;
     if (features != null &&
         !identical(features, _featuresSeen) &&
-        (_reporter?.running ?? false)) {
+        ((_reporter?.running ?? false) || (_track?.running ?? false))) {
       _featuresSeen = features;
       unawaited(_loadBounds(features: features));
+    }
+    // The track waits for the boundary: read it again now and then until the
+    // controller answers (nothing is kept meanwhile).
+    if ((_track?.running ?? false) && !_boundsLoaded) {
+      final now = DateTime.now();
+      final last = _boundsTriedAt;
+      if (last == null || now.difference(last) >= const Duration(seconds: 15)) {
+        _boundsTriedAt = now;
+        unawaited(_loadBounds(features: feed.mapFeatures));
+      }
     }
     // Paused, ended, or no longer a playing role: no warning (MF-37).
     if (_watch.out && !_warns) unawaited(_clearWarning());
@@ -504,6 +527,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return zone is String && zone.isNotEmpty ? '$room ($zone)' : room;
   }
 
+  /// The room's name as the controller gives it (not the zone), or null.
+  String? get _roomName {
+    final me = feed.me?['player_id'];
+    final room = feed.positions[me]?['room'];
+    return room is String && room.isNotEmpty ? room : null;
+  }
+
   /// The field plan for the map and the floor picker (null: no pinned field).
   FieldPlanLoader? _plan;
   List<Map<String, Object?>>? _planSeen;
@@ -538,7 +568,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (http == null) return;
     final b = await loadFieldBounds(http, feed.link.token, features: features);
     if (!mounted || b == null) return;
-    setState(() => _bounds = b);
+    setState(() {
+      _bounds = b;
+      _boundsLoaded = true;
+    });
+    _track?.boundsChanged();
     if (b.isEmpty && _watch.out) await _clearWarning();
   }
 
@@ -627,6 +661,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
         fieldId: widget.link.field?.fieldId ?? 'link:${widget.link.base}',
       )
       ..addListener(_syncBuzzService);
+    final here = services.location;
+    if (here != null && widget.link.field != null) {
+      _track = TrackRecorder(
+        location: here,
+        session: _recorder,
+        // known once read from the controller (what the player's token may
+        // already read); until then nothing is kept
+        bounds: () => _boundsLoaded ? _bounds : null,
+        level: () => _myLevel,
+        room: () => _roomName,
+        onStopped: _trackStopped,
+      );
+    }
     final settings = AppScope.read(context).settings;
     _timer = SessionTimer(
       recorder: _recorder,
@@ -711,7 +758,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
           made?.dispose();
           return;
         }
-        if (made != null) r.attachBeacons(made);
+        if (made != null) {
+          r.attachBeacons(made);
+          _adoptReporterBeacons(made);
+        }
         setState(() {});
       }
     } on CheckinException {
@@ -759,13 +809,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<BeaconScanner?> _scannerFor(
     AppServices services,
     BeaconScanService scan,
-    Map<String, Object?> reg,
-  ) async {
+    Map<String, Object?> reg, {
+    bool forTrack = false,
+  }) async {
     final registry = _registryOf(reg);
     if (registry.isEmpty) return null;
-    _beaconsAsked = true; // from here the player is not asked a second time
+    // From here the player is not asked a second time (for the track, the
+    // sharing's own note and question are left alone).
+    if (!forTrack) _beaconsAsked = true;
     if (!await scan.available()) {
-      _beaconNote = 'player.beacons_unavailable';
+      if (!forTrack) _beaconNote = 'player.beacons_unavailable';
       return null;
     }
     if (!mounted) return null;
@@ -776,7 +829,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
         key: const Key('player-beacons-why'),
         title: Text(s.t('player.beacons_why_title')),
         content: Text(
-          s.t(isIOS ? 'player.beacons_why_ios' : 'player.beacons_why'),
+          s.t(
+            forTrack
+                ? (isIOS ? 'track.beacons_why_ios' : 'track.beacons_why')
+                : (isIOS ? 'player.beacons_why_ios' : 'player.beacons_why'),
+          ),
         ),
         actions: [
           TextButton(
@@ -797,16 +854,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (go != true) return null;
     if (!await services.device.requestPermission('BLUETOOTH_SCAN') ||
         !await scan.granted()) {
-      _beaconNote = 'player.beacons_denied';
+      if (!forTrack) _beaconNote = 'player.beacons_denied';
       return null;
     }
     if (!await scan.bluetoothOn()) {
-      _beaconNote = 'player.beacons_off';
+      if (!forTrack) _beaconNote = 'player.beacons_off';
       return null;
     }
     final every = reg['ble_interval_s'];
     // iOS ranges only with the app in front: say so, once, in the note.
-    _beaconNote = isIOS ? 'player.beacons_on_ios' : 'player.beacons_on';
+    if (!forTrack) {
+      _beaconNote = isIOS ? 'player.beacons_on_ios' : 'player.beacons_on';
+    }
     return BeaconScanner(
       service: scan,
       registry: registry,
@@ -938,10 +997,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _beaconsTimer?.cancel();
       _beaconNote = null;
       _watch.reset();
+      _track?.setBeacons(_trackScanner); // the reporter's scanner is gone
       await services.foreground.stop();
-      // The buzz service goes on for the live game (it had been the same
-      // service; a stopped sharing drops its location type).
-      if (_buzzService && mounted) await _startBuzzService();
+      // The track needs the location type; else the buzz service goes on for
+      // the live game (it had been the same service; a stopped sharing drops
+      // its location type).
+      if (_track?.running ?? false) {
+        if (mounted) await _startTrackService();
+      } else if (_buzzService && mounted) {
+        await _startBuzzService();
+      }
       await app.update((x) => x.sharePosition = false);
       if (mounted) setState(() {});
       return;
@@ -980,6 +1045,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final choice = _levelChoice;
     if (choice != null) r.setLevel(choice.level); // said once, kept (PM-1)
     r.start();
+    if (scanner != null) _adoptReporterBeacons(scanner);
     _featuresSeen = feed.mapFeatures;
     unawaited(_loadBounds(features: _featuresSeen));
     await services.foreground.start(
@@ -989,6 +1055,83 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
     await app.update((x) => x.sharePosition = true);
     if (mounted) setState(() => _shareError = null);
+  }
+
+  /// The sharing has a beacon scanner of its own: the track listens to it, and
+  /// the one made for the track alone is given up (one radio scan at a time).
+  void _adoptReporterBeacons(BeaconScanner scanner) {
+    final own = _trackScanner;
+    _trackScanner = null;
+    _track?.setBeacons(scanner);
+    own?.dispose();
+  }
+
+  // --- the track switch (increment 5) -----------------------------------------
+
+  /// Before the recording starts (after the explanation and the location
+  /// permission): the field's boundary is read (the track is cut to it), and
+  /// the beacons are listened for the way the sharing does: its scanner if
+  /// the position is shared, else one of its own, after its own explanation.
+  Future<bool> _prepareTrack() async {
+    final track = _track, field = widget.link.field;
+    if (track == null || field == null) return false;
+    _featuresSeen = feed.mapFeatures;
+    unawaited(_loadBounds(features: _featuresSeen));
+    final r = _reporter;
+    if (r != null && r.running) {
+      track.setBeacons(r.beacons);
+      return true;
+    }
+    final services = context.services;
+    final scan = services.beacons;
+    if (scan == null) return true;
+    try {
+      final client = CheckinClient(_http ??= services.fieldHttp(field));
+      final reg = await client.fetchBeacons(feed.link.token);
+      if (!mounted) return false;
+      final made = await _scannerFor(services, scan, reg, forTrack: true);
+      if (!mounted) {
+        made?.dispose();
+        return false;
+      }
+      if (made != null) {
+        _trackScanner = made;
+        track.setBeacons(made);
+        made.start();
+      }
+    } on CheckinException {
+      // an older controller, or out of reach: GPS only
+    }
+    return true;
+  }
+
+  Future<void> _startTrackService() async {
+    if (!mounted) return;
+    final s = context.s;
+    await _services.foreground.start(
+      title: s.t('player.track_title'),
+      text: s.t('player.track_text'),
+      location: true,
+    );
+  }
+
+  Future<void> _trackStarted() async {
+    // The sharing's service already has the location type.
+    if (_reporter?.running ?? false) return;
+    await _startTrackService();
+  }
+
+  /// The recording ended (the player's switch, the session's end): the
+  /// service goes back to what the buzzes need, or stops.
+  Future<void> _trackStopped() async {
+    final own = _trackScanner;
+    _trackScanner = null;
+    own?.dispose();
+    if (!(_reporter?.running ?? false)) {
+      await _services.foreground.stop();
+      if (_buzzService && mounted) await _startBuzzService();
+    }
+    if (mounted) setState(() {});
   }
 
   late final FieldBuzzer _buzzer;
@@ -1027,7 +1170,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Future<void> _startBuzzService() async {
-    if (!mounted || (_reporter?.running ?? false)) return;
+    if (!mounted ||
+        (_reporter?.running ?? false) ||
+        (_track?.running ?? false)) {
+      return;
+    }
     final s = context.s;
     final buzzing = AppScope.read(context).settings.vibrateOnEvents;
     await _services.foreground.start(
@@ -1037,7 +1184,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Future<void> _stopBuzzService() async {
-    if (_reporter?.running ?? false) return; // the sharing needs it
+    // the sharing and the track need it
+    if ((_reporter?.running ?? false) || (_track?.running ?? false)) return;
     await _services.foreground.stop();
   }
 
@@ -1048,6 +1196,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     unawaited(_liveBuzz?.cancel());
     feed.removeListener(_onFeed);
     _timer.dispose();
+    _track?.stop();
+    _track?.dispose();
+    _trackScanner?.dispose();
     _recorder
       ..removeListener(_syncBuzzService)
       ..dispose();
@@ -1097,23 +1248,40 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           ),
                     sharing: widget.link.field == null
                         ? null
-                        : _SharePosition(
-                            running: _reporter?.running ?? false,
-                            sent: _reporter?.sent ?? 0,
-                            stopped: _reporter?.stopReason,
-                            error: _shareError,
-                            beaconNote: _beaconNote,
-                            byBeacons: _reporter?.beacons?.running ?? false,
-                            room: _myRoom,
-                            onChanged: _share,
-                            squads: ((feed.game?['squads'] as int?) ?? 0) > 0,
-                            bounds: _warns,
-                            levels: _plan?.levels,
-                            level: _levelChoice != null
-                                ? _levelChoice!.level
-                                : _controllerLevel,
-                            levelFromBeacon: _reporter?.indoors ?? false,
-                            onLevel: _pickLevel,
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _SharePosition(
+                                running: _reporter?.running ?? false,
+                                sent: _reporter?.sent ?? 0,
+                                stopped: _reporter?.stopReason,
+                                error: _shareError,
+                                beaconNote: _beaconNote,
+                                byBeacons: _reporter?.beacons?.running ?? false,
+                                room: _myRoom,
+                                onChanged: _share,
+                                squads:
+                                    ((feed.game?['squads'] as int?) ?? 0) > 0,
+                                bounds: _warns,
+                                levels: _plan?.levels,
+                                level: _levelChoice != null
+                                    ? _levelChoice!.level
+                                    : _controllerLevel,
+                                levelFromBeacon: _reporter?.indoors ?? false,
+                                onLevel: _pickLevel,
+                              ),
+                              if (_track != null)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  child: TrackSwitch(
+                                    recorder: _track!,
+                                    prepare: _prepareTrack,
+                                    onStarted: _trackStarted,
+                                  ),
+                                ),
+                            ],
                           ),
                     map: _plan == null
                         ? null
