@@ -4716,3 +4716,11 @@ Increment 3 of the draft RFC `docs/rfcs/0000-player-profile-session-and-after-ac
 | TMR-10 | The phone controller's setting? | **`AppSettings.controllerBleedOutS` and a "Rules for players" tile; a running controller restarts to take it.** | The existing pattern. | open |
 | TMR-11 | Heals left? | **`max_heals_per_player` minus the highest recorded `player_heals_used` for this player.** | Recorded events only. | open |
 | TMR-12 | Where does the feed keep `house_rules`? | **A separate `FieldFeed.houseRules` from `hello.me`, kept when a later `checkin` message replaces `me`.** | Otherwise the rule vanishes at the first update. | open |
+
+## The player RFC accepted, with the lawyer's answers (PRF-41 to PRF-43, 2026-12-10)
+
+| # | Question | Decision | Why | State |
+| --- | --- | --- | --- | --- |
+| PRF-41 | The RFC's open questions 1-13 and 15? | **The recommended answers, accepted by the maintainer on 2026-12-10.** | The maintainer's choice. | accepted |
+| PRF-42 | The lawyer's answers on health and tracks? | **16+ confirmation enough; Art. 9(2)(a) for each health consent; a health leaderboard acceptable; the hub needs only the DPA's special-category entry; an uploaded track needs no extra protection.** | The lawyer, 2026-12-10. | accepted |
+| PRF-43 | The basis for profile, stats, kudos and leaderboards, until the lawyer answers? | **Consent for leaderboards (already opt-in), contract for the profile, stats and kudos; the question goes back to her in plainer words.** | Either answer only changes notice text; the design already allows opting out. | open |
