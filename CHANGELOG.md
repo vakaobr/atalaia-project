@@ -14,6 +14,8 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- Docs: draft RFC for the player's profile and arsenal, a personal game session ("deploy"), the after-action view with a share card and GPX/CSV export, achievements, kudos and leaderboards from recorded data only, and watch/health data behind separate explicit consents and a lawyer's review (`docs/rfcs/0000-player-profile-session-and-after-action.md`, decisions PRF-1 to PRF-40). Nothing is built.
+
 ## [0.12.0](https://github.com/vakaobr/atalaia-project/compare/v0.11.0...v0.12.0) (2026-11-10)
 
 ### Features
