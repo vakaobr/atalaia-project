@@ -2028,7 +2028,7 @@ const Map<String, String> ptStrings = {
   'share.include_self': 'Incluir os registos autodeclarados',
   'share.include_self_hint': 'Aparecem à parte e marcados como autodeclarados: notas de quem joga, nunca o resultado do jogo.',
   'share.include_track': 'Incluir o meu trajeto',
-  'share.include_track_hint': 'Desenha o percurso feito, sozinho e sem mapa. Só sai do telemóvel se o cartão for partilhado.',
+  'share.include_track_hint': 'Desenha o percurso feito sobre a planta do campo guardada com o jogo, quando existe (senão, sozinho), sem mapa. Só sai do telemóvel se o cartão for partilhado.',
   'share.send': 'Partilhar',
   'share.failed': 'Não foi possível abrir a folha de partilha.',
   'share.unavailable':
@@ -2058,6 +2058,7 @@ const Map<String, String> ptStrings = {
   'aar.track_summary': '{n} pontos, cerca de {dist}.',
   'aar.track_indoors': '{n} deles no interior, por baliza.',
   'aar.track_only': 'Este jogo não guarda a planta do campo: o desenho mostra só o trajeto, com o norte para cima.',
+  'aar.track_on_plan': 'O trajeto está desenhado sobre a planta do campo guardada com este jogo: zonas, marcas e limite como este telemóvel os mostrou, piso a piso, com o norte para cima.',
   'aar.track_delete': 'Apagar o trajeto',
   'aar.track_delete_text': 'Os pontos gravados são removidos da sessão deste jogo, neste telemóvel. O resto da sessão fica. Não é possível desfazer.',
   'aar.track_delete_yes': 'Apagar',

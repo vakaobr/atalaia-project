@@ -15,6 +15,10 @@
 /// code of this folder talks to a controller or a site server.
 library;
 
+import 'dart:convert';
+
+import '../position/field_bounds.dart' show PlanToGround;
+
 /// Which of the two kinds an entry is (decision PRF-1).
 enum EntryKind { recorded, self }
 
@@ -241,6 +245,273 @@ final class SessionKit {
   }
 }
 
+/// How much of the field plan a session keeps: the controller's own limits
+/// (200 map features, polygons of 3 to 12 points) and a bound on the levels.
+const maxPlanFeatures = 200;
+const maxPlanLevels = 16;
+const maxPlanPolygonPoints = 12;
+
+double _round(double v, int digits) => double.parse(v.toStringAsFixed(digits));
+
+/// One map feature as the player's token saw it (a pin, a circle or an area,
+/// the field's boundary included), in fractions of its level's plan.
+final class PlanFeature {
+  const PlanFeature({
+    required this.level,
+    required this.type,
+    required this.shape,
+    this.label = '',
+    this.x,
+    this.y,
+    this.radiusM,
+    this.points = const [],
+    this.team,
+  });
+
+  final int level;
+
+  /// `safe_zone`, `respawn`, `hq`, `parking`, `first_aid`, `objective`,
+  /// `other` or `boundary`.
+  final String type;
+
+  /// `point`, `circle` or `polygon`.
+  final String shape;
+  final String label;
+
+  /// A point's or circle's place across and down the plan, 0-1.
+  final double? x, y;
+  final double? radiusM;
+
+  /// A polygon's corners as (x, y), in the order traced.
+  final List<(double, double)> points;
+  final String? team;
+
+  bool get isBoundary => type == 'boundary';
+
+  /// From the stream's or `GET /field/features`'s feature, or null when it
+  /// is not well formed. Only what the drawing needs is kept: the feature's
+  /// note, visibility and id are left out.
+  static PlanFeature? fromFeature(Map<String, Object?> f) {
+    final level = f['level'], type = f['type'], shape = f['shape'];
+    if (level is! int || level < 0 || level >= maxPlanLevels) return null;
+    if (type is! String || type.isEmpty || type.length > 24) return null;
+    final label = f['label'] is String ? f['label']! as String : '';
+    final team = f['team'];
+    double? frac(Object? v) => v is num && v.isFinite && v >= 0 && v <= 1
+        ? _round(v.toDouble(), 4)
+        : null;
+    switch (shape) {
+      case 'point' || 'circle':
+        final x = frac(f['x']), y = frac(f['y']);
+        if (x == null || y == null) return null;
+        final r = f['radius_m'];
+        return PlanFeature(
+          level: level,
+          type: type,
+          shape: shape! as String,
+          label: label,
+          x: x,
+          y: y,
+          radiusM: shape == 'circle' && r is num && r > 0 && r <= 2000
+              ? _round(r.toDouble(), 1)
+              : null,
+          team: team is String && team.isNotEmpty ? team : null,
+        );
+      case 'polygon':
+        final raw = f['points'];
+        if (raw is! List ||
+            raw.length < 3 ||
+            raw.length > maxPlanPolygonPoints) {
+          return null;
+        }
+        final pts = <(double, double)>[];
+        for (final p in raw) {
+          if (p is! Map) return null;
+          final x = frac(p['x']), y = frac(p['y']);
+          if (x == null || y == null) return null;
+          pts.add((x, y));
+        }
+        return PlanFeature(
+          level: level,
+          type: type,
+          shape: 'polygon',
+          label: label,
+          points: pts,
+          team: team is String && team.isNotEmpty ? team : null,
+        );
+    }
+    return null;
+  }
+
+  Map<String, Object?> toJson() => {
+    'l': level,
+    't': type,
+    's': shape,
+    if (label.isNotEmpty) 'n': label,
+    'x': ?x,
+    'y': ?y,
+    'r': ?radiusM,
+    if (points.isNotEmpty)
+      'p': [
+        for (final (px, py) in points) [px, py],
+      ],
+    'team': ?team,
+  };
+
+  static PlanFeature? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final p = json['p'];
+    return fromFeature({
+      'level': json['l'],
+      'type': json['t'],
+      'shape': json['s'],
+      'label': json['n'],
+      'x': json['x'],
+      'y': json['y'],
+      'radius_m': json['r'],
+      'team': json['team'],
+      if (p is List)
+        'points': [
+          for (final q in p)
+            if (q is List && q.length == 2) {'x': q[0], 'y': q[1]},
+        ],
+    });
+  }
+}
+
+/// One level of the kept plan: its name and where its plan is on the ground
+/// (three corners, to place the track on it); no map position: the plan is
+/// not placed on the ground and the track is drawn alone on that level.
+final class PlanLevel {
+  const PlanLevel(this.name, this.corners);
+
+  /// '' when the GM gave none.
+  final String name;
+
+  /// Top left, top right and bottom left of the plan as (lat, lon), or null.
+  final PlanToGround? corners;
+
+  Map<String, Object?> toJson() => {
+    if (name.isNotEmpty) 'name': name,
+    if (corners != null)
+      'geo': [
+        for (final (lat, lon) in [
+          corners!.topLeft,
+          corners!.topRight,
+          corners!.bottomLeft,
+        ])
+          [_round(lat, 7), _round(lon, 7)],
+      ],
+  };
+
+  static PlanLevel? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final geo = json['geo'];
+    PlanToGround? corners;
+    if (geo is List && geo.length == 3) {
+      final c = <(double, double)>[];
+      for (final p in geo) {
+        if (p is List &&
+            p.length == 2 &&
+            p[0] is num &&
+            p[1] is num &&
+            (p[0]! as num).isFinite &&
+            (p[1]! as num).isFinite &&
+            (p[0]! as num).abs() <= 90 &&
+            (p[1]! as num).abs() <= 180) {
+          c.add(((p[0]! as num).toDouble(), (p[1]! as num).toDouble()));
+        }
+      }
+      if (c.length == 3) corners = PlanToGround(c[0], c[1], c[2]);
+    }
+    final name = json['name'];
+    return PlanLevel(name is String ? name : '', corners);
+  }
+}
+
+/// The field plan the player was shown, as the session keeps it (RFC
+/// sections 5 and 9, answer to question 6: kept by default): the levels, and
+/// the map features (the boundary among them) this token saw, in fractions of
+/// each level's plan. No plan image, no beacon, no position of anybody else.
+/// The session file only; the upload and the exports never carry it.
+final class PlanSnapshot {
+  const PlanSnapshot({
+    required this.levels,
+    required this.features,
+    this.atMs = 0,
+  });
+
+  final List<PlanLevel> levels;
+  final List<PlanFeature> features;
+
+  /// The phone's clock when this was taken, milliseconds since the epoch.
+  final int atMs;
+
+  /// A plan worth keeping has something to draw.
+  bool get isEmpty => features.isEmpty;
+
+  /// The snapshot's level for a track point's level: its own while in use,
+  /// else level 0 (the controller's `shown`).
+  int shown(int? level) =>
+      level != null && level >= 0 && level < levels.length ? level : 0;
+
+  /// The features on [level].
+  List<PlanFeature> on(int level) => [
+    for (final f in features)
+      if (shown(f.level) == level) f,
+  ];
+
+  /// Whether [other] is the same plan (the time it was taken apart).
+  bool samePlan(PlanSnapshot other) =>
+      jsonEncode(_body()) == jsonEncode(other._body());
+
+  Map<String, Object?> _body() => {
+    'levels': [for (final l in levels) l.toJson()],
+    'features': [for (final f in features) f.toJson()],
+  };
+
+  Map<String, Object?> toJson() => {..._body(), if (atMs > 0) 'at': atMs};
+
+  /// Null for anything that is not a plan: the session then has none.
+  static PlanSnapshot? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final lv = json['levels'], ft = json['features'];
+    if (lv is! List || ft is! List || lv.isEmpty) return null;
+    final levels = [
+      for (final l in lv.take(maxPlanLevels)) PlanLevel.fromJson(l),
+    ];
+    if (levels.any((l) => l == null)) return null;
+    final features = [
+      for (final f in ft.take(maxPlanFeatures)) ?PlanFeature.fromJson(f),
+    ];
+    final plan = PlanSnapshot(
+      levels: levels.cast<PlanLevel>(),
+      features: features,
+      atMs: json['at'] is int ? json['at']! as int : 0,
+    );
+    return plan.isEmpty ? null : plan;
+  }
+
+  /// A snapshot of [features] (the list the token saw) over [levels].
+  /// Null when none is well formed.
+  static PlanSnapshot? of(
+    List<PlanLevel> levels,
+    Iterable<Map<String, Object?>> features,
+    int atMs,
+  ) {
+    if (levels.isEmpty || levels.length > maxPlanLevels) return null;
+    final kept = <PlanFeature>[];
+    for (final f in features) {
+      final k = PlanFeature.fromFeature(f);
+      if (k == null || k.level >= levels.length) continue;
+      if (kept.length >= maxPlanFeatures) break;
+      kept.add(k);
+    }
+    final plan = PlanSnapshot(levels: levels, features: kept, atMs: atMs);
+    return plan.isEmpty ? null : plan;
+  }
+}
+
 /// One game as this phone's player lived it.
 final class GameSession {
   GameSession({
@@ -256,6 +527,7 @@ final class GameSession {
     this.kit,
     this.totals,
     this.trackOn = false,
+    this.plan,
     List<SessionEntry>? entries,
     List<TrackPoint>? track,
   }) : entries = entries ?? [],
@@ -288,6 +560,11 @@ final class GameSession {
   /// 4: asked per session, off by default). A session whose file has no such
   /// key was recorded before tracks existed: false.
   bool trackOn;
+
+  /// The field plan the player was shown (RFC section 9), kept when the
+  /// session started and again when it changed in the game; null for a
+  /// session recorded before plans were kept, with no plan, or by hand.
+  PlanSnapshot? plan;
   final List<TrackPoint> _track;
 
   /// The track's points, oldest first: what a later GPX or CSV export reads.
@@ -335,6 +612,7 @@ final class GameSession {
     'entries': [for (final e in entries) e.toJson()],
     if (trackOn || _track.isNotEmpty) 'track_on': trackOn,
     if (_track.isNotEmpty) 'track': [for (final p in _track) p.toJson()],
+    'plan': ?plan?.toJson(),
   };
 
   static GameSession? fromJson(Object? json) {
@@ -363,6 +641,7 @@ final class GameSession {
             }
           : null,
       trackOn: json['track_on'] == true,
+      plan: PlanSnapshot.fromJson(json['plan']),
       entries: [
         for (final e in ((json['entries'] as List?) ?? const []))
           ?SessionEntry.fromJson(e),

@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../position/track_recorder_test.dart' show FakeLocation;
 import '../support/app_harness.dart';
+import '../support/plan_fixtures.dart';
 import '../support/session_fixtures.dart';
 
 Future<void> phone(WidgetTester tester, {double height = 780}) async {
@@ -38,6 +39,31 @@ Future<void> snap(WidgetTester tester, String name, AppLanguage lang) =>
     );
 
 void main() {
+  testWidgets('after-action, the track over a plan with two levels (en)', (
+    tester,
+  ) async {
+    await phone(tester, height: 2300);
+    final h = harness(language: AppLanguage.en);
+    final at = t0.millisecondsSinceEpoch;
+    final session = GameSession(
+      id: '00000000-0000-4000-8000-000000000006',
+      startedAtMs: at,
+      endedAtMs: at + 23 * 60000 + 5000,
+      fieldId: 'f1',
+      gameId: 7,
+      gameName: 'Domingo',
+      team: 'red',
+      trackOn: true,
+      track: [...planWalk(n: 30), ...planWalk(n: 14, level: 1, from: 400000)],
+      plan: keptPlan(second: true),
+    );
+    await tester.pumpWidget(
+      h.app(home: AfterActionScreen(session, findHistory: (_) async => null)),
+    );
+    await tester.pumpAndSettle();
+    await snap(tester, 'after_action_track_levels', AppLanguage.en);
+  });
+
   for (final lang in AppLanguage.values) {
     testWidgets('deploy, a game in progress (${lang.code})', (tester) async {
       // taller than a phone, to show the whole timeline
@@ -234,8 +260,7 @@ void main() {
     testWidgets('after-action with the player\'s own track (${lang.code})', (
       tester,
     ) async {
-      // increment 5 (PRF-15): the track alone (no plan is kept with the
-      // game), the points indoors by beacon and room in the timeline
+      // increment 5 (PRF-15): the track alone (a session with no plan kept), the points indoors by beacon and room in the timeline
       await phone(tester, height: 1700);
       final h = harness(language: lang);
       final at = t0.millisecondsSinceEpoch;
@@ -278,6 +303,38 @@ void main() {
       await snap(tester, 'after_action_track', lang);
     });
 
+    testWidgets(
+      'after-action with the track over the kept plan (${lang.code})',
+      (tester) async {
+        // the plan snapshot (decisions PLN-*): areas, the boundary, a circle
+        // and pins under the track, one level
+        await phone(tester, height: 1700);
+        final h = harness(language: lang);
+        final at = t0.millisecondsSinceEpoch;
+        final session = GameSession(
+          id: '00000000-0000-4000-8000-000000000005',
+          startedAtMs: at,
+          endedAtMs: at + 23 * 60000 + 5000,
+          fieldId: 'f1',
+          gameId: 7,
+          gameName: 'Domingo',
+          team: 'red',
+          trackOn: true,
+          track: planWalk(),
+          plan: keptPlan(),
+          entries: [
+            SessionEntry(kind: EntryKind.self, type: 'hit', atMs: at + 300000),
+          ],
+        );
+        await tester.pumpWidget(
+          h.app(
+            home: AfterActionScreen(session, findHistory: (_) async => null),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await snap(tester, 'after_action_track_plan', lang);
+      },
+    );
     testWidgets('deploy by hand, the track switch (${lang.code})', (
       tester,
     ) async {
