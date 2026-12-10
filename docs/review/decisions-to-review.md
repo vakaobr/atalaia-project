@@ -4697,3 +4697,22 @@ Increment 2 of the draft RFC `docs/rfcs/0000-player-profile-session-and-after-ac
 | DEP-10 | A session with no field? | **Started by hand with an optional name; self-reported entries and the phone's clock only; resumable from My sessions.** | PRF-10. | open |
 | DEP-11 | pt-PT wording? | **"Em jogo", "Autodeclarado", and nouns on the buttons ("Tiro sofrido", "Regresso ao jogo", "Cura recebida", "Abate reclamado").** | Gender-neutral and impersonal; noted *(check)* in the glossary. | open |
 | DEP-12 | Milestones from self-reported data (PRF-26)? | **Not yet: with the after-action view (increment 6), on the phone only.** | No stats view to draw them in. | open |
+
+## The deploy screen's timer, and the field's house rules (TMR-1 to TMR-12, 2026-12-10)
+
+Increment 3 of the draft RFC `docs/rfcs/0000-player-profile-session-and-after-action.md`: after a Hit the deploy screen counts down from the game's own times, a new optional standard mode param `bleed_out_s`, the field's `[checkin] bleed_out_s` (sent to players as `house_rules` by both controllers) or the player's own labelled time. Advice only; still nothing sent to the controller (PRF-13).
+
+| # | Question | Answer chosen | Why | Status |
+| --- | --- | --- | --- | --- |
+| TMR-1 | Which time counts with a respawn wait and/or a Medic Kit? | **Without a Medic Kit the respawn wait; with one the bleed-out time, the respawn wait shown as what follows; heal hold, wait between heals and heals left beside it.** | PRF-11; a heal window and a respawn wait are different things. | open |
+| TMR-2 | Order among bleed-out sources? | **The game's `bleed_out_s`, then the field's `house_rules.bleed_out_s`, then the player's own.** | PRF-11, PRF-12. | open |
+| TMR-3 | The player's own time? | **300 s by default, 1 to 1800, labelled "your setting, not the field's rule".** | Always a last fallback. | open |
+| TMR-4 | What stops it? | **A recorded `player.respawn` or `medic.heal` for this player after the Hit, or the player's own Respawned or Healed tap (said as their own).** | Recorded events first; ignoring one's own tap would be absurd. | open |
+| TMR-5 | The respawn wait counted from when? | **From the Hit.** | A safe upper bound; the box decides. | open |
+| TMR-6 | "No field rule"? | **`[checkin] bleed_out_s = 0` (default) sends no `house_rules`; 1 to 1800 sends `{"bleed_out_s": N}`.** | Optional JSON; older apps and controllers keep working. | open |
+| TMR-7 | Which answers carry `house_rules`? | **The player's check-in answer, `POST /checkin/token`, `GET /checkin/me` and the stream's `hello.me`; never staff views or the public `GET /checkin`; both controllers, a shared contract case.** | The player's timer needs it. | open |
+| TMR-8 | What must a declared `bleed_out_s` be? | **`int` with `min` and `max`, 0 ≤ min ≤ max ≤ 1800; otherwise the manifest is refused (simulator, Dart port, editor).** | The RFC's "int, 0-1800". | open |
+| TMR-9 | Buzzes? | **At 10 s left and at zero, only with "Vibrate on game events" on; none for a Hit that ran out over 3 s ago.** | PRF-14; buzzes off means silence. | open |
+| TMR-10 | The phone controller's setting? | **`AppSettings.controllerBleedOutS` and a "Rules for players" tile; a running controller restarts to take it.** | The existing pattern. | open |
+| TMR-11 | Heals left? | **`max_heals_per_player` minus the highest recorded `player_heals_used` for this player.** | Recorded events only. | open |
+| TMR-12 | Where does the feed keep `house_rules`? | **A separate `FieldFeed.houseRules` from `hello.me`, kept when a later `checkin` message replaces `me`.** | Otherwise the rule vanishes at the first update. | open |
