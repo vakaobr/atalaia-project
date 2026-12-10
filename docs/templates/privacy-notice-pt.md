@@ -256,7 +256,30 @@ Esta é a parte a ler com mais atenção.
   balizas Bluetooth do campo ouve melhor**: uma sala, não um ponto ao
   metro) ao controlador do campo. O controlador guarda **só a última posição
   de cada jogador, para esse jogo, e apaga-a quando o jogo termina**. Não
-  guarda o trajeto.
+  guarda o trajeto. (Partilhar a posição e gravar o teu próprio trajeto,
+  abaixo, são dois interruptores separados.)
+- **O teu próprio trajeto, só no teu telemóvel.** Na app podes ainda ligar
+  **«Gravar o meu trajeto neste telemóvel»**: um interruptor à parte,
+  **desligado por omissão, nunca marcado por ti, pedido jogo a jogo**, que
+  funciona com ou sem partilha da posição. Enquanto está ligado, o telemóvel
+  guarda os seus próprios pontos GPS (hora, latitude, longitude, precisão,
+  altitude; ou, em espaços fechados, qual a baliza que ouve melhor) na tua
+  sessão de jogo no telemóvel, **só entre o início e o fim da sessão e só
+  dentro do limite do campo, quando o campo tem um**: o caminho de ida e de
+  volta ao campo não é gravado. **O trajeto não é partilhado com o
+  controlador, o campo, outras pessoas que jogam nem a equipa, e só sai do
+  telemóvel quando carregas num botão de exportar (GPX, CSV, cartão de
+  partilha) ou em «enviar para a minha conta»**. Nunca é enviado por si, nem
+  que deixes a app enviar as tuas sessões de jogo. Podes desligá-lo e apagar
+  o trajeto da sessão a qualquer momento.
+- **A tua sessão de jogo no telemóvel.** Em cada jogo, a app pode guardar
+  uma sessão pessoal no telemóvel: as entradas que tu próprio tocas (tiro sofrido,
+  regresso ao jogo, cura recebida), com a hora do telemóvel e a hora do jogo, os eventos
+  do próprio jogo que te nomeiam a ti ou à tua equipa, tal como o
+  controlador os enviou, e um temporizador. Fica na pasta privada da app
+  (secção 9). O controlador nunca recebe as entradas que tocas. Se enviares
+  uma sessão para a tua conta (um botão, nunca por si), fica guardada na tua
+  conta como diz a secção 7.
 - **Balizas Bluetooth.** A app só escuta as balizas do próprio campo
   (registadas pelo campo) e só envia qual é a mais forte. O Android pede-te
   as permissões de Bluetooth e de localização para isso. Sem elas, usa-se só
@@ -283,8 +306,12 @@ Esta é a parte a ler com mais atenção.
   [ESCOLHA DO CAMPO: se estão ligados.]
 - **Nunca:** as posições nunca vão pelo rádio do campo (LoRa), por MQTT, para
   outros campos, para o marcador, num evento ou num registo, nem para a base de
-  dados do servidor.
-- **Fundamento:** a) o teu consentimento, a opção à parte no check-in. Deixar
+  dados do servidor. **A única exceção é um trajeto que envias tu para a tua
+  própria conta** (secção 7): só tu o vês; **a equipa do campo não o vê em
+  nenhuma página**, embora a exportação de dados do campo, que abrange todas
+  as tabelas dos dados do campo, o inclua; é apagado com a tua conta.
+- **Fundamento:** a) o teu consentimento: a opção à parte no check-in, para
+  partilhar, e o interruptor à parte, para gravar o teu trajeto. Deixar
   a equipa ver as posições serve a finalidade a que consentes, a segurança e
   a gestão do jogo. A avaliação de impacto do campo cobre este controlo
   (`dpia-template-pt.md`).
@@ -516,6 +543,8 @@ DO CAMPO]** é um que o campo pode alterar; os outros estão fixos no código.
 | O identificador de campo que o teu telemóvel criou | controlador | Apagado ao fim de **um ano** sem check-in |
 | Leituras de cronógrafo, leituras de outros campos recebidas para a lista de inscritos, chaves antigas de marshals | controlador | **[ESCOLHA DO CAMPO:]** 365 dias por omissão (de 30 a 3653): a mesma definição por campo do servidor, que o controlador adota quando o campo lhe vai buscar as definições |
 | A tua posição | controlador | Até o jogo terminar, depois apagada. Só a última, nunca um trajeto |
+| A tua sessão de jogo no telemóvel (os teus toques, os eventos registados, o teu trajeto se o ligaste) | telemóvel | Até a apagares ou desinstalares a app. Nada sai do telemóvel se não exportares ou enviares |
+| Uma sessão de jogo ou um trajeto que enviaste para a tua conta | servidor | Até o apagares, no máximo o prazo pessoal do campo: **[ESCOLHA DO CAMPO:]** 365 dias por omissão; apagado com a tua conta. As páginas da equipa nunca o mostram; a exportação de dados do campo inclui-o |
 | Eventos de jogo, pontuações, nós e a lista dos dispositivos de um jogo | controlador | **Histórico de jogos com o teu identificador: 90 dias** depois de o jogo terminar, e depois são apagados por inteiro; só nomeiam identificadores pseudónimos. Com um servidor do site configurado, o controlador nunca apaga um jogo antes de o servidor o ter por inteiro, pelo que um jogo que não consiga enviar fica (e o apagamento de uma pessoa feito no controlador chega sozinho ao servidor) |
 | Posição, em memória (organização remota, ATAK remoto) | servidor | Não é guardada. Desaparece quando a ligação termina |
 
@@ -575,7 +604,11 @@ outra app lê. **As cópias de segurança estão desligadas**: os dados da app
 não são copiados para a nuvem da Google. O que guarda: o último nome a
 mostrar usado; se partilhas a posição (a última resposta); que versão do
 aviso de cada campo leste; o identificador de campo e um segredo que o campo
-usa para reconhecer o teu telemóvel; as tuas réplicas; os teus bilhetes de
+usa para reconhecer o teu telemóvel; as tuas réplicas; as tuas sessões de
+jogo (os teus toques, os eventos do jogo que te nomeiam a ti ou à tua equipa
+e, só se o ligaste, o teu trajeto), cada uma num ficheiro na mesma pasta
+privada, que não faz parte de nenhuma cópia de segurança e que podes apagar
+uma a uma; os teus bilhetes de
 inscrição; e, se usares uma conta do servidor, o token de renovação. **No
 Android, os segredos** (a chave de adesão ao campo, a chave privada do marshal, o código de leitura, o teu segredo em cada campo e o token de
 renovação do servidor) **estão selados com uma chave no Android Keystore** e
