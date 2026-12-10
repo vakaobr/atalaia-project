@@ -1128,3 +1128,5 @@ from . import history_models  # noqa: E402,F401  (after Base and the tables it p
 from . import atak_models  # noqa: E402,F401
 # The preview deployment's feedback form (decisions PV-*, migration 0013_preview_feedback).
 from . import preview_models  # noqa: E402,F401
+# The player's profile (increment 9 of RFC 0000, migration 0033_player_profiles).
+from . import profile_models  # noqa: E402,F401

@@ -48,6 +48,8 @@ PAGES = {
     "settings": f"/staff/fields/{FIELD}/settings",
     # HLC-*
     "hubshare": "/staff/account/hub-share",
+    # RFC 0000 increment 9
+    "profile": "/staff/account/profile",
     # HUBH-*
     "hubhistory": f"/staff/fields/{FIELD}/hub-history",
 }

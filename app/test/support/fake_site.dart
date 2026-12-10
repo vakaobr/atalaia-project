@@ -10,6 +10,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:atalaia_app/site/site_auth.dart';
 import 'package:atalaia_app/site/site_client.dart';
@@ -293,6 +294,20 @@ class FakeSite {
   var hosted = false;
   var hubLinked = false;
   var hubSharing = false;
+
+  // --- the player's profile (RFC 0000 increment 9; api/profile.py) ---------------
+  /// What `GET /me/profile` says: null call sign, the switches, the photo's bytes.
+  String? profileCallSign;
+  String? profileClearedAt;
+  var profileKudosReceive = true;
+  var profileKudosGive = true;
+  var profileLeaderboard = false;
+  Uint8List? profilePhoto;
+  String profilePhotoType = 'image/png';
+
+  /// Call signs other accounts of this site server hold (compared by their
+  /// lower-case, as the server's case folding would).
+  final profileTaken = <String>{'lobo'};
   var codesMade = 0;
 
   /// The code another field made, which `link` takes (once).
@@ -734,6 +749,87 @@ class FakeSite {
     return null;
   }
 
+  /// The profile's endpoints (api/profile.py), or null for another path.
+  SiteResponse? _profileRoutes(
+    String method,
+    String path,
+    Object? body,
+    String? bearer,
+  ) {
+    if (!path.startsWith('/me/profile') && !path.startsWith('/profiles/')) {
+      return null;
+    }
+    if (bearer == null || !_access.contains(bearer)) {
+      return SiteResponse(401, {'detail': 'not_authenticated'});
+    }
+    SiteResponse err(int status, String detail) =>
+        SiteResponse(status, {'detail': detail});
+    final b = body is Map ? body.cast<String, Object?>() : <String, Object?>{};
+    switch ('$method $path') {
+      case 'GET /me/profile':
+        return SiteResponse(200, _profileJson());
+      case 'PATCH /me/profile':
+        if (b.containsKey('call_sign')) {
+          final text = b['call_sign'] as String?;
+          if (text == null) {
+            profileCallSign = null;
+            profileLeaderboard = false;
+          } else {
+            if (text.length < 2 || text.length > 24 || text.contains('!')) {
+              return err(422, 'bad_call_sign');
+            }
+            if (profileTaken.contains(text.toLowerCase())) {
+              return err(409, 'call_sign_taken');
+            }
+            profileCallSign = text;
+            profileClearedAt = null;
+          }
+        }
+        if (b['leaderboard_opt_in'] == true && profileCallSign == null) {
+          return err(422, 'call_sign_required');
+        }
+        profileKudosReceive =
+            b['kudos_receive'] as bool? ?? profileKudosReceive;
+        profileKudosGive = b['kudos_give'] as bool? ?? profileKudosGive;
+        profileLeaderboard =
+            b['leaderboard_opt_in'] as bool? ?? profileLeaderboard;
+        return SiteResponse(200, _profileJson());
+      case 'PUT /me/profile/photo':
+        if (body is! RawBody) return err(422, 'bad_body');
+        if (body.bytes.length > 1024 * 1024) return err(413, 'too big');
+        if (body.bytes.length < 8) return err(422, 'damaged');
+        profilePhoto = body.bytes;
+        profilePhotoType = body.contentType;
+        return SiteResponse(200, _profileJson()['photo']);
+      case 'DELETE /me/profile/photo':
+        profilePhoto = null;
+        return const SiteResponse(204, null);
+    }
+    if (method == 'GET' && path.endsWith('/photo') && profilePhoto != null) {
+      return SiteResponse(200, null, bytes: profilePhoto);
+    }
+    return err(404, 'photo_not_found');
+  }
+
+  Map<String, Object?> _profileJson() => {
+    'user_id': 'u-1',
+    'call_sign': profileCallSign,
+    'call_sign_cleared_at': profileClearedAt,
+    'kudos_receive': profileKudosReceive,
+    'kudos_give': profileKudosGive,
+    'leaderboard_opt_in': profileLeaderboard,
+    'hidden_achievements': const <String>[],
+    'photo': profilePhoto == null
+        ? null
+        : {
+            'content_type': profilePhotoType,
+            'width': 128,
+            'height': 128,
+            'bytes': profilePhoto!.length,
+            'uploaded_at': '2026-12-10T10:00:00+00:00',
+          },
+  };
+
   Map<String, Object?> _hub() => {
     'linked': hubLinked,
     'linked_at': hubLinked ? '2026-10-20T09:00:00+00:00' : null,
@@ -904,6 +1000,8 @@ class FakeSite {
         SiteResponse(status, {'detail': detail});
     final refused = refusals.remove('$method $path');
     if (refused != null) return err(refused.$1, refused.$2);
+    final profile = _profileRoutes(method, path, body, bearer);
+    if (profile != null) return profile;
     switch ('$method $path') {
       case 'GET /auth/methods':
         return SiteResponse(200, offers);

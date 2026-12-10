@@ -61,6 +61,14 @@ A página diz por palavras porque recusa uma ação, por exemplo que é a últim
 Se ligares uma forma de entrar que já pertence a outra conta tua, a página oferece **Juntar a outra conta a esta**: as formas de entrar, as chaves de acesso e as funções passam para aqui, a palavra-passe não, e a outra conta fica fechada. Contas com função na organização não se juntam por este caminho.
 
 <a id="the-fields-settings"></a>
+### Indicativos e fotografias de quem joga
+
+Cada conta pode ter um **perfil de jogador** opcional (`/staff/account/profile`, e na app): um **indicativo**, uma **fotografia** e os interruptores dos kudos e das classificações. O indicativo é único no servidor, sem distinguir maiúsculas nem largura (compara-se depois da normalização Unicode NFKC e da conversão de maiúsculas); **num hub alojado isso é por campo**, porque cada campo tem o seu esquema de base de dados, por isso dois campos podem ter ambos um *Lobo*. As contas com sessão iniciada do servidor veem indicativos e fotografias; as páginas públicas e as classificações mostrarão indicativos e nunca fotografias. As fotografias são verificadas ao serem enviadas (PNG, JPEG ou WebP, até 1 MiB, de 64 a 2048 pixels por lado, metadados retirados) e ficam numa tabela própria, nunca partilhadas por hash.
+
+**Retirar um indicativo ofensivo**: a administração do campo (`admin`, com a sessão TOTP) chama `DELETE /api/v1/fields/<campo>/profiles/<conta>/call-sign`. O indicativo fica livre, o interruptor das classificações da pessoa desliga-se, o registo de auditoria guarda `call_sign_cleared` (quem e que conta, nunca o texto) e a página da conta da pessoa diz que a equipa o retirou. Ainda não há página para isto.
+
+O perfil está no acesso e na exportação de dados pessoais de quem joga (`player_profile.json` e o ficheiro da fotografia), é apagado quando a conta é apagada e não faz parte da exportação do campo (é da própria pessoa).
+
 ## As definições do campo
 
 A administração do campo (`admin`) abre **Definições** em `/staff/fields/<campo>/settings` (a ligação **Definições** nas secções do campo, ou em `/staff/`). Cada secção guarda-se à parte, e um valor recusado é explicado e nada dele fica guardado.

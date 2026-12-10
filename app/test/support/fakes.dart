@@ -202,15 +202,31 @@ class FakePicker implements FilePicker {
 
 /// The camera and the gallery: hand out [next] (null: the person cancels).
 class FakePhotos implements PhotoSource {
-  FakePhotos({this.next, this.camera = true, this.gallery = true});
+  FakePhotos({
+    this.next,
+    this.camera = true,
+    this.gallery = true,
+    this.canCutout = false,
+    this.cut,
+  });
   Uint8List? next;
   final bool camera;
   final bool gallery;
+
+  /// Whether the phone can cut out a background, and what it gives back.
+  final bool canCutout;
+  Uint8List? cut;
   final asked = <(String, int)>[];
 
   @override
   Future<PhotoSources> get sources async =>
-      PhotoSources(camera: camera, gallery: gallery);
+      PhotoSources(camera: camera, gallery: gallery, cutout: canCutout);
+
+  @override
+  Future<Uint8List?> cutout(Uint8List photo, {required int maxSide}) async {
+    asked.add(('cutout', maxSide));
+    return cut;
+  }
 
   @override
   Future<Uint8List?> take({required int maxSide}) async {
