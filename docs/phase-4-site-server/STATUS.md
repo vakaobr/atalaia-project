@@ -1174,3 +1174,25 @@ What S16-9 left for later, now that social login and passkeys exist (LG-*): `/f/
 ## 2026-11-07: v0.11.0 released, with the registering phone's key
 
 [v0.11.0](https://github.com/vakaobr/atalaia-project/releases/tag/v0.11.0) (2026-11-07; CHANGELOG.md 0.11.0) lets the app give a registration an Ed25519 key of the registering phone (`PUT /api/v1/me/registrations/{id}/binding`, migration `0032_registration_binding`), and the roster carries the public key to a controller that asks (`&binding=1`), so the controllers can show staff a bound or unbound check-in (TKB-1 to TKB-8, phase 3). Update the site server to v0.11.0 for bound check-ins; older apps and controllers keep working with it. Not yet on a real field's server.
+
+## The player's profile, uploaded games, stats, achievements, kudos and leaderboards (2026-12-10, in software)
+
+Increments 9 to 12 of the accepted RFC "player profile, game session and after-action"
+(`docs/rfcs/0000-player-profile-session-and-after-action.md`); the CHANGELOG's Unreleased section has each one's
+decisions, routes, migrations and tests. Tested on a computer, not against a real deployment.
+
+- **Profile** (PRO-*, migration `0033_player_profiles`): a call sign unique on the server (per field on a hosted hub), one
+  optional photo (metadata stripped), switches for kudos and leaderboards (off by default); public pages and leaderboards
+  show call signs and never photos; a field's admin can clear a call sign.
+- **Uploaded sessions** (UPL-*, migration `0034_personal_sessions`): a game's session, and by a separate request its track
+  (2 MiB, 20,000 points), matched to the server's own synced game; kept until the player deletes it or the field's personal
+  retention (365 days by default) ends; staff never see it.
+- **Stats and achievements** (STS-*, migration `0035_player_stats`): counted from the recorded events of ended games only,
+  through a per-game ledger so a re-sync adds nothing; what a player noted down never counts; 13 achievements; a player
+  can reset the counters.
+- **Kudos, inbox and event leaderboards** (KUD-*, migration `0036_kudos_leaderboards`): a text-free thumbs-up between
+  accounts that played the same recorded game, within 7 days; an inbox; boards made by a field's staff from recorded counts
+  for opted-in accounts with a call sign only; opting out or erasure removes the rows at once; the history purge freezes a
+  board. The legal basis for leaderboards and kudos is still open (PRF-43).
+- Access, export, erasure, retention, account merge, the field's data export and hosted isolation follow each table.
+- **Not done:** a real deployment; health data (RFC increments 13 to 17), which waits for the lawyer's review.

@@ -73,6 +73,7 @@ header:
   sections: Secções
   modes: Modos
   radio: Rádio
+  players: "App de jogo"
   try: Experimentar
   roadmap: Roadmap
   build: Montagem
@@ -707,6 +708,52 @@ screens:
     prev: Captura anterior
     next: Captura seguinte
     close: Fechar
+# The player app: what a player can do now, and the principles. Built in software, not on a real phone;
+# health data is planned and waits for a legal review (RFC 0000, increments 13-17).
+players:
+  title: "A app de quem joga"
+  intro: "O que quem joga pode fazer com a app e o servidor do site. Está feito em software e testado num computador; ainda não foi experimentado num telemóvel a sério. Tudo o que se segue pertence a quem joga."
+  features:
+    f1:
+      title: "Um indicativo e uma fotografia"
+      text: "No servidor do site, uma conta pode definir um indicativo, único no servidor, e uma fotografia opcional (no iOS 17 e posteriores, o telemóvel pode recortar o fundo). As outras contas com sessão iniciada veem-nos; as páginas públicas e as classificações mostram indicativos e nunca fotografias."
+    f2:
+      title: "As minhas réplicas, o arsenal"
+      text: "Cada réplica que o telemóvel conhece tem alcunha, notas, fotografia e loadouts (CQB, exterior...) com uma estimativa de energia ao lado do limite do campo. São registos: a estimativa não é uma leitura de cronógrafo e nada daqui chega a um controlador."
+    f3:
+      title: "O ecrã Em jogo e o temporizador"
+      text: "Durante o jogo, o telemóvel mostra o relógio do jogo, os eventos do próprio jogo que dizem respeito a quem joga e botões para anotar uma baixa, um regresso ao jogo ou uma cura. Um temporizador de hemorragia e de regresso usa os tempos do próprio modo de jogo, depois a regra do campo, depois o tempo definido por quem joga."
+    f4:
+      title: "O próprio trajeto"
+      text: "Um interruptor à parte, desligado por omissão e perguntado em cada jogo (Gravar o meu trajeto neste telemóvel), guarda a posição de 10 em 10 segundos, só dentro dos limites do campo e só na pasta privada da app."
+    f5:
+      title: "Balanço do jogo e Os meus jogos"
+      text: "Quando o jogo acaba, o telemóvel mostra um resumo e uma cronologia, com as notas de quem joga marcadas à parte do que o jogo registou, e o trajeto desenhado na planta do campo guardada com o jogo. Os meus jogos lista os jogos terminados."
+    f6:
+      title: "Cartão para partilhar, GPX e CSV"
+      text: "Uma imagem para partilhar e ficheiros GPX e CSV seguem para o menu de partilha do telemóvel. O trajeto só aparece no cartão se quem joga o marcar."
+    f7:
+      title: "Para a conta, quando se carrega no botão"
+      text: "Um jogo pode ser enviado para a conta no servidor do site, e o trajeto por um botão à parte; uma fila funciona sem rede e tenta de novo mais tarde. Um interruptor opcional, desligado por omissão, envia cada jogo terminado automaticamente e nunca um trajeto. Pode ser removido em qualquer altura."
+    f8:
+      title: "Estatísticas e conquistas"
+      text: "O servidor do site conta jogos, vitórias, regressos ao jogo, curas e mais a partir dos eventos registados pelas caixas e pelo controlador, e atribui 13 conquistas. O que foi anotado por quem joga nunca conta."
+    f9:
+      title: "Kudos e classificações"
+      text: "Quem jogou o mesmo jogo pode enviar um kudos (um polegar para cima) nos 7 dias seguintes; a app tem uma caixa de entrada com notificações locais (sem serviço de push). A equipa de um campo pode publicar classificações a partir de contagens registadas, só para quem as ativou."
+  principles_title: "Os princípios"
+  principles:
+    p1:
+      title: "O autodeclarado nunca conta"
+      text: "O que se toca ou escreve na app é só de quem joga. Nunca chega ao controlador e nunca conta numa pontuação, numa estatística, numa conquista ou numa classificação. A app desenha-o à parte do que o jogo registou."
+    p2:
+      title: "O trajeto fica no telemóvel"
+      text: "Só sai quando é partilhado ou exportado, ou quando se carrega no seu próprio botão de envio. O envio automático nunca leva um trajeto."
+    p3:
+      title: "As classificações são opcionais"
+      text: "Os kudos e as classificações estão desligados até serem ligados e exigem um indicativo. Desligá-los, limpar o indicativo ou apagar a conta remove as linhas logo."
+  planned: "Previsto, ainda não feito: frequência cardíaca e outros dados de relógio. Espera por uma revisão jurídica."
+
 try:
   title: Experimenta já
   intro: >-
@@ -991,6 +1038,13 @@ roadmap:
         - "A lista de eventos e o histórico de jogos de quem joga deixam de fora os eventos de rotina que não têm texto para jogadores (uma caixa a confirmar a configuração, nós a ligar ou desligar, leituras de etiquetas, acertos em alvos), em vez de mostrar nomes de tipo em bruto."
         - "A leitura de um bilhete impresso por um marshal ou pela organização já não confirma sozinha um check-in feito na app de quem joga: aparecem os dois nomes, e o marshal confirma-o ou descarta-o. Na v0.10.0 (7 de novembro de 2026); não experimentado num telemóvel a sério."
         - "O telemóvel da inscrição prova-se no check-in: quando a app faz a inscrição num jogo (ou pede um bilhete novo), dá à inscrição uma chave que fica nesse telemóvel, e assina o desafio do controlador do campo quando faz o check-in. Os marshals e a organização veem se um check-in na app vem do telemóvel da inscrição ou não (uma cópia do bilhete, uma app mais antiga, uma inscrição feita na web) na app de marshal, na lista de check-in da consola e no cartão do bilhete impresso. Nada é recusado por isso, e as apps, as listas e os controladores mais antigos continuam a funcionar. Na v0.11.0 (7 de novembro de 2026); testado num computador, ainda não num telemóvel a sério."
+        - "As minhas réplicas, o arsenal: cada réplica tem alcunha, notas, fotografia e loadouts (CQB, exterior...) com uma estimativa de energia ao lado do limite do campo. Só registos: a estimativa não é uma leitura de cronógrafo e nada chega a um controlador. Em software, não experimentado num telemóvel a sério."
+        - "O ecrã Em jogo: durante o jogo, o relógio do jogo, os eventos do próprio jogo que dizem respeito a quem joga e botões para anotar uma baixa, um regresso ao jogo ou uma cura. O que se toca é só de quem joga: nunca vai para o controlador e nunca conta. Em software, não experimentado num telemóvel a sério."
+        - "O temporizador de hemorragia e de regresso no ecrã Em jogo usa os tempos do próprio modo, quando os tem, depois a regra do campo (Regras para quem joga, também no controlador no telemóvel) e depois o tempo definido por quem joga; vibra aos 10 segundos e a zero. Em software."
+        - "O próprio trajeto: um interruptor à parte (Gravar o meu trajeto neste telemóvel), desligado por omissão e perguntado em cada jogo, guarda a posição de 10 em 10 segundos dentro dos limites do campo, só na pasta privada da app; os modelos do aviso de privacidade e da avaliação de impacto di-lo. Não experimentado num Android nem num iPhone a sério."
+        - "Balanço do jogo e Os meus jogos: quando um jogo acaba, um resumo e uma cronologia dos eventos registados e das entradas de quem joga, marcadas à parte, com o trajeto desenhado na planta do campo que o telemóvel guardou com o jogo. Os meus jogos lista os jogos terminados. Em software."
+        - "Partilhar e exportar: um cartão para partilhar (uma imagem) e ficheiros GPX e CSV seguem para o menu de partilha do telemóvel. O cartão só mostra as entradas de quem joga e o trajeto se estes forem marcados. É a única forma de algo sair do telemóvel a partir deste ecrã. Em software."
+        - "A minha conta, no balanço do jogo: enviar o jogo para a conta no servidor do site, e o trajeto por um botão à parte; uma fila sem rede tenta de novo. Um interruptor opcional, desligado por omissão, envia cada jogo terminado automaticamente e nunca um trajeto. A app tem ainda O meu perfil de jogo, As minhas estatísticas, As minhas conquistas, kudos, uma caixa de entrada com notificações locais e classificações; a parte do servidor está na fase 4. Em software, não experimentado num telemóvel a sério."
     g_props:
       title: Dispositivos Android e módulo de E/S
       items:
@@ -1175,6 +1229,10 @@ roadmap:
         - "O código da revisão de privacidade: o endereço de rede de uma entrada de auditoria apaga-se ao fim de 180 dias (definível); uma conta sem uso há 24 meses é avisada e anonimizada 30 dias depois; a eliminação de uma pessoa, ou um consentimento de partilha retirado, chega aos controladores de outros campos, que largam as cópias; as eliminações ficam como somas de controlo num registo fora da base de dados e são aplicadas de novo depois de um restauro; uma página nova da equipa marca quem reincide como um aviso (um simples aviso nunca conta) e um \"banimento\" termina ao fim de 12 meses por omissão; o histórico de jogos guarda-se 90 dias com identificadores de jogadores, e os resultados das equipas, sem eles, 365. Testado num computador."
         - "Um campo aceita os termos de partilha entre campos (a administração, na página de definições) antes de partilhar registos de cronografagem; a versão, a data e a conta ficam registadas, e quando os termos mudam a partilha fica suspensa até serem aceites. O campo é o responsável pelos dados, o operador do centro é o subcontratante, e os campos que partilham são corresponsáveis só nesse passo. Testado num computador."
         - "Quem opera pode definir uma palavra-passe numa conta existente pela linha de comandos (<code>set-password</code>, pedida duas vezes sem eco, nunca na linha de comandos): a saída para uma conta de pessoal sem segundo fator, que por isso não pode mudar os seus métodos de entrada pelo site."
+        - "Perfil de quem joga: um indicativo (único no servidor, por campo num hub alojado) e uma fotografia opcional, com interruptores para kudos e classificações (desligados por omissão). As contas com sessão iniciada veem indicativos e fotografias; as páginas públicas mostram indicativos e nunca fotografias. A administração de um campo pode limpar um indicativo. Em software."
+        - "Sessões de jogo na conta: quem joga envia a sessão de um jogo terminado, e por um botão à parte o trajeto, para a sua conta; o servidor associa-a ao jogo que ele próprio sincronizou e guarda-a até ser apagada ou até acabar a retenção pessoal do campo (365 dias por omissão). As páginas da equipa nunca a mostram. Em software, testado num computador."
+        - "Estatísticas e conquistas: o servidor conta as estatísticas de toda a vida só a partir dos eventos registados de jogos terminados, por isso uma nova sincronização não conta duas vezes e o que foi anotado por quem joga nunca conta; as 13 conquistas ganham-se a partir daí. Quem joga pode repor os contadores. Em software."
+        - "Kudos: um polegar para cima, sem texto, entre contas que jogaram o mesmo jogo registado, nos 7 dias seguintes, e uma caixa de entrada que a app lê. Classificações: a equipa de um campo faz um quadro para um período ou um jogo a partir de contagens registadas, só para contas que o ativaram e têm indicativo, e pode torná-lo público (indicativos, nunca fotografias). Desativar ou apagar a conta remove as linhas. Em software."
     g_games:
       title: Jogos, clubes e páginas da organização
       items:

@@ -919,3 +919,30 @@ increment's choices TMR-1 to TMR-12).
   controller setup en and pt, phone controller guide en and pt.
 - **Not done**, as the RFC schedules it: the track (5), the after-action view (6), the share card and exports (7, 8),
   the upload (10). Not tried on a real phone (the buzzes and the locked screen need one).
+
+## The player's own session, track, after-action and exports on the phone (2026-12-10, software only)
+
+Increments 4 to 8 and the app's part of increments 10 to 12 of the accepted RFC "player profile, game session and
+after-action" (`docs/rfcs/0000-player-profile-session-and-after-action.md`); the CHANGELOG's Unreleased section has each
+one's decisions and tests.
+
+- **Own track** (TRK-*, TRC-*): a separate switch, **Record my track on this phone**, off by default and asked per
+  session; a point every 10 s into the session file, only between the session's start and end and only inside the
+  field's boundary; nothing is sent. The privacy notice and DPIA templates (en, pt) say so (increment 4). Not tried on a
+  real Android phone or iPhone.
+- **After-action and My games** (AAR-*): the summary, the timeline of recorded events and self-reported entries (kept
+  apart), the track section and the track drawn on the field plan kept with the game (PLN-*, a session file without a plan
+  still loads).
+- **Share card, GPX and CSV** (SHR-*, INT-*): a PNG card and GPX 1.1 and CSV files to the system share sheet
+  (`SharePlugin.kt`, `SharePlugin.swift`); the track is on the card only when ticked; shared vectors written by a second
+  writer in Python.
+- **My account in the after-action** (UPL-*): *Upload to my account*, a separate *Upload my track* button, *Remove from my
+  account*, an offline queue, and an automatic upload of the summary that is off by default and never carries a track.
+- **Profile, stats, achievements, kudos, inbox and leaderboards** (PRO-*, STS-*, KUD-*): the screens on the field screen and
+  in the after-action; the inbox is read when the app opens and every 15 minutes, with a local notification (no FCM or APNs).
+  The server's part is under phase 4.
+- **Self-reported never counts:** what the player taps stays apart from what the game recorded in the view, the card and
+  the upload, and never reaches a statistic, an achievement or a leaderboard.
+- **Texts** in pt-PT, en, de and zh-TW; player manuals en and pt; the project page (five languages) and the README say it.
+- **Not done:** all of it is untried on a real phone; health data (RFC increments 13 to 17) is not built and waits for the
+  lawyer's review.
