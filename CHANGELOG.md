@@ -12,8 +12,9 @@ CONTRIBUTING.md, "Pull request titles and commit messages"); optional hand-writt
 `## [Unreleased]` and move into the next release's section as "Details". The sections up to 0.5.0
 were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
-## [0.14.0](https://github.com/vakaobr/atalaia-project/compare/v0.13.0...v0.14.0) (2026-12-10)
+## [Unreleased]
 
+## [0.14.0](https://github.com/vakaobr/atalaia-project/compare/v0.13.0...v0.14.0) (2026-12-10)
 
 ### Features
 
@@ -38,7 +39,7 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 * notice and DPIA text for tracks and sessions on the phone ([#170](https://github.com/vakaobr/atalaia-project/issues/170)) ([1163883](https://github.com/vakaobr/atalaia-project/commit/116388384b1556f18f6c9e2470e2820db04652b0))
 * **site:** the player app's profile, game session, after-action, stats and kudos on the project page ([#182](https://github.com/vakaobr/atalaia-project/issues/182)) ([5cf0c93](https://github.com/vakaobr/atalaia-project/commit/5cf0c932f1b2babfefffa1b067a79ca9b2fabd0f))
 
-## [Unreleased]
+### Details
 
 - **Kudos, an inbox and event leaderboards from recorded games** (draft RFC "player profile, game session and
   after-action", increment 12; PRF-24, PRF-27, PRF-28; KUD-1 to KUD-18; migration `0036_kudos_leaderboards`, which
