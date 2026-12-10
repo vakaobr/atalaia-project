@@ -26,18 +26,29 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../storage/app_store.dart';
 
 const refreshCookie = '__Secure-atalaia_refresh';
 
+/// A request body that is not JSON: a file sent as it is, with its type (a
+/// profile photo, `PUT /me/profile/photo`).
+final class RawBody {
+  const RawBody(this.bytes, this.contentType);
+  final Uint8List bytes;
+  final String contentType;
+}
+
 /// One answer from a site server: status, JSON body, and the refresh
-/// cookie it set (if any).
+/// cookie it set (if any). An answer that is an image (a profile photo) has
+/// its [bytes] and no JSON.
 final class SiteResponse {
-  const SiteResponse(this.status, this.body, {this.refreshToken});
+  const SiteResponse(this.status, this.body, {this.refreshToken, this.bytes});
   final int status;
   final Object? body;
   final String? refreshToken;
+  final Uint8List? bytes;
 
   bool get ok => status >= 200 && status < 300;
 
@@ -115,11 +126,22 @@ class IoSiteHttp implements SiteHttp {
         req.cookies.add(Cookie(refreshCookie, refreshToken));
         req.headers.set('X-Atalaia-Refresh', '1');
       }
-      if (body != null) {
+      if (body is RawBody) {
+        req.headers.set('Content-Type', body.contentType);
+        req.add(body.bytes);
+      } else if (body != null) {
         req.headers.contentType = ContentType.json;
         req.add(utf8.encode(jsonEncode(body)));
       }
       final res = await req.close().timeout(const Duration(seconds: 20));
+      final type = res.headers.contentType?.mimeType ?? '';
+      if (res.statusCode == 200 && type.startsWith('image/')) {
+        final raw = BytesBuilder(copy: false);
+        await for (final chunk in res) {
+          raw.add(chunk);
+        }
+        return SiteResponse(200, null, bytes: raw.takeBytes());
+      }
       final text = await utf8.decodeStream(res);
       String? fresh;
       for (final c in res.cookies) {

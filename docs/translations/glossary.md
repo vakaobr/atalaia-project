@@ -117,6 +117,9 @@ process.
 | APD (membership) | APD (filiação) | APD (Mitgliedschaft) | APD（會員資格） | APD stays as is in every language; pt-PT: the membership is "filiação"; the number is "número de associado" (the maintainer, 2026-10-28), never "sócio" |
 | association (membership) | associação (filiação) | Verband (Mitgliedschaft) | 協會（會員資格） | the words for a field outside Portugal or with no country (decision MEM-4), where a Portuguese field says APD; pt-PT: "filiação numa associação", never gendered "sócio" |
 | callsign | alcunha | Callsign | 呼號 | |
+| call sign (the player's profile) | indicativo | Callsign | 呼號 | the profile screens and page (RFC 0000 increment 9, PRO-1) *(check)*; the check-in field and a replica's nickname keep "alcunha" |
+| kudos | kudos | Kudos | 讚 | in the profile's switches (PRO-1) *(check)* |
+| leaderboard | classificação | Rangliste | 排行榜 | in the profile's switches (PRO-1) *(check)* |
 | spot check | verificação aleatória (check) | Stichprobe | 抽查 | |
 | bolt action | ferrolho | Repetierer | 手拉 | Sniper, Shotgun kept; zh-tw: 「手拉狙」；Sniper、Shotgun 照用 |
 | bomb site | local da bomba | Bombenplatz | 炸彈點 | |

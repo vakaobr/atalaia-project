@@ -61,8 +61,12 @@ class PhotoPlugin(private val activity: Activity, messenger: BinaryMessenger) :
                     "camera" to activity.packageManager
                         .hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY),
                     "gallery" to true,
+                    // Background removal (RFC 0000 PRF-5): off until an open person-segmentation model
+                    // is bundled and its licence checked (CUTOUT_MODEL_BUNDLED).
+                    "cutout" to CUTOUT_MODEL_BUNDLED,
                 ),
             )
+            "cutout" -> result.success(null)
             "take", "pick" -> {
                 finish(null) // a second call ends the first as cancelled
                 pending = result
@@ -231,5 +235,10 @@ class PhotoPlugin(private val activity: Activity, messenger: BinaryMessenger) :
         const val MIN_SIDE = 256
         const val MAX_SIDE = 2048
         const val QUALITY = 85
+
+        // The build flag for background removal on Android (RFC 0000 PRF-5): no model is bundled, so
+        // false. Set it true only together with an open person-segmentation model (TFLite runtime, no
+        // Google Play services, no ML Kit) whose licence is checked, and the "cutout" call below.
+        const val CUTOUT_MODEL_BUNDLED = false
     }
 }

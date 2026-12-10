@@ -211,9 +211,19 @@ abstract interface class FilePicker {
 
 /// Where a photo can come from on this phone.
 final class PhotoSources {
-  const PhotoSources({this.camera = false, this.gallery = false});
+  const PhotoSources({
+    this.camera = false,
+    this.gallery = false,
+    this.cutout = false,
+  });
   final bool camera;
   final bool gallery;
+
+  /// Whether the phone can cut the background out of a photo ([PhotoSource.cutout]):
+  /// iOS 17 and later with Vision's foreground mask; on Android only in a
+  /// build with a model bundled (PhotoPlugin.kt's `CUTOUT_MODEL_BUNDLED`, off
+  /// until the model's licence is checked, RFC 0000 PRF-5).
+  final bool cutout;
 }
 
 /// A replica's photo for the arsenal (decision PRF-6): taken with the
@@ -233,6 +243,12 @@ abstract interface class PhotoSource {
 
   /// A photo from the gallery; null when the person cancels.
   Future<Uint8List?> pick({required int maxSide});
+
+  /// [photo] (a JPEG) with its background cut out, as a PNG with a
+  /// transparent background drawn at most [maxSide] pixels on its long side;
+  /// null when the phone cannot ([PhotoSources.cutout]) or finds no person or
+  /// object in it. Done on the phone: nothing leaves it (RFC 0000 PRF-5).
+  Future<Uint8List?> cutout(Uint8List photo, {required int maxSide});
 }
 
 /// The field's Wi-Fi for a phone that is the field controller (slice S6 of

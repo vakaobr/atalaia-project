@@ -276,7 +276,20 @@ class ChannelPhotoSource implements PhotoSource {
     return PhotoSources(
       camera: m['camera'] == true,
       gallery: m['gallery'] == true,
+      cutout: m['cutout'] == true,
     );
+  }
+
+  @override
+  Future<Uint8List?> cutout(Uint8List photo, {required int maxSide}) async {
+    try {
+      return await _call<Uint8List?>(_ch, 'cutout', null, {
+        'bytes': photo,
+        'max_side': maxSide,
+      });
+    } on PlatformException {
+      return null;
+    }
   }
 
   @override
