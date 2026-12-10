@@ -271,8 +271,9 @@ This is the part to read most carefully.
   game's own events that name you or your team as the controller sent them,
   and a timer. It stays in the app's private folder (section 9). The
   controller never receives the entries you tap. If you upload a session to
-  your account (a button, never by itself), it is kept in your account as
-  said in section 7.
+  your account (by the button, or by itself if you switch on "Upload my
+  games automatically": off by default, and it never sends your track), it
+  is kept in your account as said in section 7.
 - **Bluetooth beacons.** The app listens only for the field's own beacons
   (registered by the field) and sends only which one is strongest. Android
   asks you for the Bluetooth and location permissions for it. Without them,

@@ -170,6 +170,11 @@ final class AppSettings {
   /// days: 0 keeps them until the player deletes them (the default).
   int sessionKeepDays = 0;
 
+  /// Whether a finished game's session is queued for upload to the player's
+  /// account by itself (RFC 0000 increment 10, PRF-16): **off by default**.
+  /// It never covers the track, which has its own button.
+  bool autoUploadSessions = false;
+
   /// The player's own bleed-out time for the deploy screen's timer, in
   /// seconds (1-1800; RFC player profile, PRF-11): used when neither the
   /// game's mode nor the field's house rules give one, and labelled as the
@@ -263,6 +268,7 @@ final class AppSettings {
     'notice_seen': noticeSeen,
     'share_position': sharePosition,
     'session_keep_days': sessionKeepDays,
+    'auto_upload_sessions': autoUploadSessions,
     'timer_bleed_out_s': timerBleedOutS,
     'controller_bleed_out_s': controllerBleedOutS,
     'firmware_keys': firmwareKeys,
@@ -310,6 +316,7 @@ final class AppSettings {
               const [0, 30, 90, 365].contains(j['session_keep_days'])
           ? j['session_keep_days']! as int
           : 0
+      ..autoUploadSessions = j['auto_upload_sessions'] == true
       ..timerBleedOutS =
           j['timer_bleed_out_s'] is int &&
               (j['timer_bleed_out_s']! as int) >= 1 &&

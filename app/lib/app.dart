@@ -39,6 +39,7 @@ import 'site/site_auth.dart';
 import 'site/site_client.dart';
 import 'site/site_link.dart';
 import 'site/session_history.dart';
+import 'site/session_upload.dart';
 import 'site/site_screens.dart';
 import 'storage/app_store.dart';
 import 'ui/home_screen.dart';
@@ -90,6 +91,7 @@ class AppServices {
     this.picker,
     this.photos,
     this.wifi,
+    bool uploadRetryTimer = true,
     ControllerLauncher? controllerLauncher,
     ControllerAssetsLoader? controllerAssets,
     String? controllerDir,
@@ -110,6 +112,12 @@ class AppServices {
        sessions = SessionStore(store),
        sites = SiteSessions(store, siteHttp ?? IoSiteHttp.new),
        tickets = TicketStore(store) {
+    uploads = SessionUploads(
+      store,
+      sessions,
+      sites,
+      retryTimer: uploadRetryTimer,
+    );
     this.fieldHttp = fieldHttp ?? ((f) => IoFieldHttp(f, routes: this.routes));
     trust = FieldTrust(store, fetch: caFetch, routes: this.routes);
     // The winning address of a field is kept in its pinned record (check-R3).
@@ -178,6 +186,10 @@ class AppServices {
 
   /// The player's game sessions, kept on the phone (lib/session/).
   final SessionStore sessions;
+
+  /// The queue that uploads a session, and only by the player's choice its
+  /// track, to the player's account on a site server (lib/site/session_upload.dart).
+  late final SessionUploads uploads;
 
   /// The phone's location, for position reports (null: not available).
   final LocationService? location;
@@ -310,6 +322,7 @@ class _AtalaiaAppState extends State<AtalaiaApp> {
   @override
   void initState() {
     super.initState();
+    unawaited(widget.services.uploads.load()); // queued uploads go on
     final links = widget.services.links;
     if (links != null) {
       _links = links.links.listen(_open);

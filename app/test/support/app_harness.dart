@@ -132,6 +132,8 @@ class Harness {
     location: location,
     beacons: beacons,
     wifi: wifi,
+    uploadRetryTimer:
+        false, // a pending timer would end every test that queues an upload
     controllerLauncher: controllerLauncher ?? _fakeLaunch,
     controllerAssets:
         controllerAssets ??

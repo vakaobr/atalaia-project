@@ -45,6 +45,7 @@ What holds personal data now (plan phases 10-12):
 | ``firmware_releases`` (plan phase 19) | (the server's catalogue: no person in it; who added a release is ``added_by``, unlinked at erasure) | ``added_by`` cleared | (kept: withdrawn releases stay, marked) |
 | the remote GM's audit rows (plan phase 19: ``remote_gm_command``, ``remote_gm_denied``) | in the audit log as every other action | as every other audit row: kept without the person's addresses | 36 months, as the audit log |
 | ``player_profiles``, ``profile_photos`` (RFC 0000 increment 9, PRO-*) | the call sign, the kudos and leaderboard switches, the achievements the person hides and whether staff cleared a call sign (``player_profile.json``); the photo's details in it, and the image itself in the ZIP (``player_profile_photo.png``, ``.jpg`` or ``.webp``) | deleted | (with the account: the rows cascade) |
+| ``personal_sessions``, ``personal_session_tracks`` (RFC 0000 increment 10, UPL-*) | the game sessions the person uploaded to their account, with their entries (``personal_sessions.json``) and, only if they uploaded it by their own action, the track (``personal_sessions/<id>.gpx`` for the GPS points and ``<id>.track.json`` for every point, beacons included). Staff pages never show them; the field's data export holds them | deleted | the field's personal retention after the session ended (365 days by default, ``field_profile_settings``); the track with its session; the account's own deletion at any time |
 | ``atak_certs`` (Phase 4 follow-up FU5) | the ATAK certificates the person holds: device, field, dates, whether positions, last connection (``atak_certificates.json``; never a key) | revoked (``erasure``), the device's name replaced and the account unlinked (holder, issuer, revoker) | 30 days after the certificate expired |
 | ``preview_feedback`` (decisions PV-*; only a preview server writes it) | (no account, no address: what a visitor typed, which no one can be matched to; the administrators answer a request to see or delete one by hand: ``DELETE /api/v1/admin/feedback/{id}``) | | the optional contact after 90 days, the row after 12 months |
 | ``atak_cas`` and the relay's audit rows (FU5: ``atak_cert_issued``, ``atak_cert_revoked``, ``atak_connect`` with the device's address, ``atak_refused``) | (a CA is the field's: no person in it) / in the audit log | / as every other audit row, and their details as the certificate's row (FU5-18): the person's devices' names replaced, the account's id taken out of ``holder_id`` and ``issued_by`` | / 36 months, as the audit log |
@@ -122,6 +123,7 @@ from .models import (WALKIN_SOURCE, ROLE_BY_ID, AuditLog, Base, ChronoCopyRevoca
                      FieldPlayerId, FirmwareRelease, Game, GameRegistration, MarshalKey, NoticeRecord, PlayerIdClaim, RegistrationReplica, Replica,
                      ScheduledGame, User, UserFieldRole, UserGameRole, UserSession, OidcLogin, Passkey, UserIdentity)
 from .services import branding, history
+from .services import personal_sessions as sessions_svc
 from .services import profile as profile_svc
 from .profile_models import PlayerProfile, ProfilePhoto
 
@@ -324,6 +326,7 @@ async def collect(db: AsyncSession, user: User, current_session: Optional[uuid.U
                           "created_at": _iso(r.created_at), "decided_at": _iso(r.decided_at)} for r, slug in reports],
         "game_history": await history.player_history(db, user.id),
         "player_profile": await profile_svc.profile_json(db, user.id),
+        "personal_sessions": await sessions_svc.collect(db, user.id),
         "atak_certificates": [{"id": str(c.id), "field_id": str(c.field_id), "field": name,
                                "device_name": c.device_name, "positions": c.positions, "issued_at": _iso(c.issued_at),
                                "not_after": _iso(c.not_after), "revoked_at": _iso(c.revoked_at),
@@ -415,6 +418,14 @@ player_profile.json Your player profile: call sign, whether kudos and leaderboar
                     photo's details. The photo itself is player_profile_photo.<png|jpg|webp>.
                     O seu perfil de jogador: indicativo, interruptores e detalhes da fotografia
                     (a fotografia é o ficheiro player_profile_photo.<png|jpg|webp>).
+personal_sessions.json
+                    The game sessions you uploaded to your account (your own entries and the
+                    ones the phone saw) and whether you also uploaded a track. The tracks are
+                    personal_sessions/<id>.gpx (GPS points) and personal_sessions/<id>.track.json
+                    (every point, with beacons indoors). Kept until you delete them, at most the
+                    field's personal retention (365 days by default).
+                    As sessoes de jogo que enviou para a sua conta e se enviou o trajeto; os
+                    trajetos estao em personal_sessions/<id>.gpx e <id>.track.json.
 atak_certificates.json
                     The ATAK certificates issued to you for a field's remote ATAK relay: the
                     device's name, when issued, when they expire or were revoked, whether
@@ -430,9 +441,11 @@ are listed in player_ids.json. Positions never reach the site server.
 PHOTO_EXTENSIONS = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 
 
-def export_zip(data: dict[str, Any], photo: Optional[tuple[str, bytes]] = None) -> bytes:
+def export_zip(data: dict[str, Any], photo: Optional[tuple[str, bytes]] = None,
+               tracks: Optional[list[tuple[str, list[dict[str, Any]]]]] = None) -> bytes:
     """The portable copy (GDPR Art. 20): a ZIP of JSON files and a README.txt; ``photo`` is the profile photo's
-    ``(content type, bytes)``, added as ``player_profile_photo.<ext>``."""
+    ``(content type, bytes)``, added as ``player_profile_photo.<ext>``; ``tracks`` the uploaded tracks as
+    ``(session id, points)``, each added as ``personal_sessions/<id>.gpx`` and ``<id>.track.json``."""
     files = {
         "profile.json": data["user"], "identities.json": data["identities"], "passkeys.json": data["passkeys"],
         "field_roles.json": data["field_roles"], "sessions.json": data["sessions"],
@@ -444,11 +457,16 @@ def export_zip(data: dict[str, Any], photo: Optional[tuple[str, bytes]] = None) 
         "scheduled_games.json": data["scheduled_games"], "clubs.json": data["clubs"],
         "club_reports.json": data["club_reports"], "game_history.json": data["game_history"],
         "atak_certificates.json": data["atak_certificates"], "player_profile.json": data["player_profile"],
+        "personal_sessions.json": data["personal_sessions"],
     }
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for name, content in files.items():
             zf.writestr(f"export/{name}", json.dumps(content, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
+        for session_id, points in tracks or ():
+            zf.writestr(f"export/personal_sessions/{session_id}.gpx", sessions_svc.gpx(session_id, points))
+            zf.writestr(f"export/personal_sessions/{session_id}.track.json",
+                        json.dumps(points, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
         if photo is not None:
             zf.writestr(f"export/player_profile_photo.{PHOTO_EXTENSIONS[photo[0]]}", photo[1])
         zf.writestr("export/README.txt", README.format(format=FORMAT, generated_at=data["generated_at"],
@@ -481,6 +499,8 @@ async def erase(db: AsyncSession, user_id: uuid.UUID, reason: str = "user_reques
     # The player's profile (RFC 0000 increment 9): the call sign, the switches and the photo are deleted, so the
     # call sign is free again.
     await db.execute(delete(ProfilePhoto).where(ProfilePhoto.user_id == user_id))
+    # The sessions and tracks the person uploaded (RFC 0000 increment 10): deleted, tracks first.
+    await sessions_svc.erase(db, user_id)
     await db.execute(delete(PlayerProfile).where(PlayerProfile.user_id == user_id))
     await db.execute(delete(UserGameRole).where(UserGameRole.user_id == user_id))
     # The chrono registry (ADR-P4-8 as amended): signed records stay as they are; the person's replicas
@@ -596,6 +616,8 @@ async def purge(db: AsyncSession, now: Optional[datetime] = None, dry_run: bool 
               "audit_addresses": addresses.rowcount or 0, "games": games.rowcount or 0,
               "game_results": results, "game_results_expired": results_gone.rowcount or 0}
     counts.update(await _purge_chrono(db, now))
+    # Uploaded sessions and their tracks: the field's personal retention after the session ended (RFC 0000).
+    counts["personal_sessions"] = await sessions_svc.purge(db, now)
     await hub_share.sync_all(db)  # a hosted hub's copies follow what the purge removed (SVX-2)
     await history_share.sync_field(db, now)  # and its shared game history (HUBH-*): gone at the field, gone there
     # The schedule (plan phase 15): a scheduled game is game history once it has ended.

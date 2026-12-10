@@ -10,7 +10,8 @@ answer). Caddy has its own ``request_body max_size`` in front (``CADDY_MAX``, ab
 
 Limits: ``DEFAULT_LIMIT`` (1 MiB plus a margin for the JSON around the biggest legitimate body, a sync batch of
 ``sync_format.MAX_BODY`` = 1 MiB) everywhere; ``UPLOAD_LIMIT`` on the routes that take a file: a field's and a club's
-images (the wallpaper is 4 MiB), a team's crest and the registration import (the handler keeps its own, finer limit).
+images (the wallpaper is 4 MiB), a team's crest and the registration import (the handler keeps its own, finer limit);
+``TRACK_LIMIT`` (2 MiB) on a player's uploaded track, ``PUT /api/v1/me/sessions/{id}/track``.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from typing import Any
 
 DEFAULT_LIMIT = 1024 * 1024 + 64 * 1024
 UPLOAD_LIMIT = 4 * 1024 * 1024 + 64 * 1024   # the largest image (wallpaper) plus a margin
+TRACK_LIMIT = 2 * 1024 * 1024 + 64 * 1024    # a player's track (RFC 0000: 2 MiB) plus a margin
 CADDY_MAX = "5MB"                            # the Caddyfiles' request_body max_size: above UPLOAD_LIMIT
 
 _UPLOAD_ROUTES = re.compile(
@@ -29,6 +31,7 @@ _UPLOAD_ROUTES = re.compile(
     r"|clubs/[^/]+/images/[^/]+"
     r"|fields/[^/]+/scheduled-games/[^/]+/registrations/import"
     r")/?$")
+_TRACK_ROUTE = re.compile(r"^/api/v1/me/sessions/[^/]+/track/?$")
 _BODY_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
@@ -36,6 +39,8 @@ def limit_for(method: str, path: str) -> int:
     """The body limit of this request: the upload routes' larger one, else the default."""
     if method in ("PUT", "POST") and _UPLOAD_ROUTES.match(path):
         return UPLOAD_LIMIT
+    if method == "PUT" and _TRACK_ROUTE.match(path):
+        return TRACK_LIMIT
     return DEFAULT_LIMIT
 
 

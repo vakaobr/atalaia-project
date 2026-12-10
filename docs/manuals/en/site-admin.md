@@ -66,6 +66,12 @@ Each account can have an optional **player profile** (`/staff/account/profile`, 
 
 The profile is in a player's personal-data access and export (`player_profile.json` and the photo file), is deleted when the account is erased and is not part of the field export (it is the person's own).
 
+### Players' uploaded games and tracks
+
+A player can upload a finished game, and by a separate action their own track, to their account (**My account** in the app's after-action view). It is the player's private diary: **no staff page and no API route shows it to staff**, and it never feeds a statistic, achievement or leaderboard. The site matches an uploaded game to the field's own synced game when the player's player id at the field appears in its events (same radio game id, start within 10 minutes), and says so to the player; otherwise it waits until the controller has synced the game.
+
+**Retention.** An uploaded game and its track are kept until the player deletes them, at most the field's **personal retention**: 365 days after the game ended unless you set another (30 to 3653). Set it with `PUT /api/v1/fields/<field>/profile-settings` (`{"personal_retention_days": 180}`; `admin`, TOTP session; `gm` may read it with `GET`); a shorter value applies at the next nightly purge, and a game already older than the value is refused at upload. Say the value in your privacy notice (the template's section 7 has the **[FIELD CHOICE]**). A player's uploads are erased with their account. They are in the player's own data access and export, and in **your field's data export** (the `personal_sessions` and `personal_session_tracks` files), as the privacy notice says: treat that export as personal data.
+
 ## The field's settings
 
 The field's `admin` opens **Settings** at `/staff/fields/<field>/settings` (the **Settings** link in the field's sections, or on `/staff/`). Each section is saved on its own, and a refused value is explained and nothing of it kept.
