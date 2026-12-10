@@ -671,9 +671,11 @@ class SettingsTests(SessionTestCase):
         admin, gm = await self.staff(field, 7), await self.staff(field, 5)
         url = f"/api/v1/fields/{field}/profile-settings"
         self.assertEqual((await self.client.get(url, headers=admin)).json(),
-                         {"field_id": str(field), "personal_retention_days": 365, "default": True})
+                         {"field_id": str(field), "personal_retention_days": 365, "kudos_enabled": True,
+                          "leaderboards_enabled": True, "default": True})
         self.assertEqual((await self.client.put(url, headers=admin, json={"personal_retention_days": 90})).json(),
-                         {"field_id": str(field), "personal_retention_days": 90, "default": False})
+                         {"field_id": str(field), "personal_retention_days": 90, "kudos_enabled": True,
+                          "leaderboards_enabled": True, "default": False})
         self.assertEqual((await self.client.get(url, headers=gm)).json()["personal_retention_days"], 90)
         self.assertEqual((await self.client.put(url, headers=gm, json={"personal_retention_days": 30})).status_code, 403)
         self.assertEqual((await self.client.put(url, headers=admin, json={"personal_retention_days": 91})).status_code, 200)

@@ -26,6 +26,9 @@
                                                        field's opt-in switch (its admin), what is shared, and the games
                                                        of every field that shares (staff of a field that shares its own);
                                                        in the navigation only on a hosted hub
+    GET /staff/fields/<field>/leaderboards             the field's event leaderboards (RFC 0000 increment 12): make one
+                                                       for a period or a scheduled game, publish, view, delete; the
+                                                       field's kudos and leaderboard switches (its admin)
     GET /staff/fields/<field>/schedule                 the field's scheduled games: create, edit, publish, cancel,
                                                        delete a draft (Phase 4 follow-up FU6)
     GET /staff/fields/<field>/schedule/<id>/registrations   who registered for a game: change a name, a team, a
@@ -104,6 +107,7 @@ from fastapi.responses import RedirectResponse, Response
 
 from .. import firmware, sync
 from ..api import fields as fields_api
+from ..kudos_models import TITLE_MAX
 from ..history_models import MAX_DELAY_S, MAX_RETENTION_DAYS, MIN_RETENTION_DAYS
 from ..services import branding as branding_svc
 from ..services import devices, registration, scheduling
@@ -173,6 +177,7 @@ class StaffPage:
                       ("chrono", f"{base}/chrono", "nav_chrono"),
                       *([("hubhistory", f"{base}/hub-history", "nav_hubhistory")] if hosted else []),
                       ("platforms", f"{base}/platforms", "nav_platforms"), ("data", f"{base}/data", "nav_data"),
+                      ("leaderboards", f"{base}/leaderboards", "nav_leaderboards"),
                       ("settings", f"{base}/settings", "nav_fsettings")]
         # Not of one field: any account's clubs, the firmware list, the server administrator's page.
         items += [("clubs", "/staff/clubs", "nav_clubs"), ("firmware", "/staff/firmware", "nav_firmware"),
@@ -308,6 +313,12 @@ async def history(field: str, request: Request) -> Response:
                                                                       max=MAX_RETENTION_DAYS)),
                        max_delay=str(MAX_DELAY_S), min_retention=str(MIN_RETENTION_DAYS),
                        max_retention=str(MAX_RETENTION_DAYS))
+
+
+@router.api_route("/staff/fields/{field}/leaderboards", methods=GET_HEAD)
+async def leaderboards(field: str, request: Request) -> Response:
+    """The field's event leaderboards (RFC 0000 increment 12): make, publish, view and delete them."""
+    return _field_page(request, field, "leaderboards", "leaderboards", "lb_title", lb_title_max=str(TITLE_MAX))
 
 
 @router.api_route("/staff/fields/{field}/hub-history", methods=GET_HEAD)

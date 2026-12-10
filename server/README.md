@@ -320,6 +320,30 @@ RFC 0000 increment 11 (decisions PRF-22, PRF-23, PRF-25 and STS-1 to STS-16, mig
 
 The **catalogue** is code (`achievements.py`): 12 achievements with a tier and a rule over the counters (earned once and kept) or over one game (*never respawned in a game that had respawns*, withdrawn if a late event of that game takes it back), each text in pt-PT, en, de and zh-TW. In hosted mode every field's schema has its own stats; nothing crosses (`test_tenants`). Tests: `python3 tools/docker_server.py test tests.test_stats`.
 
+## Kudos, the inbox and event leaderboards
+
+RFC 0000 increment 12 (decisions PRF-24, PRF-27, PRF-28 and KUD-1 to KUD-18, migration `0036_kudos_leaderboards`, which follows `0035_player_stats`). Tables `kudos`, `notifications`, `event_leaderboards` and `event_leaderboard_rows`; all four are in `personal_data.py` (access keys `kudos`, `notifications` and `leaderboards`, ZIP files `kudos.json`, `notifications.json` and `leaderboards.json`, erased with the account, purged) and in the account merge. The field export has the boards and their rows as datasets and lists `kudos` and `notifications` under `SKIPPED`.
+
+**Kudos** (`services/kudos.py`). From an account that played a game to another that did (both hold a `field_player_ids` id named by one of the game's events), once per giver, receiver and game, no text, only once the game has ended and at most 7 days after (`410 kudos_window_closed`). The giver needs a call sign and giving on; the receiver a call sign and receiving on; the field may switch kudos off (`field_profile_settings.kudos_enabled`, `404 kudos_disabled`). **A player without an account, an account without a call sign, one that turned kudos off and a game the caller did not play all answer `403 not_in_game`**: the candidates list names accounts only, never a player id. Kudos are kept 365 days (the game they refer to may go sooner; `game` is then null). The first kudos an account receives earns the achievement `first_kudos`.
+
+**The inbox** (`services/notifications.py`): kinds `kudos_received`, `achievement_earned`, `leaderboard_published`; the payload holds ids only and the names (the giver's current call sign, the achievement's name in `?lang=`, the board's title) are looked up when it is read; 90 days. The app reads it when it opens and every 15 minutes while it is open and shows a local notification: **there is no push** (no FCM, no APNs).
+
+**Event leaderboards** (`services/leaderboards.py`). A board has a title, a period of at most 366 days (or a scheduled game's), one to four metrics (the 13 stats counters and `kudos_received`) and is a draft until staff publish it; `public` also puts it at `GET /api/v1/public/leaderboards/{id}` with call signs and numbers only. **The numbers come only from `player_stat_games`** (the ledger of recorded, ended games) and from `kudos`; only accounts that **opted in** (`leaderboard_opt_in`, off by default) and show a call sign get a row, so a player without an account never appears and nothing self-reported is ever read (`tests/test_leaderboards.py`). `hidden_count` says how many other accounts played in the period. Rows are rewritten when a game of the field in the period is counted again, a kudos arrives, the board changes or the player changes the opt-in or the call sign; **withdrawing the opt-in, clearing the call sign or erasing the account removes the rows at once, frozen boards too**. At the history purge, before the games go, a board with a game about to be purged is **frozen** (rows recomputed, ranks stored, `frozen_at`, never recomputed, metrics and period locked) and kept 365 days after.
+
+| Method | Path | Answer |
+| --- | --- | --- |
+| GET | `/api/v1/games/{game}/kudos-candidates` | `{game, open, window_ends_at, can_give, candidates: [{user_id, call_sign, given}]}`; 403 `not_in_game`, 404 `kudos_disabled` |
+| POST | `/api/v1/games/{game}/kudos/{user}` | 201 `{id, receiver, call_sign, created_at}`; 403 `not_in_game`, `kudos_give_off`, `call_sign_required`; 409 `kudos_given`, `game_not_ended`; 410 `kudos_window_closed`; 422 `kudos_self` |
+| GET | `/api/v1/me/kudos` | `{received: [{id, from_call_sign, game, created_at, seen}], given: [...]}` |
+| GET | `/api/v1/me/notifications?lang=&limit=` | `{unread, notifications: [{id, kind, payload, created_at, read_at, text}]}` |
+| POST | `/api/v1/me/notifications/read` | `{ids?}` (none: all) gives `{unread}` |
+| GET, POST | `/api/v1/fields/{field}/leaderboards` | the field's published boards (staff: drafts too) and `enabled`; staff (`admin`, `gm`) make one: `{title, metrics, starts_at, ends_at \| scheduled_game_id, public?, publish?}` |
+| GET, PATCH, DELETE | `/api/v1/leaderboards/{id}` | the board with `rows: [{rank, call_sign, values, you}]`, `hidden_count`, `frozen`; staff change title, public, published and, while live, metrics and period (409 `board_frozen`) |
+| GET | `/api/v1/public/leaderboards/{id}` | a public, published board without a login: `{rank, call_sign, values}` per row, never a user id or a photo |
+| PUT | `/api/v1/fields/{field}/profile-settings` | now also `kudos_enabled` and `leaderboards_enabled` (`admin`) |
+
+The staff page `/staff/fields/<field>/leaderboards` (four languages) makes, publishes, shows and deletes boards and has the field's two switches. In hosted mode every field's schema has its own kudos, inbox and boards; nothing crosses (`test_tenants`). Tests: `python3 tools/docker_server.py test tests.test_kudos tests.test_leaderboards tests.test_leaderboards_page`.
+
 ## Accounts, sessions and roles
 
 ADR-P4-2, with decisions S11-1 to S11-15:

@@ -15,8 +15,10 @@ Two kinds:
 - ``game``: one game's contribution is enough (``played_without_respawn``). Earned in that game; if a late event of that
   very game takes it back (a respawn that arrives after the game ended), the achievement is withdrawn with the recount.
 
-Not built (the RFC lists them): "chrono passed at 3 fields" (the counters keep no field, STS-6) and "first kudos
-received" (kudos are increment 12).
+Third kind (increment 12): ``kudos`` ("first kudos received"), earned by ``services/kudos.py`` when another account
+gives kudos, never by the counters; it is kept until the account is erased like the others.
+
+Not built (the RFC lists it): "chrono passed at 3 fields" (the counters keep no field, STS-6).
 """
 
 from __future__ import annotations
@@ -34,7 +36,7 @@ HOUR_MS = 3_600_000
 class Achievement:
     id: str
     tier: str
-    kind: str                       # "stat" or "game"
+    kind: str                       # "stat", "game" or "kudos"
     stat: Optional[str] = None      # the counter, for a "stat" rule
     need: int = 0                   # the value it must reach
     texts: Mapping[str, tuple[str, str]] = None  # type: ignore[assignment]  # language -> (name, description)
@@ -43,6 +45,8 @@ class Achievement:
         """Whether the rule holds for the lifetime ``stats`` or, for a game rule, that game's ``contribution``."""
         if self.kind == "stat":
             return int(stats.get(self.stat or "", 0)) >= self.need
+        if self.kind == "kudos":
+            return False  # earned when kudos arrive (services/kudos.py), not by a counter
         return game is not None and played_without_respawn(game)
 
     def progress(self, stats: Mapping[str, Any]) -> Optional[dict[str, Any]]:
@@ -122,6 +126,11 @@ CATALOGUE: tuple[Achievement, ...] = (
           en=("Ten hours in the field", "Ten hours of finished games."),
           de=("Zehn Stunden im Spiel", "Zehn Stunden beendeter Spiele."),
           zh_tw=("十小時", "累計十小時已結束的遊戲時間。")),
+    Achievement("first_kudos", "bronze", "kudos", texts={
+        "pt": ("Primeiros kudos", "Kudos recebidos de alguém que jogou o mesmo jogo."),
+        "en": ("First kudos", "Kudos received from someone who played the same game."),
+        "de": ("Erste Kudos", "Kudos von jemandem erhalten, der dasselbe Spiel gespielt hat."),
+        "zh-tw": ("第一個讚", "收到同一場遊戲中另一位玩家給的讚。")}),
 )
 
 BY_ID = {a.id: a for a in CATALOGUE}

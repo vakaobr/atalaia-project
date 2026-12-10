@@ -12,6 +12,8 @@
 /// * **Upload my track** is a separate button, shown only when the session has
 ///   a track and enabled only once the session is on the account. It asks
 ///   first, and it is the only way a track leaves the phone for the account.
+/// * **Give kudos** (once the session is on the account) opens the kudos
+///   screen for the players of the same recorded game (increment 12).
 /// * **Remove from my account** deletes the site's copy; the phone's stays.
 ///
 /// Nothing here talks to a controller.
@@ -25,6 +27,7 @@ import '../app.dart';
 import '../l10n/strings.dart';
 import '../session/session_model.dart';
 import '../ui/widgets.dart';
+import 'kudos_screen.dart';
 import 'session_upload.dart';
 import 'site_client.dart';
 import 'site_screens.dart' show siteMoment;
@@ -197,6 +200,20 @@ class _UploadSectionState extends State<UploadSection> {
                     icon: const Icon(Icons.cloud_off_outlined),
                     label: Text(s.t('upload.remove')),
                     onPressed: () => _remove(trackOnly: false),
+                  ),
+                if (st.session == UploadPhase.uploaded)
+                  FilledButton.tonalIcon(
+                    key: const Key('aar-kudos'),
+                    icon: const Icon(Icons.thumb_up_outlined),
+                    label: Text(s.t('kudos.open')),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => KudosScreen(
+                          uploads: _uploads,
+                          sessionId: session.id,
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),

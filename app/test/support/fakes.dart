@@ -12,7 +12,34 @@ import 'dart:typed_data';
 import 'package:atalaia_app/controller/controller_host.dart';
 import 'package:atalaia_app/controller/controller_isolate.dart';
 import 'package:atalaia_app/core/node_types.dart';
+import 'package:atalaia_app/platform/local_notifications.dart';
 import 'package:atalaia_app/platform/services.dart';
+
+/// The phone's local notifications (lib/platform/local_notifications.dart):
+/// what was shown, and whether the person allows them.
+class FakeLocalNotifications implements LocalNotifications {
+  FakeLocalNotifications({this.allowed = true});
+  bool allowed;
+  int permissionAsked = 0;
+  final shown = <({int id, String title, String text})>[];
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionAsked++;
+    return allowed;
+  }
+
+  @override
+  Future<bool> show({
+    required int id,
+    required String title,
+    required String text,
+  }) async {
+    if (!allowed) return false;
+    shown.add((id: id, title: title, text: text));
+    return true;
+  }
+}
 
 class FakeDevice implements DeviceServices {
   FakeDevice({

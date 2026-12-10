@@ -3351,3 +3351,11 @@ for _lang, _texts in _PROFILE.items():
     _clash = set(STRINGS[_lang]) & set(_texts)
     assert not _clash, sorted(_clash)
     STRINGS[_lang].update(_texts)
+
+# RFC 0000 increment 12: the field's event leaderboard page (``/staff/fields/<field>/leaderboards``); every key is new.
+from .staff_i18n_leaderboards import STAFF as _LEADERBOARDS  # noqa: E402
+
+for _lang, _texts in _LEADERBOARDS.items():
+    _clash = set(STRINGS[_lang]) & set(_texts)
+    assert not _clash, sorted(_clash)
+    STRINGS[_lang].update(_texts)

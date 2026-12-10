@@ -1132,3 +1132,5 @@ from . import preview_models  # noqa: E402,F401
 from . import profile_models  # noqa: E402,F401
 # The player's lifetime stats and achievements (increment 11 of RFC 0000, migration 0035_player_stats).
 from . import stats_models  # noqa: E402,F401
+# Kudos, the notification inbox and event leaderboards (increment 12 of RFC 0000, migration 0036_kudos_leaderboards).
+from . import kudos_models  # noqa: E402,F401

@@ -47,6 +47,7 @@ What holds personal data now (plan phases 10-12):
 | ``player_profiles``, ``profile_photos`` (RFC 0000 increment 9, PRO-*) | the call sign, the kudos and leaderboard switches, the achievements the person hides and whether staff cleared a call sign (``player_profile.json``); the photo's details in it, and the image itself in the ZIP (``player_profile_photo.png``, ``.jpg`` or ``.webp``) | deleted | (with the account: the rows cascade) |
 | ``personal_sessions``, ``personal_session_tracks`` (RFC 0000 increment 10, UPL-*) | the game sessions the person uploaded to their account, with their entries (``personal_sessions.json``) and, only if they uploaded it by their own action, the track (``personal_sessions/<id>.gpx`` for the GPS points and ``<id>.track.json`` for every point, beacons included). Staff pages never show them; the field's data export holds them | deleted | the field's personal retention after the session ended (365 days by default, ``field_profile_settings``); the track with its session; the account's own deletion at any time |
 | ``player_stats``, ``player_stat_games``, ``player_achievements`` (RFC 0000 increment 11, STS-*) | the lifetime counters, the per-game contributions still held and the achievements earned (``stats.json``, ``achievements.json``); counted from ended games' synced events only, never from what the person noted down | deleted | the counters and achievements until the account is erased or the person resets the counters (no event and no game id in them, so beyond the 90-day history); a per-game contribution with its game at the history retention |
+| ``kudos``, ``notifications``, ``event_leaderboard_rows`` (RFC 0000 increment 12, KUD-*) | the kudos given and received with the other side's call sign (``kudos.json``), the inbox (``notifications.json``: ids only) and the account's rows on event leaderboards, only if the person opted in (``leaderboards.json``) | deleted (both directions for kudos); a board's rows leave at once when the person withdraws the opt-in or clears the call sign | kudos 365 days, the inbox 90 days, a leaderboard 365 days after it was frozen (a board freezes when the history purge removes one of its games) |
 | ``atak_certs`` (Phase 4 follow-up FU5) | the ATAK certificates the person holds: device, field, dates, whether positions, last connection (``atak_certificates.json``; never a key) | revoked (``erasure``), the device's name replaced and the account unlinked (holder, issuer, revoker) | 30 days after the certificate expired |
 | ``preview_feedback`` (decisions PV-*; only a preview server writes it) | (no account, no address: what a visitor typed, which no one can be matched to; the administrators answer a request to see or delete one by hand: ``DELETE /api/v1/admin/feedback/{id}``) | | the optional contact after 90 days, the row after 12 months |
 | ``atak_cas`` and the relay's audit rows (FU5: ``atak_cert_issued``, ``atak_cert_revoked``, ``atak_connect`` with the device's address, ``atak_refused``) | (a CA is the field's: no person in it) / in the audit log | / as every other audit row, and their details as the certificate's row (FU5-18): the person's devices' names replaced, the account's id taken out of ``holder_id`` and ``issued_by`` | / 36 months, as the audit log |
@@ -126,6 +127,8 @@ from .models import (WALKIN_SOURCE, ROLE_BY_ID, AuditLog, Base, ChronoCopyRevoca
 from .services import branding, history
 from .services import personal_sessions as sessions_svc
 from .services import profile as profile_svc
+from .services import kudos as kudos_svc
+from .services import leaderboards as leaderboards_svc
 from .services import stats as stats_svc
 from .profile_models import PlayerProfile, ProfilePhoto
 from .stats_models import PlayerAchievement, PlayerStatGame, PlayerStats
@@ -331,6 +334,8 @@ async def collect(db: AsyncSession, user: User, current_session: Optional[uuid.U
         "player_profile": await profile_svc.profile_json(db, user.id),
         "personal_sessions": await sessions_svc.collect(db, user.id),
         **{f"player_{k}": v for k, v in (await stats_svc.export_json(db, user.id)).items()},
+        **(await kudos_svc.export_json(db, user.id)),
+        "leaderboards": await leaderboards_svc.my_rows_json(db, user.id),
         "atak_certificates": [{"id": str(c.id), "field_id": str(c.field_id), "field": name,
                                "device_name": c.device_name, "positions": c.positions, "issued_at": _iso(c.issued_at),
                                "not_after": _iso(c.not_after), "revoked_at": _iso(c.revoked_at),
@@ -439,6 +444,15 @@ stats.json          Your lifetime stats (games, results, time played, respawns, 
                     contribuição de cada jogo ainda guardado.
 achievements.json   The achievements you earned, with when and in which game.
                     As conquistas obtidas, com a data e o jogo.
+kudos.json          The kudos you gave and received (with the other player's call sign) for games
+                    you both played. Kept 365 days.
+                    Os kudos que deu e recebeu, com o indicativo da outra pessoa.
+notifications.json  Your inbox: kudos received, achievements earned, leaderboards published
+                    (ids only; kept 90 days; there is no push to your phone).
+                    A sua caixa de entrada (apenas identificadores; 90 dias).
+leaderboards.json   Your rows on event leaderboards, only if you chose to appear there. They
+                    leave at once when you withdraw that choice.
+                    As suas linhas nas classificações, só se escolheu aparecer.
 atak_certificates.json
                     The ATAK certificates issued to you for a field's remote ATAK relay: the
                     device's name, when issued, when they expire or were revoked, whether
@@ -472,6 +486,8 @@ def export_zip(data: dict[str, Any], photo: Optional[tuple[str, bytes]] = None,
         "atak_certificates.json": data["atak_certificates"], "player_profile.json": data["player_profile"],
         "personal_sessions.json": data["personal_sessions"],
         "stats.json": data["player_stats"], "achievements.json": data["player_achievements"],
+        "kudos.json": data["kudos"], "notifications.json": data["notifications"],
+        "leaderboards.json": data["leaderboards"],
     }
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -520,6 +536,9 @@ async def erase(db: AsyncSession, user_id: uuid.UUID, reason: str = "user_reques
     await db.execute(delete(PlayerStatGame).where(PlayerStatGame.user_id == user_id))
     await db.execute(delete(PlayerAchievement).where(PlayerAchievement.user_id == user_id))
     await db.execute(delete(PlayerStats).where(PlayerStats.user_id == user_id))
+    # Kudos in both directions, the inbox and the rows on event leaderboards (RFC 0000 increment 12).
+    await kudos_svc.erase(db, user_id)
+    await leaderboards_svc.remove_rows(db, user_id)
     await db.execute(delete(UserGameRole).where(UserGameRole.user_id == user_id))
     # The chrono registry (ADR-P4-8 as amended): signed records stay as they are; the person's replicas
     # lose what describes them; marshal keys stay for the records they signed, unlinked; then the links
@@ -628,6 +647,8 @@ async def purge(db: AsyncSession, now: Optional[datetime] = None, dry_run: bool 
     # Maintainer decision 2026-10-30: what has a player id goes at 90 days; the team results (no player id, no member
     # list) are written down first and kept 365 days after the game ended.
     results = await _snapshot_results(db, now)
+    # An event leaderboard with a game about to go is frozen first (rows and ranks kept), then the games are deleted.
+    boards_frozen = await leaderboards_svc.freeze_before_purge(db, now)
     games = await db.execute(delete(Game).where(history.past_retention(now)))
     results_gone = await db.execute(delete(GameResult).where(GameResult.ended_at < now - RESULTS_RETENTION))
     counts = {"sessions": sessions.rowcount or 0, "audit_log": audit.rowcount or 0,
@@ -636,6 +657,9 @@ async def purge(db: AsyncSession, now: Optional[datetime] = None, dry_run: bool 
     counts.update(await _purge_chrono(db, now))
     # Uploaded sessions and their tracks: the field's personal retention after the session ended (RFC 0000).
     counts["personal_sessions"] = await sessions_svc.purge(db, now)
+    counts["leaderboards_frozen"] = boards_frozen
+    counts["leaderboards"] = await leaderboards_svc.purge(db, now)
+    counts.update(await kudos_svc.purge(db, now))  # kudos after 365 days, the inbox after 90
     await hub_share.sync_all(db)  # a hosted hub's copies follow what the purge removed (SVX-2)
     await history_share.sync_field(db, now)  # and its shared game history (HUBH-*): gone at the field, gone there
     # The schedule (plan phase 15): a scheduled game is game history once it has ended.

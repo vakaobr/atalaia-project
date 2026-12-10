@@ -1,0 +1,54 @@
+<!-- SPDX-FileCopyrightText: 2026 The Atalaia contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<h1>$lb_title</h1>
+<p>$lb_intro</p>
+<p id="lb-disabled" class="status" role="status" hidden>$lb_disabled</p>
+<div class="table-wrap">
+<table id="boards" class="data" hidden>
+<thead><tr><th scope="col">$lb_name</th><th scope="col">$lb_period</th><th scope="col">$lb_metrics</th><th scope="col">$lb_state</th><th scope="col"><span class="visually-hidden">$lb_actions</span></th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p id="boards-none" hidden>$lb_none</p>
+<section id="lb-detail" aria-labelledby="lb-detail-title" hidden>
+<h2 id="lb-detail-title"></h2>
+<p id="lb-detail-note"></p>
+<div class="table-wrap">
+<table id="lb-rows" class="data" hidden>
+<thead><tr id="lb-rows-head"></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p id="lb-rows-none" hidden>$lb_rows_none</p>
+</section>
+<section aria-labelledby="lb-form-title">
+<h2 id="lb-form-title">$lb_new</h2>
+<form id="lb-form" class="staff-form" method="post" novalidate>
+<fieldset disabled>
+<label for="lb-name-input">$lb_name</label>
+<input id="lb-name-input" name="title" maxlength="$lb_title_max" required>
+<label for="lb-game">$lb_game</label>
+<select id="lb-game"><option value="">$lb_game_none</option></select>
+<label for="lb-starts">$lb_starts</label>
+<input id="lb-starts" type="datetime-local">
+<label for="lb-ends">$lb_ends</label>
+<input id="lb-ends" type="datetime-local">
+<p class="hint">$lb_period_hint</p>
+<p id="lb-metric-list" class="check" role="group" aria-label="$lb_metrics"></p>
+<p class="hint">$lb_metrics_hint</p>
+<p class="check"><input type="checkbox" id="lb-public"> <label for="lb-public">$lb_public</label></p>
+<p class="check"><input type="checkbox" id="lb-publish"> <label for="lb-publish">$lb_publish_now</label></p>
+<p><button type="submit">$lb_create</button></p>
+</fieldset>
+</form>
+</section>
+<section id="lb-switches" aria-labelledby="lb-sw-title" hidden>
+<h2 id="lb-sw-title">$lb_sw_title</h2>
+<form id="lb-sw-form" class="staff-form" method="post" novalidate>
+<fieldset disabled>
+<p class="check"><input type="checkbox" id="sw-kudos"> <label for="sw-kudos">$lb_sw_kudos</label></p>
+<p class="check"><input type="checkbox" id="sw-boards"> <label for="sw-boards">$lb_sw_boards</label></p>
+<p><button type="submit">$save</button></p>
+</fieldset>
+</form>
+</section>

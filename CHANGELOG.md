@@ -14,6 +14,32 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Kudos, an inbox and event leaderboards from recorded games** (draft RFC "player profile, game session and
+  after-action", increment 12; PRF-24, PRF-27, PRF-28; KUD-1 to KUD-18; migration `0036_kudos_leaderboards`, which
+  follows `0035_player_stats`). **Kudos**: a thumbs-up, with no text, from one account to another that played the same
+  recorded game, once per giver, receiver and game, within 7 days after the game ended; the candidates list names only
+  accounts that show a call sign and accept kudos, and the server answers a player without an account, one who turned
+  kudos off and a game the caller did not play with the same 403, so a player id never reveals an account. A player can
+  turn giving and receiving off (the profile's switches), and a field can turn kudos off. An **inbox** (kudos received,
+  achievements earned, leaderboards published; ids only, kept 90 days) that the app reads when it opens and every 15
+  minutes while it is open, with a badge and a **local notification** (a small platform channel,
+  `NotificationManager` on Android and `UNUserNotificationCenter` on iOS, no new plugin and no new Android permission;
+  **no FCM or APNs push**). **Event leaderboards**: staff of a field (`admin`, `gm`) make a board for a period or a
+  scheduled game with one to four metrics (the stats counters and kudos received), publish it and can make it public
+  (call signs and numbers, never photos); the rows come only from the **recorded counts** of ended games and only for
+  accounts that **opted in** (off by default) and have a call sign; self-reported entries never reach a board (a
+  negative test). Opting out, clearing the call sign or erasing the account removes the rows at once; the history purge
+  **freezes** a board (rows and ranks kept) before it deletes the games, and a frozen board is kept 365 days. New
+  routes: `GET /games/{game}/kudos-candidates`, `POST /games/{game}/kudos/{user}`, `GET /me/kudos`,
+  `GET /me/notifications`, `POST /me/notifications/read`, `GET|POST /fields/{field}/leaderboards`,
+  `GET|PATCH|DELETE /leaderboards/{id}`, `GET /public/leaderboards/{id}`; `PUT /fields/{field}/profile-settings` takes
+  the field's kudos and leaderboard switches too. The staff pages gain **Leaderboards** (four languages); access,
+  export (`kudos.json`, `notifications.json`, `leaderboards.json`), erasure, purge, the account merge, the field export
+  and hosted isolation follow the profile's plumbing. A 13th achievement, "first kudos received". The app gains a
+  **Give kudos** button in the after-action "My account" block, the **inbox** and the **leaderboards** (four languages,
+  goldens); the privacy notice templates (en, pt) gain the rows, with the legal basis still open (PRF-43: consent for
+  leaderboards, contract for kudos). Tests: `server/tests/test_kudos.py`, `test_leaderboards.py`,
+  `test_leaderboards_page.py`, `test_tenants.py`, `app/test/site/kudos_inbox_test.dart`.
 - **Keep the field plan with the game and draw the track on it** (accepted RFC "player profile, game session and
   after-action", sections 5 and 9, answer to question 6; PLN-1 to PLN-8). The phone now keeps in the game's session the
   plan the player was shown: the levels with their map position and the map features and boundary the player's own token

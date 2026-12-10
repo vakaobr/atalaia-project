@@ -626,6 +626,70 @@ class SurfaceTests(HubCase):
         self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM player_stats")), 0)
         self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM player_stats")), 1)
 
+    async def test_kudos_inbox_and_leaderboards_never_cross_fields(self) -> None:
+        """RFC 0000 increment 12: kudos, the inbox and event leaderboards live in each field's own schema; an account of
+        the same name holding the same player id and call sign in B sees nothing of A's game, kudos or boards."""
+        pid_a, pid_b = "p-kudoaaaaaaaa", "p-kudobbbbbbbb"
+        ana, name_ana, _ = await self.user(self.ta, "ana-k")
+        bia, name_bia, _ = await self.user(self.ta, "bia-k")
+        ana_b, name_ana_b, _ = await self.user(self.tb, "ana-kb")  # an account of B with A's player id and call sign
+        for tenant, uid, pid in ((self.ta, ana, pid_a), (self.ta, bia, pid_b), (self.tb, ana_b, pid_a)):
+            await self.sql(tenant, "INSERT INTO field_player_ids (field_id, player_id, user_id) VALUES ($1, $2, $3)",
+                           tenant.field_id, pid, uid)
+        bearer = {"Authorization": f"Bearer {await self.key(self.ta, self.a)}"}
+        r = await self.a.post("/api/v1/sync/games", json=envelope(meta=META), headers=bearer)
+        self.assertEqual(r.status_code, 200, r.text)
+        events = [{"id": i, "node": 0, "seq": i, "t": i * 1000, "type": etype, "team": "red", "prio": "normal",
+                   "data": data} for i, (etype, data) in enumerate(
+                       [("player.checkin", {"player": pid_a}), ("player.checkin", {"player": pid_b}),
+                        ("game.end", {})], start=1)]
+        r = await self.a.post("/api/v1/sync/events", json=envelope(after_id=0, events=events), headers=bearer)
+        self.assertEqual(r.status_code, 200, r.text)
+        game = str((await self.sql(self.ta, "SELECT id FROM games"))[0][0])
+        tok = {n: await self.auth(self.a, n) for n in (name_ana, name_bia)}
+        token_b = await self.auth(self.b, name_ana_b)
+        for client, token, call_sign in ((self.a, tok[name_ana], "Ana"), (self.a, tok[name_bia], "Bia"),
+                                         (self.b, token_b, "Ana")):  # the same call sign in both fields is fine
+            r = await client.patch("/api/v1/me/profile", headers=token,
+                                   json={"call_sign": call_sign, "leaderboard_opt_in": True})
+            self.assertEqual(r.status_code, 200, r.text)
+        # Kudos in A: candidates and a kudos; B's account sees none of it and cannot reach A's game.
+        r = await self.a.get(f"/api/v1/games/{game}/kudos-candidates", headers=tok[name_ana])
+        self.assertEqual([c["call_sign"] for c in r.json()["candidates"]], ["Bia"])
+        r = await self.a.post(f"/api/v1/games/{game}/kudos/{bia}", headers=tok[name_ana])
+        self.assertEqual(r.status_code, 201, r.text)
+        r = await self.b.get(f"/api/v1/games/{game}/kudos-candidates", headers=token_b)
+        self.assertEqual((r.status_code, r.json()["detail"]), (403, "not_in_game"))
+        r = await self.b.post(f"/api/v1/games/{game}/kudos/{bia}", headers=token_b)
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual((await self.b.get("/api/v1/me/kudos", headers=token_b)).json(), {"received": [], "given": []})
+        self.assertEqual((await self.b.get("/api/v1/me/notifications", headers=token_b)).json()["notifications"], [])
+        for table in ("kudos", "notifications"):
+            self.assertEqual(len(await self.sql(self.tb, f"SELECT 1 FROM {table}")), 0, table)
+        self.assertGreater(len(await self.sql(self.ta, "SELECT 1 FROM notifications")), 0)
+        # A board in A: its rows are A's; B does not see the board, in the API or in the public one.
+        gm = await self.staff(self.ta, self.a, "gm")
+        r = await self.a.post(f"/api/v1/fields/{self.ta.field_id}/leaderboards", headers=gm, json={
+            "title": "Cup", "metrics": ["games_played"], "starts_at": "2026-10-13T00:00:00+00:00",
+            "ends_at": "2026-10-16T00:00:00+00:00", "public": True, "publish": True})
+        self.assertEqual(r.status_code, 201, r.text)
+        board = r.json()
+        self.assertEqual([x["call_sign"] for x in board["rows"]], ["Ana", "Bia"])
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM event_leaderboard_rows")), 2)
+        self.assertEqual(len(await self.sql(self.tb, "SELECT 1 FROM event_leaderboard_rows")), 0)
+        self.assertEqual((await self.b.get(f"/api/v1/leaderboards/{board['id']}", headers=token_b)).status_code, 404)
+        self.assertEqual((await self.b.get(f"/api/v1/public/leaderboards/{board['id']}")).status_code, 404)
+        self.assertEqual((await self.b.get(f"/api/v1/fields/{self.tb.field_id}/leaderboards", headers=token_b))
+                         .json()["boards"], [])
+        self.assertEqual((await self.a.get(f"/api/v1/public/leaderboards/{board['id']}")).status_code, 200)
+        # Opting out in B changes nothing in A (the same call sign and player id live there too).
+        await self.b.patch("/api/v1/me/profile", headers=token_b, json={"leaderboard_opt_in": False})
+        self.assertEqual(len(await self.sql(self.ta, "SELECT 1 FROM event_leaderboard_rows")), 2)
+        for tenant in (self.ta, self.tb):  # the class shares its hub: leave nothing for the next test
+            for table in ("event_leaderboards", "kudos", "notifications", "player_stats", "player_achievements",
+                          "games"):  # the game and what was counted from it: the next test syncs the same game id
+                await self.sql(tenant, f"DELETE FROM {table}")
+
     async def test_the_purge_runs_per_field(self) -> None:
         out = io.StringIO()
         counts = await cli.run_purge(self.settings(), dry_run=True, out=out)

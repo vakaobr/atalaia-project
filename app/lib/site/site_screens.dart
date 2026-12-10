@@ -35,6 +35,8 @@ import 'history_screens.dart';
 import 'hub_share.dart';
 import 'privacy_notice.dart';
 import 'privacy_screens.dart';
+import 'inbox_screen.dart';
+import 'leaderboard_screens.dart';
 import 'profile_screen.dart';
 import 'site_api.dart';
 import 'site_auth.dart';
@@ -227,6 +229,9 @@ class _SiteScreenState extends State<SiteScreen> {
         _noticeState = notice;
         _hosted = hosted;
       });
+      // The inbox badge (the app looks again by itself every 15 minutes).
+      final services = context.services;
+      if (services.inboxPolling) unawaited(services.inbox.poll());
     }
   }
 
@@ -895,6 +900,46 @@ class _SiteScreenState extends State<SiteScreen> {
           context,
           MaterialPageRoute<void>(
             builder: (_) => ClubsScreen(session: _session!),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      ListenableBuilder(
+        listenable: context.services.inbox,
+        builder: (context, _) {
+          final unread = context.services.inbox.unread;
+          return OutlinedButton.icon(
+            key: const Key('site-inbox'),
+            icon: Badge(
+              key: const Key('site-inbox-badge'),
+              isLabelVisible: unread > 0,
+              label: Text('$unread'),
+              child: const Icon(Icons.inbox_outlined),
+            ),
+            label: Text(
+              unread > 0
+                  ? '${s.t('inbox.open')} (${s.t('inbox.unread', {'n': unread})})'
+                  : s.t('inbox.open'),
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => InboxScreen(session: _session!),
+              ),
+            ),
+          );
+        },
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        key: const Key('site-leaderboards'),
+        icon: const Icon(Icons.leaderboard_outlined),
+        label: Text(s.t('board.open')),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                LeaderboardsScreen(session: _session!, fieldId: fg.field.id),
           ),
         ),
       ),

@@ -36,6 +36,8 @@ import 'session/session_model.dart' show GameSession;
 import 'session/session_store.dart';
 import 'site/site_api.dart';
 import 'site/site_auth.dart';
+import 'platform/local_notifications.dart';
+import 'site/inbox_controller.dart';
 import 'site/site_client.dart';
 import 'site/site_link.dart';
 import 'site/session_history.dart';
@@ -91,7 +93,10 @@ class AppServices {
     this.picker,
     this.photos,
     this.wifi,
+    this.notifications,
     bool uploadRetryTimer = true,
+    this.inboxPolling = true,
+    Duration inboxInterval = inboxPollInterval,
     ControllerLauncher? controllerLauncher,
     ControllerAssetsLoader? controllerAssets,
     String? controllerDir,
@@ -117,6 +122,12 @@ class AppServices {
       sessions,
       sites,
       retryTimer: uploadRetryTimer,
+    );
+    inbox = InboxController(
+      store,
+      sites,
+      notifications,
+      interval: inboxInterval,
     );
     this.fieldHttp = fieldHttp ?? ((f) => IoFieldHttp(f, routes: this.routes));
     trust = FieldTrust(store, fetch: caFetch, routes: this.routes);
@@ -153,6 +164,7 @@ class AppServices {
         picker: ChannelFilePicker(),
         photos: ChannelPhotoSource(),
         wifi: ChannelFieldWifi(),
+        notifications: ChannelLocalNotifications(device),
       );
 
   final NodeRunner runner;
@@ -190,6 +202,16 @@ class AppServices {
   /// The queue that uploads a session, and only by the player's choice its
   /// track, to the player's account on a site server (lib/site/session_upload.dart).
   late final SessionUploads uploads;
+
+  /// The site inbox: polled while the app is open, with a local notification
+  /// for what is new (lib/site/inbox_controller.dart; no push). [notifications]
+  /// is the phone's local notifications (null: none).
+  late final InboxController inbox;
+  final LocalNotifications? notifications;
+
+  /// Whether the app polls the inbox by itself (tests turn it off and call
+  /// `inbox.poll()`).
+  final bool inboxPolling;
 
   /// The phone's location, for position reports (null: not available).
   final LocationService? location;
@@ -323,6 +345,9 @@ class _AtalaiaAppState extends State<AtalaiaApp> {
   void initState() {
     super.initState();
     unawaited(widget.services.uploads.load()); // queued uploads go on
+    if (widget.services.inboxPolling) {
+      widget.services.inbox.start(() => controller.strings);
+    }
     final links = widget.services.links;
     if (links != null) {
       _links = links.links.listen(_open);
@@ -349,6 +374,7 @@ class _AtalaiaAppState extends State<AtalaiaApp> {
   @override
   void dispose() {
     unawaited(_links?.cancel());
+    widget.services.inbox.stop();
     controller.dispose();
     super.dispose();
   }

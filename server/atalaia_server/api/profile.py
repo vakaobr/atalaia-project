@@ -38,6 +38,7 @@ from ..auth import Principal, current_principal, require_field_role
 from ..db import get_session
 from ..models import User
 from ..profile_models import PlayerProfile, ProfilePhoto
+from ..services import leaderboards
 from ..services import profile as svc
 from .auth import NO_STORE, Strict
 
@@ -89,6 +90,10 @@ async def patch_profile(body: ProfileIn, request: Request, principal: Principal 
         record(db, "profile_updated", request, user_id=principal.user.id, resource="user",
                resource_id=principal.user.id, details={"changed": changed})  # which fields, never the call sign
         await db.flush()
+        if {"call_sign", "leaderboard_opt_in"} & set(changed):
+            # Withdrawing the opt-in or the call sign removes the account's rows from every board at once; opting in
+            # puts it on the live boards it played in (RFC 0000 section 6, PRF-24).
+            await leaderboards.profile_changed(db, principal.user.id)
     except svc.ProfileError as exc:
         await db.rollback()
         raise problem(exc) from None
@@ -174,6 +179,7 @@ async def clear_call_sign(field_id: uuid.UUID, user_id: uuid.UUID, request: Requ
         raise HTTPException(404, "user_not_found")
     if not await svc.clear_by_staff(db, user_id):
         raise HTTPException(404, "call_sign_not_found")
+    await leaderboards.profile_changed(db, user_id)  # a cleared call sign leaves every board at once
     record(db, "call_sign_cleared", request, user_id=principal.user.id, resource="user", resource_id=user_id,
            details={"field": str(field_id)})
     await db.commit()

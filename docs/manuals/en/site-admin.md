@@ -72,6 +72,18 @@ A player can upload a finished game, and by a separate action their own track, t
 
 **Retention.** An uploaded game and its track are kept until the player deletes them, at most the field's **personal retention**: 365 days after the game ended unless you set another (30 to 3653). Set it with `PUT /api/v1/fields/<field>/profile-settings` (`{"personal_retention_days": 180}`; `admin`, TOTP session; `gm` may read it with `GET`); a shorter value applies at the next nightly purge, and a game already older than the value is refused at upload. Say the value in your privacy notice (the template's section 7 has the **[FIELD CHOICE]**). A player's uploads are erased with their account. They are in the player's own data access and export, and in **your field's data export** (the `personal_sessions` and `personal_session_tracks` files), as the privacy notice says: treat that export as personal data.
 
+### Kudos and event leaderboards
+
+Players can give each other **kudos** (a thumbs-up, no text) for a game they both played, within 7 days after it ended, and **leaderboards** show what the field recorded. The field's `admin` switches both on or off in **Leaderboards** (`/staff/fields/<field>/leaderboards`, the section for the `admin` and the `gm`) or with `PUT /api/v1/fields/<field>/profile-settings` (`{"kudos_enabled": false, "leaderboards_enabled": true}`); both are on by default. With kudos off, the app offers none for the field's games. With leaderboards off, players see no board and the public address is a 404; staff still see theirs.
+
+**Making a board.** In **Leaderboards**, give a title, pick one to four counts (games, wins, losses, draws, time played, respawns, heals received, tags lost and recovered, VIP extractions, money collected and deposited, chrono passes, kudos received), a period of at most 366 days (or a scheduled game, whose times are used when the dates are left empty), and say whether the board is **public** and whether to **publish now**. A board is a draft, visible to staff only, until published; publishing tells the accounts on it in their inbox. **Public** puts it at `GET /api/v1/public/leaderboards/<id>` for people without an account: call signs and numbers, never a photo.
+
+**Who appears.** The numbers come only from games the controller recorded and synced, once they have ended; **nothing a player noted down on their phone is ever used**. Only accounts that **opted in** (a switch on the player's profile, off by default) and have a call sign get a row; a player without an account never appears, and the board only says how many accounts played in the period and chose not to appear. A player who withdraws the opt-in, loses the call sign (you can clear an offensive one) or erases the account disappears from every board at once. Staff see the same rows as players; there is no view of who did not opt in.
+
+**Freezing.** When the history purge deletes a game in a board's period (90 days after it ended by default), the board is **frozen** first: its rows and ranks stay, its counts and period can no longer change (the title, public and published still can), and it is deleted **365 days** after that. Delete a board yourself at any time; its rows go with it.
+
+Kudos and inbox notes are not staff data: no staff page shows them. They are in the player's own access and export and are deleted with the account.
+
 ## The field's settings
 
 The field's `admin` opens **Settings** at `/staff/fields/<field>/settings` (the **Settings** link in the field's sections, or on `/staff/`). Each section is saved on its own, and a refused value is explained and nothing of it kept.
