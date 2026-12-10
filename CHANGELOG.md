@@ -29,6 +29,28 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
   `protocol/vectors/call_sign.json`; manuals en and pt (player, site administration); the privacy notice templates list the
   profile (basis: contract, until the lawyer answers PRF-43). Tested on a computer only, not on a phone.
 
+- **After-action view and My games on the phone** (draft RFC "player profile, game session and after-action",
+  increment 6; PRF-18, AAR-1 to AAR-7). When a session ends the deploy screen becomes the **after-action**, and a
+  finished game in **My games** (the former *My sessions*) opens it later: the summary (game, field, mode, time played,
+  replica and loadout, the team result from the stream's final totals, the recorded counts of respawns, heals, tags and
+  money and, marked apart, the self-reported counts) and the **timeline** of recorded events and self-reported entries on
+  one time axis (a reconnect's repeated events keep their place, anchored on the player's own taps). A link to the
+  account's history of the game (`history_screens.dart`) shows **only when a site the phone is signed in to already has
+  the game** (same name, start within 10 minutes); otherwise it is hidden. No map (needs the track, increment 5) and no
+  heart rate yet: `AfterActionView.extraSections` and `mergeTimeline(extra:)` are where they go. Nothing is sent: the view
+  reads the session file; the history link reads what the site server already answers a player. Texts in pt-PT, en, de and
+  zh-TW; the player manuals (en, pt). Widget, merge and golden tests.
+
+- **Notice and DPIA text for tracks and game sessions on the phone** (draft RFC "player profile, game session and
+  after-action", increment 4; PRF-15 to PRF-17; TRK-1 to TRK-7). The privacy notice templates (en, pt) now say, in 2.5,
+  7 and 9, that a player can record their own track on the phone with a separate switch (off by default, asked per
+  session, cut to the field's boundary, never shared, leaving the phone only on export or upload), that the game
+  session (the player's own taps and the game's events) stays in the app's private folder with no backups, and how long
+  an uploaded session or track is kept (until the player deletes it, at most the field's personal retention, erased
+  with the account; staff pages never show it, the field's data export includes it). The DPIA templates (en, pt)
+  section 5 gain the operation and the risk "a track reveals a player's movements" with its measures. Text only: the
+  track switch itself is increment 5, and the app's sharing and check-in notices still say the controller keeps no track.
+
 ## [0.13.0](https://github.com/vakaobr/atalaia-project/compare/v0.12.0...v0.13.0) (2026-12-10)
 
 ### Features

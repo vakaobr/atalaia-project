@@ -250,7 +250,29 @@ This is the part to read most carefully.
   hears strongest**: a room, not a metre-level place) to the field
   controller. The controller keeps **only the latest position per player,
   for that game, and deletes it when the game ends**. It keeps no track of
-  where you went.
+  where you went. (Sharing your position and recording your own track, below,
+  are two separate switches.)
+- **Your own track, on your phone only.** In the app you can also switch on
+  **"Record my track on this phone"**: a separate switch, **off by default,
+  never ticked for you, asked game by game**, which works with or without
+  sharing your position. While it is on, the phone saves its own GPS points
+  (time, latitude, longitude, accuracy, altitude; or, indoors, which beacon
+  it hears strongest) into your game session on the phone, **only between
+  the start and the end of the session and only inside the field's boundary
+  when the field has one**: the way to and from the field is not recorded.
+  **The track is not shared with the controller, the field, other players or
+  staff, and it leaves your phone only when you press an export button (GPX,
+  CSV, share card) or "upload to my account"**. It is never uploaded by
+  itself, not even if you let the app upload your game sessions. You can
+  switch it off and delete the track from the session at any time.
+- **Your game session on your phone.** For each game you play, the app can
+  keep a personal session on your phone: the entries you tap yourself
+  (hit, respawned, healed) with the phone's time and the game time, the
+  game's own events that name you or your team as the controller sent them,
+  and a timer. It stays in the app's private folder (section 9). The
+  controller never receives the entries you tap. If you upload a session to
+  your account (a button, never by itself), it is kept in your account as
+  said in section 7.
 - **Bluetooth beacons.** The app listens only for the field's own beacons
   (registered by the field) and sends only which one is strongest. Android
   asks you for the Bluetooth and location permissions for it. Without them,
@@ -276,8 +298,13 @@ This is the part to read most carefully.
   share. [FIELD CHOICE: whether these are switched on.]
 - **Never:** positions never go over the field's radio (LoRa), over MQTT, to
   other fields, to the scoreboard, in an event or a log, or into the site
-  server's database.
-- **Basis:** (a) your consent, the separate opt-in at check-in. Letting staff
+  server's database. **The one exception is a track you upload to your own
+  account yourself** (section 7): only you see it; **the field's staff do
+  not see it on any page**, though the field's data export, which covers
+  every table of the field's data, includes it; it is erased with your
+  account.
+- **Basis:** (a) your consent: the separate opt-in at check-in for sharing,
+  and the separate switch for recording your track. Letting staff
   see positions serves the purpose you consent to, safety and running the
   game. The field's impact assessment covers this monitoring
   (`dpia-template.md`).
@@ -505,6 +532,8 @@ CHOICE]** is one the field can change; the others are fixed in the code.
 | The field identifier your phone made | field controller | Deleted after **a year** without a check-in |
 | Chronograph readings, other fields' readings pulled for the roster, marshal's earlier keys | field controller | **[FIELD CHOICE:]** 365 days by default (30 to 3653): the same per-field setting as on the site server, which a controller takes over from it when the field uses it for its settings |
 | Your position | field controller | Until the game ends, then deleted. Only the latest, never a track |
+| Your game session on your phone (your taps, recorded events, your track if you switched it on) | your phone | Until you delete it or uninstall the app. Nothing leaves the phone unless you export or upload it |
+| A game session or a track you uploaded to your account | site server | Until you delete it, at most the field's personal retention: **[FIELD CHOICE:]** 365 days by default; erased with your account. Staff pages never show it; the field's data export includes it |
 | Game events, scores, nodes and the list of a game's devices | field controller | **Game history with your player id: 90 days** after the game ended, then deleted whole; they name only pseudonymous player identifiers. With a site server set up, a controller never deletes a game before the site server has all of it, so a game it cannot send stays (and its erasure of a person reaches the site server by itself) |
 | Position, in memory (remote GM, remote ATAK) | site server | Not stored. Gone when the connection ends |
 
@@ -560,7 +589,10 @@ other app can read. **Backups are off**: the app's data is not copied to
 Google's cloud. What it keeps: your display name last used; whether you
 share your position (the last answer); which version of each field's notice
 you read; the field identifier and a secret the field uses to know your
-phone; your replicas; your registration tickets; and, if you use a site
+phone; your replicas; your game sessions (your own taps, the game's events
+that name you or your team, and, only if you switched it on, your track),
+each in a file in the same private folder, which is not part of any backup
+and which you can delete one by one; your registration tickets; and, if you use a site
 account, the refresh token. **On Android the secrets** (the field's join
 key, the marshal's private key, the read code, your secret at each field
 and the site refresh token) **are sealed with a key in the Android

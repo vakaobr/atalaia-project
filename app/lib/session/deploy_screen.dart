@@ -33,6 +33,7 @@ import '../branding/branded.dart' show teamLabel;
 import '../player/player_screens.dart' show eventText;
 import '../prop/game_timer.dart';
 import '../ui/widgets.dart';
+import 'after_action_screen.dart';
 import 'session_model.dart';
 import 'session_recorder.dart';
 import 'session_timer.dart';
@@ -215,9 +216,13 @@ class _DeployScreenState extends State<DeployScreen> {
     final s = context.s;
     return [
       Notice(s.t('deploy.private')),
-      ..._header(context, session, null),
-      SectionTitle(s.t('deploy.timeline')),
-      ..._timeline(context, session),
+      if (session.ended)
+        AfterActionView(session, teams: widget.teams)
+      else ...[
+        ..._header(context, session, null),
+        SectionTitle(s.t('deploy.timeline')),
+        ..._timeline(context, session),
+      ],
     ];
   }
 
@@ -235,7 +240,9 @@ class _DeployScreenState extends State<DeployScreen> {
               : s.t('deploy.waiting'),
           key: const Key('deploy-waiting'),
         ),
-      if (session != null) ...[
+      if (session != null && session.ended)
+        AfterActionView(session, teams: widget.teams)
+      else if (session != null) ...[
         ..._header(context, session, feed),
         if (!session.ended) ...[
           _KitPicker(recorder: r),

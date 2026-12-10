@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 # RFC 0000: The player's profile, arsenal, personal game session, after-action, achievements, kudos and health data
 
 - **Author(s):** The Atalaia contributors (design requested by the maintainer on 2026-12-10; scope chosen by the maintainer)
-- **Status:** Draft (2026-12-10): a design for the maintainer to approve. Nothing is built. Decisions are numbered **PRF-1** to **PRF-40** in this file. **Section 8 (watch and health data) must be reviewed by the maintainer's lawyer before any of it is built or offered** (PRF-30)
+- **Status:** Accepted (2026-12-10): the maintainer accepted the design and the recommended answer to every open question (see "Answers" below). Decisions are numbered **PRF-1** to **PRF-40** in this file. The maintainer's lawyer answered the health questions on 2026-12-10; **section 8 is still built only after she reviews increment 13's notice, DPIA and DPA text** (PRF-30). One question for her is still open: the basis for the profile, stats, kudos and leaderboards
 - **Discussion:** the pull request that adds this file
 - **Touches, once accepted:** ADR-P3-6 (positions: a track kept on the phone), ADR-P3-13 (my replicas), ADR-P4-8 (personal data: new tables), the privacy notice templates (`docs/templates/privacy-notice-*.md`) and the DPIA templates (`docs/templates/dpia-template*.md`)
 
@@ -598,7 +598,7 @@ four, L more.
 | 17 | **Garmin Connect IQ and watchOS companions** (lawyer gate; optional) | a Connect IQ data field sending the session's heart rate to the phone; a watchOS app with a workout session | their own test harnesses | 14, open questions 11 and 12 | L |
 
 Increments 1-3 and 6-8 touch no server and no new personal data on any server, and can start once this RFC is
-accepted; 5 waits for 4; 13-17 wait for the lawyer.
+accepted; 5 waits for 4; 13 is drafted for the lawyer's review, and 14-17 wait for her review of 13.
 
 ## Compatibility
 
@@ -665,6 +665,26 @@ Each with the recommended answer.
     way beyond position data.
 15. **Health switch default**: `health_enabled = false` per field, so each field decides (and adapts its notice)
     before players can upload? *Recommended: yes* (PRF-37).
+
+### Answers (2026-12-10)
+
+**The maintainer** accepted the recommended answer to questions 1-13 and 15, as written above (question 1 answered
+explicitly: call signs unique per server, case-insensitive after NFKC).
+
+**The maintainer's lawyer** (question 14):
+
+- a 16+ confirmation is enough for explicit consent to health data: **yes**;
+- GDPR Art. 9(2)(a), explicit consent, is the right condition for each of the three health consents: **yes**;
+- a health leaderboard (consent 3) is acceptable, including under App Store rule 5.1.3 and Google Play's Health
+  Connect policy: **yes**;
+- the hosted hub needs nothing beyond restoring the special-category entry in its DPA: **correct, nothing more**;
+- an uploaded track is not special beyond being position data and needs **no extra protection** beyond section 4.
+
+**Still open for the lawyer**, asked again in plainer words: for a player's profile, stats, kudos and leaderboard
+entries, may the site rely on "this is the service the player signed up for" (GDPR Art. 6(1)(b), contract), or must
+it ask a separate, withdrawable "yes" for each (Art. 6(1)(a), consent)? The design already makes leaderboards opt-in
+(PRF-24) and lets a player hide their profile and turn kudos off, so either answer only changes the notice text.
+Until she answers, the notices say consent for leaderboards and contract for the profile, stats and kudos.
 
 ## Decisions in this RFC
 
