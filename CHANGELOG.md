@@ -14,6 +14,14 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Notice, DPIA and DPA text for health data, for the lawyer's review** (accepted RFC "player profile, game session and
+  after-action", section 8, increment 13; HLT-1 to HLT-8). Text only, no code: the privacy notice (en, pt-PT) gains a
+  section 2.12 "Health data from your phone or watch (optional)" with the three separate consents (read on the phone,
+  keep on the account, show on the field's leaderboards), what each withdrawal does, who sees it (the player only,
+  encrypted at rest), and health lines in recipients, third parties, retention, rights, the phone and children; the DPIA
+  gains the operation 5A and its risks; the hosted DPA gets its special-category entry back. Health features are
+  optional and off by default per field, and a field adapts the notice before turning them on. `docs/review/health-texts-for-review.md` is the plain
+  checklist for the lawyer; nothing of section 8 is built until she has reviewed it.
 - **Keep the field plan with the game and draw the track on it** (accepted RFC "player profile, game session and
   after-action", sections 5 and 9, answer to question 6; PLN-1 to PLN-8). The phone now keeps in the game's session the
   plan the player was shown: the levels with their map position and the map features and boundary the player's own token

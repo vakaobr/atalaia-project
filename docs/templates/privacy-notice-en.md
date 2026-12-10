@@ -387,6 +387,71 @@ rotates them by size (five files of 10 MB), so they last days or weeks on a quie
 period and the people with access. LAWYER: basis (Art. 6(1)(f), security), whether the host is a processor of the field
 (a data processing agreement) and how an erasure request should treat these logs.]
 
+<!-- BEGIN health data text (RFC 0000 section 8, increment 13, decisions HLT-*). Separate block: keep apart from the kudos and leaderboard rows. -->
+### 2.12 Health data from your phone or watch (optional) [DRAFT: pending the lawyer's review of this wording]
+
+**[FIELD CHOICE: health features are optional and off by default for each field (`[health] enabled = false`).
+Keep the whole of 2.12 only when the field turns them on (`enabled = true`) and has adapted this notice to its own
+case (who is the controller, the contact, the retention periods). If the field leaves them off, keep only the
+paragraph "On your phone only" below, delete the rest of 2.12 and the health rows in sections 3, 7 and 8, and the
+app hides the upload and leaderboard options for this server.]**
+
+Atalaia can show your heart rate and calories for a game. **Data about your heart rate and your body is data
+concerning health, a special category (GDPR Art. 4(15) and Art. 9).** It is therefore handled more strictly than the
+rest of this notice. Nothing here is needed to play, to check in or to have an account, and **none of it is on unless you
+switch it on yourself.**
+
+**Where it comes from.** Only sources you choose, and only for reading: Health Connect (Android) or HealthKit (iPhone),
+which hold what your watch or phone recorded (an Apple Watch, or a Garmin watch if you let Garmin Connect sync into
+them); or a Bluetooth heart-rate strap or watch that broadcasts your heart rate (the standard "Heart Rate Service"),
+live during the game. Atalaia never writes into Health Connect or HealthKit. It does not use the Garmin Health API
+or any other cloud-to-cloud service.
+
+**What is read.** Your heart rate and the active and total calories burned, **only for the time window of the game
+session (from its start to its end), never outside it.** If you give your body weight, the app can also work out an
+estimate of calories for the weight you carried; the estimate is labelled as such, and **your body weight stays on your
+phone and never leaves it.**
+
+**Three separate consents.** Each has its own screen, is **never ticked for you**, is written in plain words, and
+can be withdrawn from the same screen. **Each rests on your explicit consent (GDPR Art. 9(2)(a)), together with Art.
+6(1)(a).** None is bundled with your account, your check-in, sharing your position, or each other. **Declining any of
+them blocks nothing else** (Art. 7(4)).
+
+| Consent | What it allows | Where it is kept | If you withdraw it |
+| --- | --- | --- | --- |
+| **1. Read health data on this phone** (`health_read`) | The app reads the heart rate and calories above for a game session's window, and shows them to you on the phone | **On your phone only**, with the date and the version of the screen. Nothing is sent anywhere | The app stops reading. What is already in a session on your phone stays until you delete that session |
+| **2. Keep my health summaries on my account** (`health_history`) | When you upload a session, the site server keeps, for that session: the average, maximum and minimum heart rate, the time in five heart-rate zones, calories (the source's figure and the estimate kept apart) and a heart-rate series of one value every 30 seconds for the chart | The site server, **encrypted**, with a record of your consent and the notice version | **All of it is deleted at once** (not only stopped from now on). The app says so before you confirm |
+| **3. Show my health figures on this field's leaderboards** (`health_leaderboard`) | Only **calories and time in the two highest zones**, never heart-rate values, and only on boards whose staff switched a health measure on | The site server, with a record of your consent | Your rows on those boards are **removed at once** |
+
+Consents 2 and 3 need an account (section 11). Consent 1 does not: it is on the phone only.
+
+**Who sees it.** **You, and nobody else.** No staff page shows health data: not the administrator's data page, not the
+game's log, not the remote game master. Other players see only what you put on a board with consent 3. On the site
+server the values are **encrypted** in the application with a key the server keeps outside its database, so a copy of
+the database alone does not reveal them; the server decrypts them only for your own account, for your own export
+and for a health measure on a board you consented to. The field's dataset export and the hub operator's backups
+contain only the encrypted form, and staff tools never decrypt it.
+
+**What does not happen.** Health data never goes to the field controller, the boxes, the radio or MQTT; never to
+another field; never to Garmin, Google or Apple by Atalaia; never to any analytics or advertising; and is not
+transferred outside the EU/EEA by the field (section 5). It is not used to judge, rank or exclude you except as a
+board you chose shows it. No decision about you is made from it.
+
+**Who is responsible.** On a site server the field runs itself, **the field is the controller** of your health data
+here. On a hosted hub, the hub operator keeps it only as the field's processor, under the agreement that lists it as
+special-category data. The project that writes Atalaia receives none of it.
+
+**On your phone only: reading and the private folder.** Before the app asks the phone for permission to read,
+it shows its own screen saying what is read, for which window and that it stays on your phone. The phone's own
+permission dialog (Google's or Apple's) then follows. **Because consent 1 is outside any account, the app asks you
+to confirm you are 16 or older on that screen before it shows it.** Readings are kept inside the game session
+file, in the app's private folder (section 9).
+
+**Withdrawing, deleting, rights.** See sections 7 and 8. Withdrawal is as easy as consenting and deletes what the consent covered;
+erasing your account deletes your health rows too (they are **not anonymised**: a heart-rate series is not anonymous
+because the account name is removed).
+<!-- END health data text -->
+
 ## 3. Who sees your data (recipients)
 
 - **The field's staff**: administrators, game masters and marshals, as the
@@ -416,6 +481,11 @@ period and the people with access. LAWYER: basis (Art. 6(1)(f), security), wheth
   send registrations, this notice must be changed first, before any data is
   sent: say what is sent, on what basis, under what agreement, and for how
   long the partner keeps it.]**
+<!-- BEGIN health data text: recipients -->
+- **Health data (2.12): you only.** No staff, other player, other field or the hub operator's staff sees it. Other
+  players see only the calories and top-zone time you chose to put on a board (consent 3). The hub operator,
+  if the server is hosted, stores it encrypted as the field's processor and has no use for the values.
+<!-- END health data text: recipients -->
 - **Authorities**, if the law requires it.
 
 We do not give your data to anyone else.
@@ -493,6 +563,12 @@ used; whether map fetching is on.]
   example Google Password Manager or iCloud Keychain, if you use one);
   Atalaia never sees the private key.
 - **jogarairsoft.pt**: **[PLACEHOLDER: see 3.]**
+<!-- BEGIN health data text: third parties -->
+- **Health Connect (Google), HealthKit (Apple) and your watch's own app.** They live **on your phone**: Google's
+  and Apple's own terms apply to what you keep there, and Atalaia only reads from them, with your consent, and never
+  writes into them. **Garmin Connect**, if you use it, is your own relationship with Garmin; Atalaia never contacts
+  Garmin. A Bluetooth strap or watch that broadcasts your heart rate sends it straight to your phone.
+<!-- END health data text: third parties -->
 - **ATAK**, if used, is a separate app by others on staff devices; it keeps
   what it displays under its own settings. [FIELD CHOICE: the field's
   rule for staff ATAK devices.]
@@ -540,6 +616,11 @@ CHOICE]** is one the field can change; the others are fixed in the code.
 | A game session or a track you uploaded to your account | site server | Until you delete it, at most the field's personal retention: **[FIELD CHOICE:]** 365 days by default; erased with your account. Staff pages never show it; the field's data export includes it |
 | Game events, scores, nodes and the list of a game's devices | field controller | **Game history with your player id: 90 days** after the game ended, then deleted whole; they name only pseudonymous player identifiers. With a site server set up, a controller never deletes a game before the site server has all of it, so a game it cannot send stays (and its erasure of a person reaches the site server by itself) |
 | Position, in memory (remote GM, remote ATAK) | site server | Not stored. Gone when the connection ends |
+| **Health data** (2.12): readings in a game session on your phone | your phone | Until you delete the session or uninstall the app. They leave the phone only if you gave consent 2 and upload the session |
+| **Health data**: the heart-rate series (one value every 30 seconds) of an uploaded session | site server, encrypted | **90 days** after the session (like game history with your player id), or at once when you withdraw consent 2 or erase your account |
+| **Health data**: summaries of an uploaded session (average, maximum, minimum, zones, calories) | site server, encrypted | Until you delete them, withdraw consent 2 or erase your account; at most the field's personal retention: **[FIELD CHOICE:]** 365 days by default |
+| **Health data**: your calories and zone time on a leaderboard | site server | Until the frozen board's 365 days, or **at once** when you withdraw consent 3 |
+| Your body weight, if you gave it | your phone | Until you remove it. It never leaves the phone |
 
 The site server deletes what is past these periods every day (03:00 UTC); a
 controller checks about every ten minutes. Backups of a hosted
@@ -579,6 +660,11 @@ You can, from your account (site server) or at the controller:
   contact in section 1; stopping position sharing is a switch in the app.
   Withdrawing consent does not affect what was done before. Your account is
   on contract, so you may erase it at any time instead (above).
+- **Health data** (2.12): your export (access and portability) includes your health rows, decrypted, in a file
+  `health.json`. **Withdraw each health consent separately**, from the screen where you gave it (the app, not the
+  contact): withdrawing consent 2 deletes your health summaries and series from the server at once, withdrawing consent 3
+  removes your health rows on boards at once, withdrawing consent 1 stops the app reading. Withdrawal does not affect
+  what was done before it. Erasing your account deletes the health rows with it, and they are not anonymised.
 - **Contest** a violation outcome or a ban (2.4): through the same contact.
 - **Not be subject to automated decisions** (Art. 22): none are made.
 
@@ -606,6 +692,12 @@ and never in a backup. Uninstalling the
 app deletes all of it (on an iPhone, iOS may keep that key, which contains
 no personal data and opens nothing once the app's data is gone). The app has
 no analytics, advertising or crash-reporting library.
+
+**Health data on your phone** (2.12), only if you gave consent 1 [FIELD CHOICE: delete if health features are off]:
+the heart rate and calories read for a game session, and your body weight if you gave it, are kept in the game
+session's file and the app's private folder, with the same rules as the rest of this section (no backup, no other app
+reads them). The phone's health store (Health Connect, HealthKit) is Google's or Apple's, not Atalaia's. Deleting the
+session or the app deletes them; **no health data is put in a cloud backup** (on an iPhone, none in iCloud).
 
 **In a browser, instead of the app** [DRAFT: pending a lawyer]. You can also
 register for a game on the field's web pages (decisions WREG-*). The page
@@ -644,6 +736,12 @@ younger player plays through the field's check-in without an account, with
 whatever parental agreement the field's own rules ask for. [FIELD CHOICE: the
 field's own rule for players under 16 or 18.] The software checks no age
 beyond the tick box.
+
+<!-- BEGIN health data text: children -->
+**Health features need you to be at least 16.** Consents 2 and 3 need an account, which needs a tick box confirming you are 16
+or older. Consent 1 is on the phone, outside any account: the app shows it only after you confirm, on that screen, that you
+are 16 or older. A younger player plays through check-in without health features, and nothing else is blocked.
+<!-- END health data text: children -->
 
 ## 12. Complaints
 
@@ -815,6 +913,13 @@ Decided by the maintainer on 2026-10-30, consistent with the approved brief:
    (no member lists; squads under 3 folded into the team) 365 days; a controller with sync never deletes a game
    before the server has all of it; chronograph readings keep 365 days.
 
+Added 2026-12-10 (the lawyer's answers):
+
+10. **Health data** (2.12, the lawyer's answers of 2026-12-10, decision PRF-42): a 16+ confirmation is enough for
+    explicit consent; Art. 9(2)(a) is the condition for each of the three health consents; a health leaderboard is
+    acceptable, including under App Store rule 5.1.3 and Google Play's Health Connect policy; the hosted hub needs
+    only the special-category entry in its DPA.
+
 ## Still open
 
 1. **Erasure** (8): that signed chronograph readings and game results may
@@ -847,3 +952,6 @@ Decided by the maintainer on 2026-10-30, consistent with the approved brief:
    (Art. 6(1)(a)) for the profile, stats, kudos and leaderboards is open.
    Leaderboards are opt-in either way; the photo's upload screen already
    says that a recognisable face is personal data shown to other players.
+8. **The wording of the health text** (2.12 and the health rows in 3, 6, 7, 8, 9 and 11, decisions HLT-*, added
+   2026-12-10): the positions in 10 above are the lawyer's; her review of the *wording* is what is asked now, with the
+   DPIA's section 5A and the DPA's special-category entry. `docs/review/health-texts-for-review.md` lists what to check.

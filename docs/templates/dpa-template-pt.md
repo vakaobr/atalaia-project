@@ -45,6 +45,13 @@ apagar o campo do responsável, definir limites, um nome de anfitrião próprio)
 Nenhuma outra finalidade: o subcontratante não lê os dados para fins próprios,
 não cria perfis e não os vende nem partilha.
 
+<!-- BEGIN texto dos dados de saúde (RFC 0000 secção 8, incremento 13, decisões HLT-*). Entrada de categoria especial reposta (a LEG-44 tinha-a retirado). -->
+**Dados de saúde (opcionais, desligados por omissão).** Só quando o responsável pelo tratamento liga as funcionalidades de
+saúde (`[health] enabled = true`; o valor por omissão é `false`), o subcontratante aloja, guarda, copia e serve também os
+resumos de saúde **cifrados** de quem consentiu (secção 3). O responsável decide se os liga e adapta antes o seu aviso de
+privacidade. Nenhuma outra finalidade.
+<!-- END texto dos dados de saúde: finalidade -->
+
 **Papéis.** O responsável pelo tratamento é o responsável pelos dados de cada
 campo que gere. O subcontratante é o seu subcontratante (art. 28.º do RGPD) e
 mantém um registo das atividades de tratamento que realiza como subcontratante
@@ -88,6 +95,22 @@ os meios da partilha.
   clubes e os seus membros, certificados ATAK (nomes de dispositivos, quem os
   emitiu, endereços das ligações), o registo de comandos da organização remota
   (conta e comando), imagens que o responsável pelo tratamento carrega.
+<!-- BEGIN texto dos dados de saúde: categoria especial -->
+- **Categorias especiais de dados (art. 9.º do RGPD): dados relativos à saúde, só quando o responsável pelo tratamento ligou as
+  funcionalidades de saúde** (`[health] enabled = true`; desligado por omissão). Por cada pessoa que consentiu e por cada sessão
+  de jogo enviada: a frequência cardíaca média, máxima e mínima, o tempo em cinco zonas de frequência cardíaca, as calorias (o
+  valor da fonte e uma estimativa à parte), uma série de frequência cardíaca com um valor a cada 30 segundos, os registos dos
+  consentimentos de saúde da pessoa e a versão do aviso e, numa classificação a que a pessoa deu consentimento, as calorias e o
+  tempo nas duas zonas mais altas. A condição do responsável é o art. 9.º, n.º 2, alínea a) (consentimento explícito), para cada
+  um de três consentimentos separados. Os dados são **cifrados em repouso na aplicação** (uma chave derivada de
+  `ATALAIA_HEALTH_KEY`, que o subcontratante guarda fora da base de dados e das cópias de segurança), **só a própria pessoa os
+  vê**, e o subcontratante, o seu pessoal e os seus subcontratantes ulteriores **não têm acesso aos valores**: tratam colunas
+  cifradas, cópias de segurança e exportações que só contêm a forma cifrada, e não os podem decifrar, ler, registar nem copiar.
+  As ferramentas da equipa do responsável também nunca os decifram. Apagar os dados de um consentimento, o apagamento da conta
+  de uma pessoa e os prazos de conservação do aviso do responsável (a série 90 dias depois da sessão, os resumos e as linhas
+  de classificação como o aviso diz) são aplicados pelo serviço e pela limpeza diária, e o subcontratante não os anonimiza em
+  vez de os apagar. O peso corporal nunca chega ao servidor do site, e os dados de saúde nunca chegam ao controlador do campo.
+<!-- END texto dos dados de saúde: categoria especial -->
 - As **posições** não são guardadas pelo servidor do site. Passam **só pela
   memória** para a organização remota e para o retransmissor remoto de ATAK,
   quando o responsável pelo tratamento os ligou, e não são guardadas nem
@@ -96,8 +119,8 @@ os meios da partilha.
   nenhum registo nem rasto.
 - Não tratados: nomes de check-in, a chave do jogo, tokens (os tokens de GM e de
   leitura de um controlador nunca chegam ao servidor do site) e categorias
-  especiais de dados (art. 9.º do RGPD): nenhum dos dados acima o é (a filiação
-  numa associação desportiva não é). Também não são tratados pelo subcontratante
+  especiais de dados (art. 9.º do RGPD) **além dos dados de saúde acima** (a filiação
+  numa associação desportiva não é uma). Também não são tratados pelo subcontratante
   os pedidos que a consola do próprio controlador faz ao OpenStreetMap, ao
   Overpass, ao Nominatim ou a serviços de imagem aérea quando a organização carrega
   um campo a partir de um mapa (o navegador pede-os a esses serviços; o controlador
@@ -136,6 +159,14 @@ responsável aplicados pela limpeza diária (03:00 UTC, uma vez por campo); o
 acesso da operação aos dados de um campo limitado ao que uma instrução exige, e
 cada comando da operação escrito no registo de auditoria do hub com o seu motivo.
 [ANEXO: a lista completa das medidas.]
+
+<!-- BEGIN texto dos dados de saúde: segurança -->
+**Dados de saúde** (só se o responsável os ligou): os valores de saúde são cifrados na aplicação com uma chave derivada do
+segredo `ATALAIA_HEALTH_KEY`, guardado fora da base de dados e das cópias de segurança, à parte da chave secreta do servidor e
+com acesso limitado ao que a operação do serviço exige; o acesso do subcontratante aos dados de um campo nunca inclui decifrar
+os valores; uma cópia da base de dados ou de segurança, só por si, não os revela; o `export` de um campo pela operação só
+contém as colunas cifradas. [ANEXO: onde a chave é guardada, quem lhe pode aceder, como é rodada.]
+<!-- END texto dos dados de saúde: segurança -->
 
 ## 7. Subcontratantes ulteriores, e onde estão os dados
 
