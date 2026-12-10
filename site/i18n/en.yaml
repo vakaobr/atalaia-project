@@ -69,6 +69,7 @@ header:
   sections: Sections
   modes: Modes
   radio: Radio
+  players: "Player app"
   try: Try it
   roadmap: Roadmap
   build: Build
@@ -691,6 +692,52 @@ screens:
     prev: Previous screenshot
     next: Next screenshot
     close: Close
+# The player app: what a player can do now, and the principles. Built in software, not on a real phone;
+# health data is planned and waits for a legal review (RFC 0000, increments 13-17).
+players:
+  title: "The player's own app"
+  intro: "What a player can do with the app and the site server. It is built in software and tested on a computer; it has not been tried on a real phone yet. Everything below belongs to the player."
+  features:
+    f1:
+      title: "A call sign and a photo"
+      text: "On the site server an account can set a call sign, unique on the server, and one optional photo (on iOS 17 and later the phone can cut out the background). Other signed-in accounts see them; public pages and leaderboards show call signs and never photos."
+    f2:
+      title: "My replicas, the arsenal"
+      text: "Each replica the phone knows gets a nickname, notes, a photo and loadouts (CQB, outdoor...) with an energy estimate next to the field's limit. These are records: the estimate is not a chrono reading, and nothing here reaches a controller."
+    f3:
+      title: "The deploy screen and the timer"
+      text: "During a game the phone shows the game clock, the game's own events that name the player, and buttons to note a hit, a respawn or a heal. A bleed-out and respawn timer uses the game mode's own times, then the field's rule, then the player's own."
+    f4:
+      title: "Your own track"
+      text: "A separate switch, off by default and asked for each game, records the player's position on the phone every 10 seconds, only inside the field's boundary and only in the app's private folder."
+    f5:
+      title: "After-action and My games"
+      text: "When the game ends the phone shows a summary and a timeline, with the player's own notes marked apart from what the game recorded, and the track drawn on the field plan kept with the game. My games lists the finished ones."
+    f6:
+      title: "Share card, GPX and CSV"
+      text: "An image to share and GPX and CSV files go to the phone's share sheet. The track is on the card only if the player ticks it."
+    f7:
+      title: "To the account, when the player presses"
+      text: "A game can be uploaded to the player's account on the site server, and its track by a separate button; an offline queue tries again later. An optional switch, off by default, uploads each finished game by itself and never a track. The player can remove it at any time."
+    f8:
+      title: "Stats and achievements"
+      text: "The site server counts games, wins, respawns, heals and more from the events the boxes and the controller recorded, and awards 13 achievements. What a player noted down never counts."
+    f9:
+      title: "Kudos and leaderboards"
+      text: "Players of the same game can send each other a thumbs-up within 7 days; the app has an inbox with local notifications (no push service). A field's staff can publish leaderboards from recorded counts, only for players who opted in."
+  principles_title: "The principles"
+  principles:
+    p1:
+      title: "Self-reported never counts"
+      text: "What a player taps or writes in the app is theirs alone. It never goes to the controller, and never counts in a score, a statistic, an achievement or a leaderboard. The app draws it apart from what the game recorded."
+    p2:
+      title: "The track stays on the phone"
+      text: "It leaves only when the player shares or exports it, or presses its own upload button. The automatic upload never carries a track."
+    p3:
+      title: "Leaderboards are opt-in"
+      text: "Kudos and leaderboards are off until the player turns them on, and need a call sign. Turning them off, clearing the call sign or erasing the account removes the rows at once."
+  planned: "Planned, not built: heart rate and other watch data. It waits for a legal review."
+
 try:
   title: Try it today
   intro: >-
@@ -962,6 +1009,13 @@ roadmap:
         - "The player's event list and game history leave out housekeeping events that have no text for players (a box confirming its setup, nodes online or offline, tag scans, target hits) instead of showing raw type names."
         - "A marshal's or the GM's scan of a printed ticket no longer confirms a check-in made in the player's app on its own: both names show, and the marshal confirms it or discards it. In v0.10.0 (7 November 2026); not tried on a real phone."
         - "The registering phone proves itself at check-in: when the app registers for a game (or asks for a new ticket) it gives the registration a key that stays on that phone, and signs the field controller's challenge when it checks in. Marshals and the GM see whether an app check-in is bound (the phone that registered) or unbound (a copy of the ticket, an older app, a registration made on the web) in the marshal app, the console's check-in list and its printed ticket card. Nothing is refused for it, and older apps, rosters and controllers keep working. In v0.11.0 (7 November 2026); tested on a computer, not yet on a real phone."
+        - "My replicas, the player's arsenal: each replica gets a nickname, notes, a photo and loadouts (CQB, outdoor...) with an energy estimate next to the field's limit. Records only: the estimate is not a chrono reading, and nothing reaches a controller. In software, not tried on a real phone."
+        - "The deploy screen: during a game, the game clock, the game's own events that name the player, and buttons to note a hit, a respawn or a heal. What a player taps is theirs alone: it never goes to the controller and never counts. In software, not tried on a real phone."
+        - "The bleed-out and respawn timer on the deploy screen uses the game mode's own times where it has them, then the field's rule (Rules for players, also on the phone controller), then the player's own time; it buzzes at 10 seconds and at zero. In software."
+        - "The player's own track: a separate switch, off by default and asked for each game, records the position every 10 seconds inside the field's boundary, only in the app's private folder; the privacy notice and impact assessment templates say so. Not tried on a real Android phone or iPhone."
+        - "After-action and My games: when a game ends, a summary and a timeline of the recorded events and the player's own entries, marked apart, with the track drawn on the field plan the phone kept with the game. My games lists the finished ones. In software."
+        - "Share and export: a share card (an image) and GPX and CSV files go to the phone's share sheet. The card shows the player's own entries and the track only when the player ticks them. This is the only way anything leaves the phone from this view. In software."
+        - "My account, in the after-action: upload the game to the account on the site server, and its track by a separate button; an offline queue tries again. An optional switch, off by default, uploads each finished game by itself and never a track. The app also has My player profile, My stats, My achievements, kudos, an inbox with local notifications and leaderboards; the site server's part is under phase 4. In software, not tried on a real phone."
     g_props:
       title: Props and the I/O pod
       items:
@@ -1137,6 +1191,10 @@ roadmap:
         - "The privacy review's code: an audit entry's network address is erased after 180 days (a setting); an account unused for 24 months is warned and anonymised 30 days later; a person's erasure, or a withdrawn chrono-sharing consent, reaches other fields' controllers, which drop their copies; erasures are kept as hashes in a ledger outside the database and applied again after a restore; a new staff page marks repeat offenders as an advisory only (a plain warning never counts) and a ban ends after 12 months by default; game history is kept 90 days with player ids, and team results without them 365. Tested on a computer."
         - "A field accepts the cross-field sharing terms (its administrator, on the settings page) before it shares chrono readings; the version, the date and the account are recorded, and when the terms change, sharing is suspended until they are accepted. The field is the controller of its players' data, the hub operator its processor, and the fields that share are joint controllers for that step only. Tested on a computer."
         - "An operator can set a password on an existing account from the command line (<code>set-password</code>, asked twice without echo, never in the command line): the way out for a staff account that has no second factor and so cannot change its login methods from the site."
+        - "Player profile: a call sign (unique on the server, per field on a hosted hub) and one optional photo, with switches for kudos and leaderboards (off by default). Signed-in accounts see call signs and photos; public pages show call signs and never photos. A field's admin can clear a call sign. In software."
+        - "Game sessions on the account: a player uploads a finished game's session, and by a separate button its track, to their account; the server matches it to its own synced game and keeps it until the player deletes it or the field's personal retention (365 days by default) ends. Staff pages never show it. In software, tested on a computer."
+        - "Stats and achievements: the server counts a player's lifetime stats from the recorded events of ended games only, so a re-sync adds nothing twice and what a player noted down never counts; 13 achievements are earned from them. The player can reset the counters. In software."
+        - "Kudos: a thumbs-up with no text between accounts that played the same recorded game, within 7 days, and an inbox the app reads. Leaderboards: a field's staff make a board for a period or a game from recorded counts, for opted-in accounts with a call sign only, and can make it public (call signs, never photos). Opting out or erasing the account removes the rows. In software."
     g_games:
       title: Games, clubs and staff pages
       items:

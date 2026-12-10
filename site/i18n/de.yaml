@@ -75,6 +75,7 @@ header:
   sections: Bereiche
   modes: Modi
   radio: Funk
+  players: "Spieler-App"
   try: Ausprobieren
   roadmap: Roadmap
   build: Bauen
@@ -730,6 +731,52 @@ screens:
     prev: Vorheriger Screenshot
     next: Nächster Screenshot
     close: Schließen
+# The player app: what a player can do now, and the principles. Built in software, not on a real phone;
+# health data is planned and waits for a legal review (RFC 0000, increments 13-17).
+players:
+  title: "Die App für Mitspielende"
+  intro: "Was Mitspielende mit der App und dem Site-Server tun können. Es ist in Software gebaut und auf einem Computer getestet; auf einem echten Telefon wurde es noch nicht ausprobiert. Alles Folgende gehört den Mitspielenden selbst."
+  features:
+    f1:
+      title: "Ein Callsign und ein Foto"
+      text: "Auf dem Site-Server kann ein Konto ein Callsign setzen, das auf dem Server einmalig ist, und ein freiwilliges Foto (ab iOS 17 kann das Telefon den Hintergrund freistellen). Andere angemeldete Konten sehen sie; öffentliche Seiten und Ranglisten zeigen Callsigns und nie Fotos."
+    f2:
+      title: "Meine Repliken, das Arsenal"
+      text: "Jede Replik, die das Telefon kennt, bekommt einen Spitznamen, Notizen, ein Foto und Loadouts (CQB, Outdoor ...) mit einer Energie-Schätzung neben dem Limit des Spielfelds. Das sind Aufzeichnungen: Die Schätzung ist kein Chrono-Wert, und nichts davon erreicht einen Controller."
+    f3:
+      title: "Der Einsatz-Bildschirm und der Timer"
+      text: "Im Spiel zeigt das Telefon die Spieluhr, die Ereignisse des Spiels selbst, die die Person betreffen, und Tasten, um einen Treffer, einen Respawn oder eine Heilung zu notieren. Ein Timer für Ausbluten und Respawn nimmt die Zeiten des Spielmodus, dann die Regel des Spielfelds, dann die eigene Zeit."
+    f4:
+      title: "Die eigene Spur"
+      text: "Ein eigener Schalter, standardmäßig aus und bei jedem Spiel neu gefragt, zeichnet die Position alle 10 Sekunden auf dem Telefon auf, nur innerhalb der Spielfeldgrenze und nur im privaten Ordner der App."
+    f5:
+      title: "Auswertung und Meine Spiele"
+      text: "Nach dem Spiel zeigt das Telefon eine Zusammenfassung und einen Zeitverlauf, die eigenen Notizen getrennt von dem, was das Spiel aufgezeichnet hat, und die Spur auf dem Spielfeldplan, der mit dem Spiel gespeichert wurde. Meine Spiele listet die beendeten auf."
+    f6:
+      title: "Teilen-Karte, GPX und CSV"
+      text: "Ein Bild zum Teilen sowie GPX- und CSV-Dateien gehen an das Teilen-Menü des Telefons. Die Spur ist nur dann auf der Karte, wenn die Person es ankreuzt."
+    f7:
+      title: "Auf das Konto, wenn die Person es auslöst"
+      text: "Ein Spiel lässt sich in das Konto auf dem Site-Server hochladen, die Spur mit einer eigenen Taste; eine Warteschlange arbeitet offline und versucht es später erneut. Ein freiwilliger Schalter, standardmäßig aus, lädt jedes beendete Spiel von selbst hoch, nie eine Spur. Jederzeit lässt sich alles wieder entfernen."
+    f8:
+      title: "Statistik und Erfolge"
+      text: "Der Site-Server zählt Spiele, Siege, Respawns, Heilungen und mehr aus den Ereignissen, die die Boxen und der Controller aufgezeichnet haben, und vergibt 13 Erfolge. Was Mitspielende selbst notiert haben, zählt nie."
+    f9:
+      title: "Kudos und Ranglisten"
+      text: "Wer dasselbe Spiel gespielt hat, kann sich innerhalb von 7 Tagen Kudos schicken; die App hat einen Posteingang mit lokalen Benachrichtigungen (kein Push-Dienst). Das Personal eines Spielfelds kann Ranglisten aus aufgezeichneten Zählern veröffentlichen, nur für Personen, die zugestimmt haben."
+  principles_title: "Die Grundsätze"
+  principles:
+    p1:
+      title: "Selbst Notiertes zählt nie"
+      text: "Was jemand in der App antippt oder schreibt, gehört nur der Person selbst. Es geht nie an den Controller und zählt nie in einer Wertung, einer Statistik, einem Erfolg oder einer Rangliste. Die App stellt es getrennt von dem dar, was das Spiel aufgezeichnet hat."
+    p2:
+      title: "Die Spur bleibt auf dem Telefon"
+      text: "Sie verlässt es nur, wenn die Person sie teilt oder exportiert oder ihre eigene Hochladen-Taste drückt. Das automatische Hochladen enthält nie eine Spur."
+    p3:
+      title: "Ranglisten sind freiwillig"
+      text: "Kudos und Ranglisten sind aus, bis die Person sie einschaltet, und brauchen ein Callsign. Wer sie ausschaltet, das Callsign löscht oder das Konto löscht, ist sofort aus den Zeilen entfernt."
+  planned: "Geplant, nicht gebaut: Herzfrequenz und andere Uhrdaten. Das wartet auf eine rechtliche Prüfung."
+
 try:
   title: Heute ausprobieren
   intro: >-
@@ -1015,6 +1062,13 @@ roadmap:
         - "Die Ereignisliste und der Spielverlauf der Spielenden lassen Routine-Ereignisse ohne Text für Spielende weg (eine Box, die ihr Setup bestätigt, Nodes online oder offline, Tag-Scans, Treffer auf Ziele), statt rohe Typnamen zu zeigen."
         - "Der Scan eines gedruckten Tickets durch einen Marshal oder den GM bestätigt einen Check-in aus der App nicht mehr von selbst: Beide Namen werden angezeigt, und der Marshal bestätigt ihn oder verwirft ihn. In v0.10.0 (7. November 2026); noch nicht auf einem echten Handy ausprobiert."
         - "Das Handy der Anmeldung weist sich beim Check-in aus: Wenn die App sich für ein Spiel anmeldet (oder ein neues Ticket anfordert), gibt sie der Anmeldung einen Schlüssel, der auf diesem Handy bleibt, und signiert beim Check-in die Challenge des Feld-Controllers. Marshals und GM sehen in der Marshal-App, in der Check-in-Liste der Konsole und auf ihrer Karte für gedruckte Tickets, ob ein Check-in aus der App gebunden ist (das Handy der Anmeldung) oder nicht (eine Kopie des Tickets, eine ältere App, eine Anmeldung im Web). Deswegen wird nichts abgelehnt, und ältere Apps, Listen und Controller funktionieren weiter. In v0.11.0 (7. November 2026); auf einem Computer getestet, noch nicht auf einem echten Handy."
+        - "Meine Repliken, das Arsenal: Jede Replik bekommt einen Spitznamen, Notizen, ein Foto und Loadouts (CQB, Outdoor ...) mit einer Energie-Schätzung neben dem Limit des Spielfelds. Nur Aufzeichnungen: Die Schätzung ist kein Chrono-Wert, und nichts erreicht einen Controller. In Software, nicht auf einem echten Telefon ausprobiert."
+        - "Der Einsatz-Bildschirm: im Spiel die Spieluhr, die Ereignisse des Spiels selbst, die die Person betreffen, und Tasten, um einen Treffer, einen Respawn oder eine Heilung zu notieren. Was die Person antippt, gehört nur ihr: Es geht nie an den Controller und zählt nie. In Software, nicht auf einem echten Telefon ausprobiert."
+        - "Der Timer für Ausbluten und Respawn auf dem Einsatz-Bildschirm nimmt die Zeiten des Spielmodus, wo er welche hat, dann die Regel des Spielfelds (Regeln für Spielende, auch im Handy-Controller), dann die eigene Zeit; er vibriert bei 10 Sekunden und bei null. In Software."
+        - "Die eigene Spur: ein eigener Schalter (Meine Spur auf diesem Telefon aufzeichnen), standardmäßig aus und bei jedem Spiel neu gefragt, zeichnet die Position alle 10 Sekunden innerhalb der Spielfeldgrenze auf, nur im privaten Ordner der App; die Vorlagen für Datenschutzhinweis und Folgenabschätzung sagen das. Nicht auf einem echten Android-Telefon oder iPhone ausprobiert."
+        - "Auswertung und Meine Spiele: Nach einem Spiel eine Zusammenfassung und ein Zeitverlauf der aufgezeichneten Ereignisse und der eigenen Einträge, getrennt gekennzeichnet, mit der Spur auf dem Spielfeldplan, den das Telefon mit dem Spiel gespeichert hat. Meine Spiele listet die beendeten auf. In Software."
+        - "Teilen und Exportieren: eine Teilen-Karte (ein Bild) sowie GPX- und CSV-Dateien gehen an das Teilen-Menü des Telefons. Die Karte zeigt die eigenen Einträge und die Spur nur, wenn die Person sie ankreuzt. Auf diesem Weg verlässt aus dieser Ansicht überhaupt etwas das Telefon. In Software."
+        - "Mein Konto, in der Auswertung: das Spiel in das Konto auf dem Site-Server hochladen, die Spur mit einer eigenen Taste; eine Warteschlange versucht es offline erneut. Ein freiwilliger Schalter, standardmäßig aus, lädt jedes beendete Spiel von selbst hoch, nie eine Spur. Die App hat außerdem Mein Spielprofil, Meine Statistik, Meine Erfolge, Kudos, einen Posteingang mit lokalen Benachrichtigungen und Ranglisten; der Teil des Site-Servers steht unter Phase 4. In Software, nicht auf einem echten Telefon ausprobiert."
     g_props:
       title: Android-Props und I/O-Pod
       items:
@@ -1199,6 +1253,10 @@ roadmap:
         - "Der Code des Datenschutz-Reviews: Die Netzwerkadresse eines Audit-Eintrags wird nach 180 Tagen gelöscht (einstellbar); ein Konto, das 24 Monate nicht benutzt wurde, bekommt eine Warnung und wird 30 Tage später anonymisiert; die Löschung einer Person oder eine zurückgezogene Chrono-Einwilligung erreicht die Controller anderer Felder, die ihre Kopien verwerfen; Löschungen bleiben als Hashes in einem Verzeichnis außerhalb der Datenbank und werden nach einer Wiederherstellung erneut angewendet; eine neue Personalseite markiert Wiederholungstäter nur als Hinweis (eine einfache Verwarnung zählt nie), und eine Sperre endet standardmäßig nach 12 Monaten; der Spielverlauf bleibt 90 Tage mit Spieler-IDs erhalten, die Teamergebnisse ohne sie 365. Auf einem Computer getestet."
         - "Ein Feld nimmt die Bedingungen für die Freigabe zwischen Feldern an (die Administration, auf der Einstellungsseite), bevor es Chrono-Einträge teilt; Version, Datum und Konto werden festgehalten, und ändern sich die Bedingungen, ruht die Freigabe, bis sie angenommen sind. Das Feld ist Verantwortlicher für die Daten seiner Spielenden, der Hub-Betreiber sein Auftragsverarbeiter, und die Felder, die teilen, sind nur für diesen Schritt gemeinsam Verantwortliche. Auf einem Computer getestet."
         - "Wer den Server betreibt, kann über die Kommandozeile ein Passwort für ein bestehendes Konto setzen (<code>set-password</code>, zweimal ohne Echo abgefragt, nie in der Kommandozeile): der Ausweg für ein Staff-Konto ohne zweiten Faktor, das seine Anmeldemethoden deshalb nicht über die Seite ändern kann."
+        - "Spielerprofil: ein Callsign (auf dem Server einmalig, auf einem gehosteten Hub je Spielfeld) und ein freiwilliges Foto, mit Schaltern für Kudos und Ranglisten (standardmäßig aus). Angemeldete Konten sehen Callsigns und Fotos; öffentliche Seiten zeigen Callsigns und nie Fotos. Die Administration eines Spielfelds kann ein Callsign löschen. In Software."
+        - "Spielsitzungen im Konto: Eine Person lädt die Sitzung eines beendeten Spiels in ihr Konto hoch, die Spur mit einer eigenen Taste; der Server ordnet sie seinem eigenen synchronisierten Spiel zu und bewahrt sie, bis die Person sie löscht oder die persönliche Aufbewahrung des Spielfelds (standardmäßig 365 Tage) endet. Die Personalseiten zeigen sie nie. In Software, auf einem Computer getestet."
+        - "Statistik und Erfolge: Der Server zählt die Statistik nur aus den aufgezeichneten Ereignissen beendeter Spiele, eine erneute Synchronisierung zählt also nichts doppelt, und was Mitspielende selbst notiert haben, zählt nie; daraus werden 13 Erfolge verdient. Die Zähler lassen sich zurücksetzen. In Software."
+        - "Kudos: ein Daumen hoch ohne Text zwischen Konten, die dasselbe aufgezeichnete Spiel gespielt haben, innerhalb von 7 Tagen, und ein Posteingang, den die App liest. Ranglisten: Das Personal eines Spielfelds erstellt eine Rangliste für einen Zeitraum oder ein Spiel aus aufgezeichneten Zählern, nur für Konten mit Zustimmung und Callsign, und kann sie öffentlich machen (Callsigns, nie Fotos). Abmelden oder Löschen des Kontos entfernt die Zeilen. In Software."
     g_games:
       title: Spiele, Clubs und Staff-Seiten
       items:

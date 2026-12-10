@@ -71,6 +71,7 @@ header:
   sections: Sekcje
   modes: Tryby
   radio: Radio
+  players: "Aplikacja gracza"
   try: Wypróbuj
   roadmap: Roadmapa
   build: Budowa
@@ -691,6 +692,52 @@ screens:
     prev: Poprzedni zrzut ekranu
     next: Następny zrzut ekranu
     close: Zamknij
+# The player app: what a player can do now, and the principles. Built in software, not on a real phone;
+# health data is planned and waits for a legal review (RFC 0000, increments 13-17).
+players:
+  title: "Aplikacja dla graczy"
+  intro: "Co gracz może zrobić z aplikacją i serwerem strony. Jest zrobione w oprogramowaniu i przetestowane na komputerze; na prawdziwym telefonie jeszcze tego nie próbowano. Wszystko poniżej należy do gracza."
+  features:
+    f1:
+      title: "Znak wywoławczy i zdjęcie"
+      text: "Na serwerze strony konto może ustawić znak wywoławczy, unikalny na serwerze, i jedno opcjonalne zdjęcie (od iOS 17 telefon potrafi wyciąć tło). Inne zalogowane konta je widzą; strony publiczne i rankingi pokazują znaki wywoławcze, nigdy zdjęć."
+    f2:
+      title: "Moje repliki, arsenał"
+      text: "Każda replika, którą zna telefon, dostaje pseudonim, notatki, zdjęcie i zestawy (CQB, plener...) z szacunkiem energii obok limitu terenu. To zapiski: szacunek nie jest pomiarem chrono i nic stąd nie trafia do kontrolera."
+    f3:
+      title: "Ekran wdrożenia i timer"
+      text: "W grze telefon pokazuje zegar gry, zdarzenia samej gry dotyczące gracza i przyciski do zanotowania trafienia, powrotu do gry albo uleczenia. Timer wykrwawienia i respawnu bierze czasy trybu gry, potem zasadę terenu, potem własny czas gracza."
+    f4:
+      title: "Własna ścieżka"
+      text: "Osobny przełącznik, domyślnie wyłączony i pytany przy każdej grze, zapisuje pozycję gracza w telefonie co 10 sekund, tylko w granicach terenu i tylko w prywatnym folderze aplikacji."
+    f5:
+      title: "Podsumowanie gry i Moje gry"
+      text: "Po grze telefon pokazuje podsumowanie i oś czasu, z własnymi notatkami gracza oznaczonymi osobno od tego, co zapisała gra, oraz ścieżkę naniesioną na plan terenu zachowany z grą. Moje gry wymieniają zakończone gry."
+    f6:
+      title: "Karta do udostępnienia, GPX i CSV"
+      text: "Obraz do udostępnienia oraz pliki GPX i CSV trafiają do menu udostępniania telefonu. Ścieżka jest na karcie tylko wtedy, gdy gracz to zaznaczy."
+    f7:
+      title: "Na konto, gdy gracz naciśnie"
+      text: "Grę można wysłać na konto na serwerze strony, a jej ścieżkę osobnym przyciskiem; kolejka działa bez sieci i próbuje ponownie później. Opcjonalny przełącznik, domyślnie wyłączony, wysyła każdą zakończoną grę sam i nigdy ścieżki. Gracz może to w każdej chwili usunąć."
+    f8:
+      title: "Statystyki i osiągnięcia"
+      text: "Serwer strony liczy gry, wygrane, respawny, uleczenia i więcej ze zdarzeń zapisanych przez skrzynki i kontroler i przyznaje 13 osiągnięć. To, co gracz sam zanotował, nigdy się nie liczy."
+    f9:
+      title: "Kudos i rankingi"
+      text: "Gracze tej samej gry mogą wysłać sobie kudos w ciągu 7 dni; aplikacja ma skrzynkę odbiorczą z lokalnymi powiadomieniami (bez usługi push). Obsługa terenu może publikować rankingi z zapisanych liczników, tylko dla graczy, którzy się na to zgodzili."
+  principles_title: "Zasady"
+  principles:
+    p1:
+      title: "To, co gracz sam zgłosi, nigdy się nie liczy"
+      text: "To, co gracz stuknie lub napisze w aplikacji, należy tylko do niego. Nigdy nie trafia do kontrolera i nigdy nie liczy się w wyniku, statystyce, osiągnięciu ani rankingu. Aplikacja rysuje to osobno od tego, co zapisała gra."
+    p2:
+      title: "Ścieżka zostaje w telefonie"
+      text: "Opuszcza go tylko wtedy, gdy gracz ją udostępni lub wyeksportuje albo naciśnie jej własny przycisk wysyłania. Automatyczne wysyłanie nigdy nie zawiera ścieżki."
+    p3:
+      title: "Rankingi są dobrowolne"
+      text: "Kudos i rankingi są wyłączone, dopóki gracz ich nie włączy, i wymagają znaku wywoławczego. Wyłączenie, usunięcie znaku wywoławczego lub usunięcie konta od razu usuwa wiersze."
+  planned: "Planowane, jeszcze nie zbudowane: tętno i inne dane z zegarka. Czeka na ocenę prawną."
+
 try:
   title: Wypróbuj już dziś
   intro: >-
@@ -967,6 +1014,13 @@ roadmap:
         - "Lista zdarzeń i historia gier gracza pomijają zdarzenia porządkowe, które nie mają tekstu dla graczy (skrzynka potwierdzająca konfigurację, węzły online lub offline, skany tagów, trafienia w tarcze), zamiast pokazywać surowe nazwy typów."
         - "Zeskanowanie wydrukowanego biletu przez sędziego lub GM nie potwierdza już samo meldunku zrobionego w aplikacji gracza: widać oba nazwiska, a sędzia go potwierdza albo odrzuca. W v0.10.0 (7 listopada 2026); niewypróbowane na prawdziwym telefonie."
         - "Telefon, na którym zrobiono zapis, potwierdza się przy meldowaniu: gdy aplikacja zapisuje się na grę (albo prosi o nowy bilet), daje zapisowi klucz, który zostaje na tym telefonie, i przy meldowaniu podpisuje wyzwanie kontrolera terenu. Sędziowie i GM widzą w aplikacji sędziego, na liście meldunków w konsoli i na jej karcie wydrukowanego biletu, czy meldunek z aplikacji jest powiązany (telefon, na którym zrobiono zapis), czy nie (kopia biletu, starsza aplikacja, zapis zrobiony w przeglądarce). Nic nie jest z tego powodu odrzucane, a starsze aplikacje, listy i kontrolery dalej działają. W v0.11.0 (7 listopada 2026); przetestowane na komputerze, jeszcze nie na prawdziwym telefonie."
+        - "Moje repliki, arsenał: każda replika dostaje pseudonim, notatki, zdjęcie i zestawy (CQB, plener...) z szacunkiem energii obok limitu terenu. Tylko zapiski: szacunek nie jest pomiarem chrono i nic nie trafia do kontrolera. W oprogramowaniu, nie próbowane na prawdziwym telefonie."
+        - "Ekran wdrożenia: w grze zegar gry, zdarzenia samej gry dotyczące gracza i przyciski do zanotowania trafienia, powrotu do gry albo uleczenia. To, co gracz stuknie, należy tylko do niego: nigdy nie trafia do kontrolera i nigdy się nie liczy. W oprogramowaniu, nie próbowane na prawdziwym telefonie."
+        - "Timer wykrwawienia i respawnu na ekranie wdrożenia bierze czasy trybu gry, jeśli je ma, potem zasadę terenu (Zasady dla graczy, także w kontrolerze w telefonie), potem własny czas gracza; wibruje przy 10 sekundach i przy zerze. W oprogramowaniu."
+        - "Własna ścieżka gracza: osobny przełącznik (Nagrywaj moją ścieżkę na tym telefonie), domyślnie wyłączony i pytany przy każdej grze, zapisuje pozycję co 10 sekund w granicach terenu, tylko w prywatnym folderze aplikacji; szablony polityki prywatności i oceny skutków tak mówią. Nie próbowane na prawdziwym telefonie z Androidem ani na iPhonie."
+        - "Podsumowanie gry i Moje gry: po grze podsumowanie i oś czasu zdarzeń zapisanych oraz własnych wpisów gracza, oznaczonych osobno, ze ścieżką na planie terenu zachowanym przez telefon z grą. Moje gry wymieniają zakończone gry. W oprogramowaniu."
+        - "Udostępnianie i eksport: karta do udostępnienia (obraz) oraz pliki GPX i CSV trafiają do menu udostępniania telefonu. Karta pokazuje własne wpisy gracza i ścieżkę tylko po zaznaczeniu. To jedyny sposób, w jaki cokolwiek opuszcza telefon z tego widoku. W oprogramowaniu."
+        - "Moje konto, w podsumowaniu gry: wysłanie gry na konto na serwerze strony, a ścieżki osobnym przyciskiem; kolejka bez sieci próbuje ponownie. Opcjonalny przełącznik, domyślnie wyłączony, wysyła każdą zakończoną grę sam i nigdy ścieżki. Aplikacja ma też Mój profil gracza, Moje statystyki, Moje osiągnięcia, kudos, skrzynkę odbiorczą z lokalnymi powiadomieniami i rankingi; część serwera strony jest w fazie 4. W oprogramowaniu, nie próbowane na prawdziwym telefonie."
     g_props:
       title: Urządzenia do gry i moduł I/O
       items:
@@ -1142,6 +1196,10 @@ roadmap:
         - "Kod z przeglądu prywatności: adres sieciowy wpisu audytu jest usuwany po 180 dniach (ustawienie); konto nieużywane przez 24 miesiące dostaje ostrzeżenie i jest anonimizowane 30 dni później; usunięcie danych osoby lub wycofana zgoda na udostępnianie chrono dociera do kontrolerów innych terenów, które usuwają swoje kopie; usunięcia są przechowywane jako skróty w rejestrze poza bazą danych i stosowane ponownie po przywróceniu; nowa strona obsługi oznacza recydywistów tylko jako informację doradczą (zwykłe ostrzeżenie nigdy się nie liczy), a ban domyślnie kończy się po 12 miesiącach; historia gier jest przechowywana 90 dni z identyfikatorami graczy, a wyniki drużyn bez nich 365. Przetestowane na komputerze."
         - "Teren akceptuje warunki udostępniania między terenami (jego administrator, na stronie ustawień), zanim udostępni pomiary chrono; wersja, data i konto są zapisywane, a gdy warunki się zmienią, udostępnianie jest wstrzymane do ich akceptacji. Teren jest administratorem danych swoich graczy, operator huba podmiotem przetwarzającym, a tereny, które udostępniają, są współadministratorami tylko dla tego kroku. Przetestowane na komputerze."
         - "Operator może ustawić hasło istniejącego konta z wiersza poleceń (<code>set-password</code>, pytane dwa razy bez wyświetlania, nigdy w linii poleceń): wyjście dla konta obsługi, które nie ma drugiego składnika i dlatego nie może zmienić metod logowania na stronie."
+        - "Profil gracza: znak wywoławczy (unikalny na serwerze, na hoście z wieloma terenami osobno dla każdego terenu) i jedno opcjonalne zdjęcie, z przełącznikami kudos i rankingów (domyślnie wyłączone). Zalogowane konta widzą znaki wywoławcze i zdjęcia; strony publiczne pokazują znaki wywoławcze, nigdy zdjęć. Administrator terenu może usunąć znak wywoławczy. W oprogramowaniu."
+        - "Sesje gier na koncie: gracz wysyła na swoje konto sesję zakończonej gry, a osobnym przyciskiem jej ścieżkę; serwer dopasowuje ją do własnej zsynchronizowanej gry i trzyma, dopóki gracz jej nie usunie albo nie minie osobisty okres przechowywania terenu (domyślnie 365 dni). Strony obsługi nigdy jej nie pokazują. W oprogramowaniu, przetestowane na komputerze."
+        - "Statystyki i osiągnięcia: serwer liczy statystyki gracza tylko ze zdarzeń zapisanych w zakończonych grach, więc ponowna synchronizacja nie liczy niczego dwa razy, a to, co gracz sam zanotował, nigdy się nie liczy; z nich zdobywa się 13 osiągnięć. Gracz może wyzerować liczniki. W oprogramowaniu."
+        - "Kudos: kciuk w górę bez tekstu między kontami, które grały w tę samą zapisaną grę, w ciągu 7 dni, oraz skrzynka odbiorcza czytana przez aplikację. Rankingi: obsługa terenu tworzy ranking za okres lub grę z zapisanych liczników, tylko dla kont, które się zgodziły i mają znak wywoławczy, i może go upublicznić (znaki wywoławcze, nigdy zdjęcia). Wyłączenie lub usunięcie konta usuwa wiersze. W oprogramowaniu."
     g_games:
       title: Gry, kluby i strony obsługi
       items:

@@ -259,6 +259,33 @@ the pages. Code blocks and anything else that is the same in every language stay
       </div>
     </section>
 
+    {# The player's own app (RFC 0000, increments 1-12): what a player can do, and the three principles.
+       Health data is only named as planned: it waits for a legal review and is not built. #}
+    <section class="band" aria-labelledby="players">
+      <div class="wrap">
+        <h2 id="players">{{ players.title }}</h2>
+        <p class="intro">{{ players.intro }}</p>
+        <ul class="features">
+          <li><h3>{{ players.features.f1.title }}</h3><p>{{ players.features.f1.text }}</p></li>
+          <li><h3>{{ players.features.f2.title }}</h3><p>{{ players.features.f2.text }}</p></li>
+          <li><h3>{{ players.features.f3.title }}</h3><p>{{ players.features.f3.text }}</p></li>
+          <li><h3>{{ players.features.f4.title }}</h3><p>{{ players.features.f4.text }}</p></li>
+          <li><h3>{{ players.features.f5.title }}</h3><p>{{ players.features.f5.text }}</p></li>
+          <li><h3>{{ players.features.f6.title }}</h3><p>{{ players.features.f6.text }}</p></li>
+          <li><h3>{{ players.features.f7.title }}</h3><p>{{ players.features.f7.text }}</p></li>
+          <li><h3>{{ players.features.f8.title }}</h3><p>{{ players.features.f8.text }}</p></li>
+          <li><h3>{{ players.features.f9.title }}</h3><p>{{ players.features.f9.text }}</p></li>
+        </ul>
+        <h3 id="players-principles" class="subhead">{{ players.principles_title }}</h3>
+        <ul class="features">
+          <li><h3>{{ players.principles.p1.title }}</h3><p>{{ players.principles.p1.text }}</p></li>
+          <li><h3>{{ players.principles.p2.title }}</h3><p>{{ players.principles.p2.text }}</p></li>
+          <li><h3>{{ players.principles.p3.title }}</h3><p>{{ players.principles.p3.text }}</p></li>
+        </ul>
+        <p>{{ players.planned }}</p>
+      </div>
+    </section>
+
     <section aria-labelledby="try">
       <div class="wrap">
         <h2 id="try">{{ try.title }}</h2>
