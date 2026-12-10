@@ -14,6 +14,22 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Share card, GPX and CSV export of a game** (draft RFC "player profile, game session and after-action",
+  increments 7 and 8; PRF-19, PRF-20, SHR-1 to SHR-10). A finished game's after-action view gains **Share and export**:
+  a **share card** (a PNG of 1080 x 1350 or 1080 x 1920 drawn on the phone from a widget: the field's name and logo, the
+  game, mode, date, time played, the teams' totals and the recorded counts; the self-reported counts only when the player
+  ticks them, in a dashed frame marked as the player's own notes, never as a result; no heart rate, nobody else), and a
+  **GPX 1.1** and a **CSV** file named `atalaia-<date>-<game>.<ext>`. All three go to the system share sheet through new
+  native plugins (`SharePlugin.kt` with a `FileProvider` on `cache/shares/`, `SharePlugin.swift` with
+  `UIActivityViewController`; channel `org.atalaia.app/sharesheet`) and are the only way anything leaves the phone from
+  the view. There is no track yet (increment 5): the GPX is valid with its metadata and no route, and says so; the writers
+  and the card take the track's points and map when it exists. The CSV's `detail` leaves out player ids and guards text
+  a spreadsheet would run as a formula. Shared vectors `protocol/vectors/session_export.json` written by a second
+  writer in Python (`tools/session_export_vectors.py`, in `check.sh` and CI) and checked byte for byte by the Dart
+  writers, which a hand-written GPX 1.1 structure check also validates. Texts in pt-PT, en, de and zh-TW (the zh-TW test
+  fonts regenerated); the player manuals (en, pt); golden tests of the card in the four languages and plugin channel
+  tests with a fake.
+
 - **After-action view and My games on the phone** (draft RFC "player profile, game session and after-action",
   increment 6; PRF-18, AAR-1 to AAR-7). When a session ends the deploy screen becomes the **after-action**, and a
   finished game in **My games** (the former *My sessions*) opens it later: the summary (game, field, mode, time played,

@@ -259,6 +259,13 @@ Quando uma sessão termina, o ecrã passa a mostrar o **balanço do jogo**; mais
 
 Ainda não há mapa do teu percurso nem frequência cardíaca.
 
+### Partilhar e exportar um jogo
+
+No fim do resumo de um jogo **terminado**, **Partilhar e exportar** tem três botões. Nada é enviado: a imagem e os ficheiros são feitos no telemóvel e só vão para onde os enviares com a folha de partilha do telemóvel. O jogo não guarda nenhuma cópia.
+
+- **Cartão para partilhar** mostra uma imagem (vertical 1080 × 1350, ou 1080 × 1920 para stories) com o nome e o logótipo do campo, o jogo, o modo, a data, o tempo de jogo, as pontuações das equipas e as contagens registadas. Nunca mostra frequência cardíaca nem nada sobre outras pessoas. A opção **Incluir os registos autodeclarados** está desligada; ao ligá-la, aparecem à parte, numa moldura tracejada marcada *Autodeclarado*, como notas de quem joga e nunca como resultado do jogo. Toca em **Partilhar** para escolher a app.
+- **Exportar GPX** e **Exportar CSV** partilham um ficheiro chamado `atalaia-<data>-<jogo>.gpx` ou `.csv` (a data do início; nada que identifique quem joga). O CSV tem uma linha por entrada da cronologia (`time_utc, game_time_ms, kind, type, team, detail, lat, lon, level, beacon, hr`; `kind` é `recorded` ou `self`, por isso as entradas próprias nunca se confundem com as do jogo); uma nota escrita fica em `detail`, e um texto que uma folha de cálculo possa executar como fórmula leva um apóstrofo à frente. O GPX leva o nome do jogo, o início e a descrição. **Ainda não tem percurso**, porque nesta versão o telemóvel não grava o trajeto; quando gravar, o GPX terá um trajeto por piso e o CSV as posições, e as exportações serão a única forma de saírem do telemóvel.
+
 ## 6. Partilha a tua posição e o limite do campo
 
 Partilhar a posição é opcional, e é a caixa que marcaste ou deixaste desmarcada no check-in (**Partilhar a minha posição com o jogo durante este jogo**). O interruptor abaixo é a mesma escolha: liga-o mais tarde ou desliga-o a qualquer momento. A tua posição vai só para o controlador do campo, durante o jogo. O controlador decide quem a pode ver: a organização e os marshals, e o teu squad se o jogo o permitir. Se o campo tiver um GM remoto com sessão iniciada no servidor do site, o GM remoto também a vê, enquanto a partilhares; o servidor do site não a guarda. A organização vê-a nos seus aparelhos ATAK, se os usar. A app desenha um mapa do campo com as posições que podes ver (mais abaixo); a consola não desenha quem joga. No *VIP / Carga*, a posição do VIP é o que extrai a equipa.

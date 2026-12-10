@@ -1,0 +1,453 @@
+{
+  "_doc": "Known answers for the game session's exports (draft RFC 'player profile, game session and after-action', increment 8; PRF-20, SHR-*). Each case: the session as the app keeps it (its JSON), the phone's own track (points with at, lat, lon, ele, level, beacon, hr; none today), the phone's offset from UTC in minutes, and the expected file name stem, GPX and CSV. Written by tools/session_export_vectors.py (--check fails when this file is stale); the app's writers (app/lib/session/session_export.dart) are checked against it byte for byte.",
+  "csv_columns": [
+    "time_utc",
+    "game_time_ms",
+    "kind",
+    "type",
+    "team",
+    "detail",
+    "lat",
+    "lon",
+    "level",
+    "beacon",
+    "hr"
+  ],
+  "cases": [
+    {
+      "name": "full session, no track",
+      "session": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "field_id": "f1",
+        "game_id": 7,
+        "game_name": "Domingo à Noite",
+        "mode_id": "org.atalaia.domination",
+        "team": "red",
+        "manual": false,
+        "started_at": 1796914800000,
+        "ended_at": 1796916185000,
+        "totals": {
+          "red": 120,
+          "blue": 90
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p1",
+              "remaining": 2,
+              "player_heals_used": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915100000,
+            "game_ms": 300000
+          },
+          {
+            "kind": "recorded",
+            "type": "kill.confirmed",
+            "at": 1796915450000,
+            "game_ms": 640000,
+            "team": "red",
+            "data": {
+              "player": "p9",
+              "owner": "p3",
+              "note": "a, \"b\"",
+              "ok": true
+            }
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915700000,
+            "game_ms": 900000,
+            "note": "sprained ankle, \"left\"\nnext line"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915705000,
+            "game_ms": 905000,
+            "note": "=HYPERLINK(\"x\")"
+          },
+          {
+            "kind": "self",
+            "type": "kill",
+            "at": 1796915710000,
+            "game_ms": 910000
+          },
+          {
+            "kind": "recorded",
+            "type": "zone.captured",
+            "at": 1796914801000,
+            "team": "blue",
+            "node": 1
+          }
+        ]
+      },
+      "track": [],
+      "offset_minutes": 0,
+      "stem": "atalaia-20261210-domingo-a-noite",
+      "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Atalaia\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n  <metadata>\n    <name>Domingo à Noite</name>\n    <desc>Atalaia game, mode Domination. No track was recorded for this session.</desc>\n    <time>2026-12-10T15:00:00Z</time>\n  </metadata>\n</gpx>\n",
+      "csv": "time_utc,game_time_ms,kind,type,team,detail,lat,lon,level,beacon,hr\r\n2026-12-10T15:00:01Z,,recorded,zone.captured,blue,,,,,,\r\n2026-12-10T15:05:00Z,300000,self,hit,,,,,,,\r\n2026-12-10T15:10:00Z,600000,recorded,medic.heal,red,player_heals_used=1; remaining=2,,,,,\r\n2026-12-10T15:10:40Z,640000,recorded,kill.confirmed,red,\"note=a, \"\"b\"\"; ok=true\",,,,,\r\n2026-12-10T15:15:00Z,900000,self,note,,\"sprained ankle, \"\"left\"\"\nnext line\",,,,,\r\n2026-12-10T15:15:05Z,905000,self,note,,\"'=HYPERLINK(\"\"x\"\")\",,,,,\r\n2026-12-10T15:15:10Z,910000,self,kill,,,,,,,\r\n"
+    },
+    {
+      "name": "full session, the phone one hour ahead of UTC",
+      "session": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "field_id": "f1",
+        "game_id": 7,
+        "game_name": "Domingo à Noite",
+        "mode_id": "org.atalaia.domination",
+        "team": "red",
+        "manual": false,
+        "started_at": 1796914800000,
+        "ended_at": 1796916185000,
+        "totals": {
+          "red": 120,
+          "blue": 90
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p1",
+              "remaining": 2,
+              "player_heals_used": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915100000,
+            "game_ms": 300000
+          },
+          {
+            "kind": "recorded",
+            "type": "kill.confirmed",
+            "at": 1796915450000,
+            "game_ms": 640000,
+            "team": "red",
+            "data": {
+              "player": "p9",
+              "owner": "p3",
+              "note": "a, \"b\"",
+              "ok": true
+            }
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915700000,
+            "game_ms": 900000,
+            "note": "sprained ankle, \"left\"\nnext line"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915705000,
+            "game_ms": 905000,
+            "note": "=HYPERLINK(\"x\")"
+          },
+          {
+            "kind": "self",
+            "type": "kill",
+            "at": 1796915710000,
+            "game_ms": 910000
+          },
+          {
+            "kind": "recorded",
+            "type": "zone.captured",
+            "at": 1796914801000,
+            "team": "blue",
+            "node": 1
+          }
+        ]
+      },
+      "track": [],
+      "offset_minutes": 60,
+      "stem": "atalaia-20261210-domingo-a-noite",
+      "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Atalaia\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n  <metadata>\n    <name>Domingo à Noite</name>\n    <desc>Atalaia game, mode Domination. No track was recorded for this session.</desc>\n    <time>2026-12-10T15:00:00Z</time>\n  </metadata>\n</gpx>\n",
+      "csv": "time_utc,game_time_ms,kind,type,team,detail,lat,lon,level,beacon,hr\r\n2026-12-10T15:00:01Z,,recorded,zone.captured,blue,,,,,,\r\n2026-12-10T15:05:00Z,300000,self,hit,,,,,,,\r\n2026-12-10T15:10:00Z,600000,recorded,medic.heal,red,player_heals_used=1; remaining=2,,,,,\r\n2026-12-10T15:10:40Z,640000,recorded,kill.confirmed,red,\"note=a, \"\"b\"\"; ok=true\",,,,,\r\n2026-12-10T15:15:00Z,900000,self,note,,\"sprained ankle, \"\"left\"\"\nnext line\",,,,,\r\n2026-12-10T15:15:05Z,905000,self,note,,\"'=HYPERLINK(\"\"x\"\")\",,,,,\r\n2026-12-10T15:15:10Z,910000,self,kill,,,,,,,\r\n"
+    },
+    {
+      "name": "late evening, local date differs from the UTC date",
+      "session": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "field_id": "f1",
+        "game_id": 7,
+        "game_name": "Domingo à Noite",
+        "mode_id": "org.atalaia.domination",
+        "team": "red",
+        "manual": false,
+        "started_at": 1796914800000,
+        "ended_at": 1796916185000,
+        "totals": {
+          "red": 120,
+          "blue": 90
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p1",
+              "remaining": 2,
+              "player_heals_used": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915100000,
+            "game_ms": 300000
+          },
+          {
+            "kind": "recorded",
+            "type": "kill.confirmed",
+            "at": 1796915450000,
+            "game_ms": 640000,
+            "team": "red",
+            "data": {
+              "player": "p9",
+              "owner": "p3",
+              "note": "a, \"b\"",
+              "ok": true
+            }
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915700000,
+            "game_ms": 900000,
+            "note": "sprained ankle, \"left\"\nnext line"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915705000,
+            "game_ms": 905000,
+            "note": "=HYPERLINK(\"x\")"
+          },
+          {
+            "kind": "self",
+            "type": "kill",
+            "at": 1796915710000,
+            "game_ms": 910000
+          },
+          {
+            "kind": "recorded",
+            "type": "zone.captured",
+            "at": 1796914801000,
+            "team": "blue",
+            "node": 1
+          }
+        ]
+      },
+      "track": [],
+      "offset_minutes": 540,
+      "stem": "atalaia-20261211-domingo-a-noite",
+      "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Atalaia\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n  <metadata>\n    <name>Domingo à Noite</name>\n    <desc>Atalaia game, mode Domination. No track was recorded for this session.</desc>\n    <time>2026-12-10T15:00:00Z</time>\n  </metadata>\n</gpx>\n",
+      "csv": "time_utc,game_time_ms,kind,type,team,detail,lat,lon,level,beacon,hr\r\n2026-12-10T15:00:01Z,,recorded,zone.captured,blue,,,,,,\r\n2026-12-10T15:05:00Z,300000,self,hit,,,,,,,\r\n2026-12-10T15:10:00Z,600000,recorded,medic.heal,red,player_heals_used=1; remaining=2,,,,,\r\n2026-12-10T15:10:40Z,640000,recorded,kill.confirmed,red,\"note=a, \"\"b\"\"; ok=true\",,,,,\r\n2026-12-10T15:15:00Z,900000,self,note,,\"sprained ankle, \"\"left\"\"\nnext line\",,,,,\r\n2026-12-10T15:15:05Z,905000,self,note,,\"'=HYPERLINK(\"\"x\"\")\",,,,,\r\n2026-12-10T15:15:10Z,910000,self,kill,,,,,,,\r\n"
+    },
+    {
+      "name": "manual session, no name",
+      "session": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "game_name": "",
+        "manual": true,
+        "started_at": 1796950800000,
+        "ended_at": 1796950860000,
+        "entries": []
+      },
+      "track": [],
+      "offset_minutes": 0,
+      "stem": "atalaia-20261211-game",
+      "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Atalaia\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n  <metadata>\n    <name>Atalaia game</name>\n    <desc>Atalaia game. No track was recorded for this session.</desc>\n    <time>2026-12-11T01:00:00Z</time>\n  </metadata>\n</gpx>\n",
+      "csv": "time_utc,game_time_ms,kind,type,team,detail,lat,lon,level,beacon,hr\r\n"
+    },
+    {
+      "name": "Chinese name, markup and an open session",
+      "session": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "game_name": "週日遊戲 <&> 'x'",
+        "manual": true,
+        "started_at": 1796947201500,
+        "entries": [
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796914805000,
+            "note": " edge "
+          }
+        ]
+      },
+      "track": [],
+      "offset_minutes": 480,
+      "stem": "atalaia-20261211-x",
+      "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Atalaia\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n  <metadata>\n    <name>週日遊戲 &lt;&amp;&gt; &apos;x&apos;</name>\n    <desc>Atalaia game. No track was recorded for this session.</desc>\n    <time>2026-12-11T00:00:01.500Z</time>\n  </metadata>\n</gpx>\n",
+      "csv": "time_utc,game_time_ms,kind,type,team,detail,lat,lon,level,beacon,hr\r\n2026-12-10T15:00:05Z,,self,note,,\" edge \",,,,,\r\n"
+    },
+    {
+      "name": "track on two levels with a beacon, a bad fix and heart rate",
+      "session": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "field_id": "f1",
+        "game_id": 7,
+        "game_name": "Domingo à Noite",
+        "mode_id": "org.atalaia.domination",
+        "team": "red",
+        "manual": false,
+        "started_at": 1796914800000,
+        "ended_at": 1796916185000,
+        "totals": {
+          "red": 120,
+          "blue": 90
+        },
+        "entries": [
+          {
+            "kind": "recorded",
+            "type": "medic.heal",
+            "at": 1796915400000,
+            "game_ms": 600000,
+            "team": "red",
+            "node": 2,
+            "data": {
+              "player": "p1",
+              "remaining": 2,
+              "player_heals_used": 1
+            }
+          },
+          {
+            "kind": "self",
+            "type": "hit",
+            "at": 1796915100000,
+            "game_ms": 300000
+          },
+          {
+            "kind": "recorded",
+            "type": "kill.confirmed",
+            "at": 1796915450000,
+            "game_ms": 640000,
+            "team": "red",
+            "data": {
+              "player": "p9",
+              "owner": "p3",
+              "note": "a, \"b\"",
+              "ok": true
+            }
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915700000,
+            "game_ms": 900000,
+            "note": "sprained ankle, \"left\"\nnext line"
+          },
+          {
+            "kind": "self",
+            "type": "note",
+            "at": 1796915705000,
+            "game_ms": 905000,
+            "note": "=HYPERLINK(\"x\")"
+          },
+          {
+            "kind": "self",
+            "type": "kill",
+            "at": 1796915710000,
+            "game_ms": 910000
+          },
+          {
+            "kind": "recorded",
+            "type": "zone.captured",
+            "at": 1796914801000,
+            "team": "blue",
+            "node": 1
+          }
+        ]
+      },
+      "track": [
+        {
+          "at": 1796914801000,
+          "lat": 38.7223456,
+          "lon": -9.1393123,
+          "ele": 12.5,
+          "level": 0
+        },
+        {
+          "at": 1796914807000,
+          "lat": 38.7224,
+          "lon": -9.1392,
+          "level": 0,
+          "hr": 142
+        },
+        {
+          "at": 1796914805000,
+          "beacon": "stair-2",
+          "level": 1
+        },
+        {
+          "at": 1796914809000,
+          "lat": 91.0,
+          "lon": 0.0,
+          "level": 0
+        },
+        {
+          "at": 1796914812000,
+          "lat": -1e-08,
+          "lon": 180.0,
+          "ele": -3.456,
+          "level": 1
+        },
+        {
+          "at": 1796915100000,
+          "lat": 38.7225,
+          "lon": -9.1391,
+          "level": 0
+        }
+      ],
+      "offset_minutes": 0,
+      "stem": "atalaia-20261210-domingo-a-noite",
+      "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Atalaia\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n  <metadata>\n    <name>Domingo à Noite</name>\n    <desc>Atalaia game, mode Domination. Track recorded on the player&apos;s phone. Indoor beacon points are not GPS and are left out.</desc>\n    <time>2026-12-10T15:00:00Z</time>\n  </metadata>\n  <trk>\n    <name>Domingo à Noite (level 0)</name>\n    <trkseg>\n      <trkpt lat=\"38.7223456\" lon=\"-9.1393123\"><ele>12.5</ele><time>2026-12-10T15:00:01Z</time></trkpt>\n      <trkpt lat=\"38.7224\" lon=\"-9.1392\"><time>2026-12-10T15:00:07Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>142</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions></trkpt>\n      <trkpt lat=\"38.7225\" lon=\"-9.1391\"><time>2026-12-10T15:05:00Z</time></trkpt>\n    </trkseg>\n  </trk>\n  <trk>\n    <name>Domingo à Noite (level 1)</name>\n    <trkseg>\n      <trkpt lat=\"0\" lon=\"-180\"><ele>-3.46</ele><time>2026-12-10T15:00:12Z</time></trkpt>\n    </trkseg>\n  </trk>\n</gpx>\n",
+      "csv": "time_utc,game_time_ms,kind,type,team,detail,lat,lon,level,beacon,hr\r\n2026-12-10T15:00:01Z,,recorded,zone.captured,blue,,,,,,\r\n2026-12-10T15:00:01Z,,position,gps,,,38.7223456,-9.1393123,0,,\r\n2026-12-10T15:00:05Z,,position,beacon,,,,,1,stair-2,\r\n2026-12-10T15:00:07Z,,position,gps,,,38.7224,-9.1392,0,,142\r\n2026-12-10T15:00:12Z,,position,gps,,,0,180,1,,\r\n2026-12-10T15:05:00Z,300000,self,hit,,,,,,,\r\n2026-12-10T15:05:00Z,,position,gps,,,38.7225,-9.1391,0,,\r\n2026-12-10T15:10:00Z,600000,recorded,medic.heal,red,player_heals_used=1; remaining=2,,,,,\r\n2026-12-10T15:10:40Z,640000,recorded,kill.confirmed,red,\"note=a, \"\"b\"\"; ok=true\",,,,,\r\n2026-12-10T15:15:00Z,900000,self,note,,\"sprained ankle, \"\"left\"\"\nnext line\",,,,,\r\n2026-12-10T15:15:05Z,905000,self,note,,\"'=HYPERLINK(\"\"x\"\")\",,,,,\r\n2026-12-10T15:15:10Z,910000,self,kill,,,,,,,\r\n"
+    },
+    {
+      "name": "beacons only: no GPS, so no trk",
+      "session": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "game_name": "",
+        "manual": true,
+        "started_at": 1796950800000,
+        "ended_at": 1796950860000,
+        "entries": []
+      },
+      "track": [
+        {
+          "at": 1796950800100,
+          "beacon": "hall",
+          "level": 0
+        }
+      ],
+      "offset_minutes": 0,
+      "stem": "atalaia-20261211-game",
+      "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Atalaia\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n  <metadata>\n    <name>Atalaia game</name>\n    <desc>Atalaia game. No track was recorded for this session. Indoor beacon points are not GPS and are left out.</desc>\n    <time>2026-12-11T01:00:00Z</time>\n  </metadata>\n</gpx>\n",
+      "csv": "time_utc,game_time_ms,kind,type,team,detail,lat,lon,level,beacon,hr\r\n2026-12-11T01:00:00.100Z,,position,beacon,,,,,0,hall,\r\n"
+    }
+  ]
+}

@@ -767,6 +767,8 @@ jobs:
         run: python tools/atak_xml_vectors.py --check
       - name: The mode package vectors are up to date
         run: python tools/mode_package_vectors.py --check
+      - name: The game session export vectors are up to date
+        run: python tools/session_export_vectors.py --check
       - name: The I/O pod's settings vectors are up to date
         run: python tools/pod_config_vectors.py --check
       - name: The Field Box's iBeacon vectors are up to date

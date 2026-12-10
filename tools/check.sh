@@ -24,6 +24,8 @@ python3 tools/pairing_vectors.py --check
 # The ATAK emitter's CoT, byte for byte on both controllers (PE24 slice S7).
 python3 tools/atak_xml_vectors.py --check
 python3 tools/mode_package_vectors.py --check
+# A game session's GPX and CSV exports, written twice (the app's Dart and this Python), byte for byte (draft RFC player profile, increment 8).
+python3 tools/session_export_vectors.py --check
 # The I/O pod's settings over CMD pod (decision PODC): the pod's C, both controllers and the vectors agree.
 python3 tools/pod_config_vectors.py --check
 # The Field Box's iBeacon (decisions BBC): the UUID, the advertisement bytes and the interval, from hashlib alone.

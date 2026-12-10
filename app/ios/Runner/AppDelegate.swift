@@ -15,7 +15,8 @@
 // vault for the secrets at rest, a key in the Keychain
 // (KeychainVaultPlugin.swift, decisions IOSK-1 to IOSK-6); and a replica's
 // photo for the arsenal, from the camera or the library (PhotoPlugin.swift,
-// decision PRF-6). Every
+// decision PRF-6) and a game's share card and exports for the share sheet
+// (SharePlugin.swift, decisions PRF-19, PRF-20). Every
 // other method, and every other channel (NFC, kiosk, foreground service, the
 // field's Wi-Fi, the I/O pod), is left out on purpose: Flutter then raises
 // MissingPluginException, which the Dart side reads as "not available"
@@ -47,6 +48,7 @@ import UIKit
       PasskeyPlugin.register(messenger: registrar.messenger())
       KeychainVaultPlugin.register(messenger: registrar.messenger())
       PhotoPlugin.register(messenger: registrar.messenger())
+      SharePlugin.register(messenger: registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AtalaiaLinks") {
       LinkPlugin.register(registrar: registrar)

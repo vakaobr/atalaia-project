@@ -151,7 +151,8 @@ with the Keystore on Android, decisions PD6 and PKA-4).
             </intent-filter>
         </receiver>
         <!-- Replica labels (PNG) handed to the share sheet: only labels/ of the
-             cache, read access granted per share (ShareFilePlugin); and
+             cache, read access granted per share (ShareFilePlugin); shares/, a game's
+             share card, GPX and CSV (SharePlugin); and
              photos/ of the cache, where the camera app writes a replica's
              photo, write access granted per capture (PhotoPlugin). -->
         <provider

@@ -21,9 +21,11 @@ import 'package:atalaia_app/security/bytes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-YamlMap _vectors() => loadYaml(
-  File('../protocol/vectors/capability_proxy.yaml').readAsStringSync(),
-) as YamlMap;
+YamlMap _vectors() =>
+    loadYaml(
+          File('../protocol/vectors/capability_proxy.yaml').readAsStringSync(),
+        )
+        as YamlMap;
 
 /// The pod of the shared vector pod_port_modules: a button, a target's hit
 /// sensor, a simple siren and an out4 module's four channels.

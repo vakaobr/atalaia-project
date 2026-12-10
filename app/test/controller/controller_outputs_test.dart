@@ -374,9 +374,11 @@ void main() {
   });
 
   test("node.modules' text: the shared vectors", () {
-    final v = jsonDecode(
-      File('../protocol/vectors/expansion.json').readAsStringSync(),
-    ) as Map;
+    final v =
+        jsonDecode(
+              File('../protocol/vectors/expansion.json').readAsStringSync(),
+            )
+            as Map;
     final mods = v['modules_text']! as Map;
     for (final c in mods['valid']! as List) {
       final got = parseModules(c['text'] as String);
@@ -392,9 +394,9 @@ void main() {
   });
 
   test("CMD 12's params: the shared vectors (cmd.json output_params)", () {
-    final v = jsonDecode(
-      File('../protocol/vectors/cmd.json').readAsStringSync(),
-    ) as Map;
+    final v =
+        jsonDecode(File('../protocol/vectors/cmd.json').readAsStringSync())
+            as Map;
     final p = v['output_params']! as Map;
     for (final c in p['valid']! as List) {
       expect(outputParamsProblem(c['params']), isNull, reason: '${c['name']}');

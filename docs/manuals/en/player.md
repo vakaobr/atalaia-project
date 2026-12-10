@@ -259,6 +259,13 @@ When a session ends, the deploy screen turns into the **after-action**; later, t
 
 There is no map of your track and no heart rate yet.
 
+### Share and export a game
+
+At the foot of the summary of a **finished** game, **Share and export** has three buttons. Nothing is uploaded: the picture and the files are made on your phone and go only where you send them with the phone's share sheet. The game keeps no copy.
+
+- **Share card** shows a picture (portrait 1080 × 1350, or 1080 × 1920 for stories) with the field's name and logo, the game, the mode, the date, the time you played, the teams' scores and the recorded counts. It never shows a heart rate or anything about another player. The tick **Include my self-reported counts** is off; when you switch it on, they appear apart, in a dashed frame marked *Self-reported*, as your own notes and never as the game's result. Tap **Share** to choose the app.
+- **Export GPX** and **Export CSV** share a file named `atalaia-<date>-<game>.gpx` or `.csv` (the date of the start; nothing that names you). The CSV has one row per timeline entry (`time_utc, game_time_ms, kind, type, team, detail, lat, lon, level, beacon, hr`; `kind` is `recorded` or `self`, so your own entries are never mistaken for the game's); a note you wrote is in `detail`, and a text that a spreadsheet could run as a formula gets a leading apostrophe. The GPX holds the game's name, start and description. **There is no route in it yet**, because the phone does not record your track in this version; once it does, the GPX will have one track per floor and the CSV your positions, and the exports will be the only way they leave the phone.
+
 ## 6. Share your position and the field boundary
 
 Sharing your position is optional, and it is the box you ticked or left unticked at check-in (**Share my position with the game during this game**). The switch below is the same choice: switch it on later or off at any time. Your position goes to the field controller only, during the game. The controller decides who may see it: the organisers and marshals, and your squad if the game allows it. If the field has a remote GM signed in on the site server, the remote GM sees it too, while you share it; the site server does not keep it. The organisers see it on their ATAK devices, if they use them. The app draws a map of the field with the positions you may see (see below); the console does not draw players. In *VIP / Payload* the VIP's position is what extracts the team.

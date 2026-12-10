@@ -46,6 +46,7 @@ class Harness {
     this.authBrowser,
     this.passkeys,
     this.share,
+    this.sessionShare,
     this.picker,
     this.photos,
     this.location,
@@ -81,6 +82,7 @@ class Harness {
   final AuthBrowser? authBrowser;
   final PasskeyService? passkeys;
   final FileSharer? share;
+  final SessionSharer? sessionShare;
   final FilePicker? picker;
   final PhotoSource? photos;
 
@@ -124,6 +126,7 @@ class Harness {
     authBrowser: authBrowser,
     passkeys: passkeys,
     share: share,
+    sessionShare: sessionShare,
     picker: picker,
     photos: photos,
     location: location,
@@ -200,6 +203,7 @@ Harness harness({
   AuthBrowser? authBrowser,
   PasskeyService? passkeys,
   FileSharer? share,
+  SessionSharer? sessionShare,
   FilePicker? picker,
   PhotoSource? photos,
   LocationService? location,
@@ -221,6 +225,7 @@ Harness harness({
   authBrowser: authBrowser,
   passkeys: passkeys,
   share: share,
+  sessionShare: sessionShare,
   picker: picker,
   photos: photos,
   location: location,

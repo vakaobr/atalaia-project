@@ -15,6 +15,10 @@
 /// * a link to the account's history of the game, only when the site server
 ///   already has it.
 ///
+/// * for an ended session, the share card (a PNG) and the GPX and CSV
+///   exports through the system share sheet (share_card.dart,
+///   session_export.dart): the only way anything leaves the phone from here.
+///
 /// No map and no heart rate yet (the track is increment 5; health is held):
 /// [AfterActionView.extraSections] and [mergeTimeline]'s `extra` are where
 /// they go, so nothing here is a placeholder.
@@ -32,7 +36,9 @@ import '../prop/game_timer.dart';
 import '../ui/widgets.dart';
 import 'after_action.dart';
 import 'deploy_screen.dart' show EntryTile;
+import 'session_export.dart' show TrackPoint;
 import 'session_model.dart';
+import 'share_card.dart';
 
 /// The after-action of one session as a page, from "My games".
 class AfterActionScreen extends StatelessWidget {
@@ -62,6 +68,8 @@ class AfterActionView extends StatefulWidget {
     this.teams = TeamBranding.none,
     this.findHistory,
     this.extraSections = const [],
+    this.track = const [],
+    this.cardTrackLayer,
     super.key,
   });
   final GameSession session;
@@ -72,6 +80,11 @@ class AfterActionView extends StatefulWidget {
   /// (the map on the kept plan), each a titled block of its own.
   final List<Widget> extraSections;
 
+  /// The phone's own track for the GPX and CSV exports (increment 5: none
+  /// yet) and the widget that draws it on the share card.
+  final List<TrackPoint> track;
+  final Widget? cardTrackLayer;
+
   @override
   State<AfterActionView> createState() => _AfterActionViewState();
 }
@@ -79,6 +92,7 @@ class AfterActionView extends StatefulWidget {
 class _AfterActionViewState extends State<AfterActionView> {
   WidgetBuilder? _history;
   String? _fieldName;
+  FieldBranding? _branding;
 
   @override
   void initState() {
@@ -93,6 +107,12 @@ class _AfterActionViewState extends State<AfterActionView> {
     if (fid != null) {
       final f = await services.trust.known(fid);
       if (mounted && f != null) setState(() => _fieldName = f.fieldName);
+      try {
+        final b = await services.branding.cached(fid);
+        if (mounted && b != null) setState(() => _branding = b);
+      } on Object {
+        // the card then has no logo: no branding is not an error
+      }
     }
     if (!session.ended || session.manual || session.fieldId == null) return;
     WidgetBuilder? link;
@@ -254,6 +274,16 @@ class _AfterActionViewState extends State<AfterActionView> {
             ),
           ),
         ],
+        if (session.ended)
+          ShareButtons(
+            session,
+            fieldName: _fieldName,
+            logo: _branding?.logo?.bytes,
+            accent: _branding?.accent,
+            teams: widget.teams,
+            track: widget.track,
+            trackLayer: widget.cardTrackLayer,
+          ),
         SectionTitle(s.t('deploy.timeline')),
         Text(
           s.t('aar.timeline_hint'),

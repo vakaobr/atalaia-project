@@ -21,9 +21,13 @@ import 'package:yaml/yaml.dart';
 /// The pod of the shared vector pod_simple_output: buttons, ring, case and a
 /// siren (feedback false).
 PodIdent vectorPod() {
-  final y = loadYaml(
-    File('../protocol/vectors/capability_proxy.yaml').readAsStringSync(),
-  ) as YamlMap;
+  final y =
+      loadYaml(
+            File(
+              '../protocol/vectors/capability_proxy.yaml',
+            ).readAsStringSync(),
+          )
+          as YamlMap;
   final idents = (y['pod_relay'] as YamlMap)['ident'] as YamlList;
   final v = idents.firstWhere((i) => i['name'] == 'pod_simple_output');
   return decodeIdent(hexDecode(v['payload'] as String));
@@ -147,9 +151,9 @@ void main() {
       ]),
     );
     o.gameStart(0);
-    final v = jsonDecode(
-      File('../protocol/vectors/cmd.json').readAsStringSync(),
-    ) as Map;
+    final v =
+        jsonDecode(File('../protocol/vectors/cmd.json').readAsStringSync())
+            as Map;
     final p = v['output_params']! as Map;
     var t = 1000;
     for (final c in p['refused']! as List) {

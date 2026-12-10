@@ -188,8 +188,10 @@ void main() {
 
     test('the registry as the controller lists it, the UUID in any case', () {
       expect(
-        RegisteredBeacon.fromApi({'id': '12:34', 'uuid': uuid.toLowerCase()})!
-            .uuid,
+        RegisteredBeacon.fromApi({
+          'id': '12:34',
+          'uuid': uuid.toLowerCase(),
+        })!.uuid,
         uuid,
       );
       for (final bad in <Object?>[
@@ -813,9 +815,9 @@ void main() {
     }
 
     // The line under the switch that says what is shared (LSW-2).
-    String? mode(WidgetTester tester) => (tester.widget(
-      find.byKey(const Key('player-share-mode')),
-    ) as Text).data;
+    String? mode(WidgetTester tester) =>
+        (tester.widget(find.byKey(const Key('player-share-mode'))) as Text)
+            .data;
 
     testWidgets('a field without beacons: nothing asked, GPS only', (
       tester,
@@ -1231,9 +1233,8 @@ void main() {
           findsNothing, // the note is the Text itself
         );
         expect(
-          (tester.widget(
-            find.byKey(const Key('player-beacons-note')),
-          ) as Text).data,
+          (tester.widget(find.byKey(const Key('player-beacons-note'))) as Text)
+              .data,
           contains('keeps the last floor'),
         );
         debugDefaultTargetPlatformOverride = null;
