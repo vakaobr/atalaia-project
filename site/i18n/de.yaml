@@ -68,8 +68,8 @@ meta:
 
 header:
   translation_notice: "Diese Seite wurde von einem KI-Modell übersetzt und noch nicht geprüft. Spielst du auf Deutsch? Hilf uns beim Prüfen: docs/translations im GitHub-Repository."
-  # The test server is off while the maintainer travels (2026-11-12): empty it on return.
-  server_notice: "Der Testserver und seine Live-Demo (tests.atalaia-project.link und demo.atalaia-project.link) sind bis etwa 3. Dezember 2026 offline, solange der Maintainer auf Reisen ist. Diese Seite, der Code und die Releases auf GitHub bleiben verfügbar."
+  # The test server\'s downtime (e.g. while the maintainer travels): empty, the notice is hidden.
+  server_notice: ""
   skip: Zum Inhalt springen
   home: Atalaia-Startseite
   sections: Bereiche

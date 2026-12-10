@@ -66,8 +66,8 @@ meta:
 
 header:
   translation_notice: ""
-  # The test server is off while the maintainer travels (2026-11-12): empty it on return.
-  server_notice: "O servidor de testes e a demonstração ao vivo (tests.atalaia-project.link e demo.atalaia-project.link) estão desligados até cerca de 3 de dezembro de 2026, durante uma viagem de quem mantém o projeto. Esta página, o código e as versões no GitHub continuam disponíveis."
+  # The test server\'s downtime (e.g. while the maintainer travels): empty, the notice is hidden.
+  server_notice: ""
   skip: Saltar para o conteúdo
   home: Atalaia, página inicial
   sections: Secções

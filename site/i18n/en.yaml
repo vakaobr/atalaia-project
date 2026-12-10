@@ -62,8 +62,8 @@ meta:
 
 header:
   translation_notice: ""
-  # The test server is off while the maintainer travels (2026-11-12): empty it on return.
-  server_notice: "The test server and its live demo (tests.atalaia-project.link and demo.atalaia-project.link) are offline until about 3 December 2026 while the maintainer is travelling. This page, the code and the releases on GitHub stay available."
+  # The test server\'s downtime (e.g. while the maintainer travels): empty, the notice is hidden.
+  server_notice: ""
   skip: Skip to content
   home: Atalaia home
   sections: Sections
