@@ -236,6 +236,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Widget _row(Strings s, BoardRow r, List<String> metrics) {
     final scheme = Theme.of(context).colorScheme;
+    // On the player's own row the text must sit on primaryContainer, so use
+    // its paired foreground colour; otherwise keep the inherited colour.
+    final fg = r.you ? scheme.onPrimaryContainer : null;
     return Card(
       key: Key('board-row-${r.rank}'),
       color: r.you ? scheme.primaryContainer : null,
@@ -249,9 +252,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               child: Text(
                 '${r.rank}',
                 semanticsLabel: s.t('board.rank', {'n': r.rank}),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
+                  color: fg,
                 ),
               ),
             ),
@@ -262,12 +266,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   Text(
                     r.you ? '${r.callSign} · ${s.t('board.you')}' : r.callSign,
                     key: Key('board-name-${r.rank}'),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: fg),
                   ),
                   for (final m in metrics)
                     Text(
                       '${s.t(boardMetricKey(m))}: '
                       '${statValue(s, m, r.values[m] ?? 0)}',
+                      style: TextStyle(color: fg),
                     ),
                 ],
               ),
