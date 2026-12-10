@@ -14,22 +14,85 @@
 /// nothing in this file needs to change for either.
 library;
 
+import 'dart:math' as math;
+
 import 'session_model.dart';
 
-/// What a timeline line is, apart from the two kinds of entry the session
-/// keeps today. Later increments add `position` and `health` (RFC section 5's
+/// What a timeline line is: the two kinds of entry the session keeps, and a
+/// `position` change of the player's own track (increment 5: the beacon or
+/// room the phone is in). A later increment adds `health` (RFC section 5's
 /// CSV `kind` column); the view draws only what it knows.
-enum TimelineKind { recorded, self }
+enum TimelineKind { recorded, self, position }
 
 /// One line of the merged timeline: an entry and where it sits on the one
 /// time axis, [axisMs] (milliseconds since the epoch on the phone's clock).
 final class TimelineItem {
-  const TimelineItem(this.kind, this.axisMs, {this.entry});
+  const TimelineItem(this.kind, this.axisMs, {this.entry, this.point});
   final TimelineKind kind;
   final int axisMs;
 
   /// The session entry behind it (null for items a later source adds).
   final SessionEntry? entry;
+
+  /// The track point behind a `position` item.
+  final TrackPoint? point;
+}
+
+/// The track's beacon and room changes as timeline items, for
+/// [mergeTimeline]'s `extra`: one when the phone first hears a beacon and
+/// one each time the beacon (or room) changes. GPS points make none: they
+/// are the map's. The points' times are the phone's own clock, as the axis.
+List<TimelineItem> trackTimeline(GameSession session) {
+  final items = <TimelineItem>[];
+  String? last;
+  for (final p in session.trackPoints) {
+    final b = p.beaconId;
+    if (b == null) {
+      last = null; // back outdoors: the next beacon is a change again
+      continue;
+    }
+    final key = '$b|${p.room ?? ''}';
+    if (key == last) continue;
+    last = key;
+    items.add(TimelineItem(TimelineKind.position, p.tMs, point: p));
+  }
+  return items;
+}
+
+/// How far the track went, in metres: the GPS points in a row, a gap of more
+/// than [maxGap] (a stretch indoors, a pause) not counted. Points with an
+/// accuracy worse than [maxAccuracyM] are left out so GPS jitter does not
+/// add up.
+double trackDistanceM(
+  Iterable<TrackPoint> points, {
+  Duration maxGap = const Duration(minutes: 2),
+  double maxAccuracyM = 50,
+}) {
+  var total = 0.0;
+  TrackPoint? prev;
+  for (final p in points) {
+    if (!p.hasFix || (p.accuracyM != null && p.accuracyM! > maxAccuracyM)) {
+      continue;
+    }
+    final q = prev;
+    if (q != null && p.tMs - q.tMs <= maxGap.inMilliseconds) {
+      total += _haversineM(q.lat!, q.lon!, p.lat!, p.lon!);
+    }
+    prev = p;
+  }
+  return total;
+}
+
+double _haversineM(double lat1, double lon1, double lat2, double lon2) {
+  const r = 6371000.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+  final a =
+      math.pow(math.sin(dLat / 2), 2) +
+      math.cos(rad(lat1)) *
+          math.cos(rad(lat2)) *
+          math.pow(math.sin(dLon / 2), 2);
+  return 2 * r * math.asin(math.min(1, math.sqrt(a)));
 }
 
 /// The recorded events and the self-reported entries on one time axis,

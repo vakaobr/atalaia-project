@@ -59,13 +59,17 @@
 	<string>Atalaia uses the camera to scan the QR codes of join cards and field posters, and to take a photo of one of your replicas for "My replicas", which stays on this phone.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Atalaia talks to the field controller on the field's Wi-Fi network: the game's feed, the GM console and check-in.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>AtalaiaPositions</key>
 		<string>Atalaia asks for your precise location once, so the organisers see where you are on the field; it is used only while you share your position in a game.</string>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Atalaia uses your location, and the field's Bluetooth beacons indoors, only while you are in a game with the app open and have chosen to share your position with the organisers.</string>
+	<string>Atalaia uses your location, and the field's Bluetooth beacons indoors, only during a game and only if you choose to share your position with the organisers or to record your own track on this phone. With the track switch on, it keeps going while the screen is locked.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

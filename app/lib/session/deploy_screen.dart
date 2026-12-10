@@ -27,6 +27,9 @@ import '../app.dart';
 import '../arsenal/arsenal_screen.dart' show arsenalName;
 import '../branding/field_branding.dart';
 import '../l10n/strings.dart';
+import '../position/field_bounds.dart' show FieldBounds;
+import '../position/track_recorder.dart';
+import '../position/track_switch.dart';
 import '../platform/platform_check.dart';
 import '../player/field_feed.dart';
 import '../branding/branded.dart' show teamLabel;
@@ -91,6 +94,10 @@ class _DeployScreenState extends State<DeployScreen> {
   var _ownsRecorder = false;
   SessionTimer? _timer;
   var _ownsTimer = false;
+
+  /// The track of a session started by hand (no field, so no boundary and
+  /// no beacons): the same switch the player view has next to the sharing.
+  TrackRecorder? _track;
   final _name = TextEditingController();
   Timer? _tick;
   var _screenOn = false;
@@ -125,6 +132,16 @@ class _DeployScreenState extends State<DeployScreen> {
         _ownsTimer = true;
       }
       _timer = t;
+      final here = _services.location;
+      if (widget.feed == null && here != null) {
+        _track = TrackRecorder(
+          location: here,
+          session: r,
+          bounds: () => FieldBounds.none,
+          onStopped: () => _services.foreground.stop(),
+          now: widget.now,
+        );
+      }
       unawaited(_services.checkins.load());
       _tick = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
@@ -135,6 +152,8 @@ class _DeployScreenState extends State<DeployScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _track?.stop();
+    _track?.dispose();
     if (_ownsTimer) _timer?.dispose();
     _name.dispose();
     if (_screenOn) unawaited(_services.device.keepScreenOn(false));
@@ -273,6 +292,15 @@ class _DeployScreenState extends State<DeployScreen> {
             key: const Key('deploy-background'),
             style: TextStyle(color: Theme.of(context).hintColor),
           ),
+          if (_track != null)
+            TrackSwitch(
+              recorder: _track!,
+              onStarted: () => _services.foreground.start(
+                title: s.t('player.track_title'),
+                text: s.t('player.track_text'),
+                location: true,
+              ),
+            ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             key: const Key('deploy-end'),

@@ -279,6 +279,59 @@ class SessionRecorder extends ChangeNotifier {
     return true;
   }
 
+  // --- the player's own track (RFC section 4, PRF-15) -------------------------
+  //
+  // The points come from lib/position/track_recorder.dart; they are kept in
+  // the session file, between the session's start and end, and go nowhere
+  // else (this class has no client, PRF-13).
+
+  /// How often a growing track is written out: the file holds everything, so
+  /// not on every point. A pause, the end and [flush] always write.
+  static const trackSaveEvery = Duration(seconds: 30);
+  int _trackSavedAtMs = 0;
+
+  /// The track switch was turned on (and stays noted when it is turned off:
+  /// the session was recorded with a track): the session says so (also with no point
+  /// yet, so the after-action can tell "nothing inside the boundary" from
+  /// "not recorded"). False with no running session.
+  bool startTrack() {
+    final s = session;
+    if (s == null || s.ended) return false;
+    s.trackOn = true;
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  /// Keeps [p] when the session is running and the point lies between its
+  /// start and now (never after the end, never before the start).
+  bool addTrackPoint(TrackPoint p) {
+    final s = session;
+    if (s == null || s.ended || !s.trackOn) return false;
+    if (p.tMs < s.startedAtMs || p.tMs > _t.millisecondsSinceEpoch + 60000) {
+      return false;
+    }
+    if (!s.addTrackPoint(p)) return false;
+    final now = _t.millisecondsSinceEpoch;
+    if (now - _trackSavedAtMs >= trackSaveEvery.inMilliseconds) {
+      _trackSavedAtMs = now;
+      _save();
+    } else {
+      _dirty = true; // written with the next save, the end or flush
+    }
+    notifyListeners();
+    return true;
+  }
+
+  /// Deletes the track from the session on the phone (the player's choice).
+  void deleteTrack() {
+    final s = session;
+    if (s == null) return;
+    s.clearTrack();
+    _save();
+    notifyListeners();
+  }
+
   /// Ends the session by hand.
   void end() {
     if (active) _end();
@@ -304,7 +357,10 @@ class SessionRecorder extends ChangeNotifier {
   }
 
   /// Waits until what changed so far is saved (tests, and leaving the view).
-  Future<void> flush() => _turn;
+  Future<void> flush() {
+    if (_dirty) _save();
+    return _turn;
+  }
 
   @override
   void dispose() {

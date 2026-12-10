@@ -63,6 +63,9 @@ class LocationPlugin(private val activity: Activity, messenger: BinaryMessenger)
             "enabled" -> result.success(
                 manager?.let { lm -> if (Build.VERSION.SDK_INT >= 28) lm.isLocationEnabled else true } ?: false,
             )
+            // Background fixes are an iOS switch (the track, PRF-14): here the
+            // foreground service of type location keeps them coming.
+            "background" -> result.success(true)
             else -> result.notImplemented()
         }
     }

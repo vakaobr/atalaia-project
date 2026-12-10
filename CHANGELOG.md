@@ -14,6 +14,21 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **The player's own track, recorded on the phone** (draft RFC "player profile, game session and after-action",
+  increment 5; PRF-14 to PRF-17, TRC-1 to TRC-11). A separate switch, **Record my track on this phone** (pt-PT
+  "Gravar o meu trajeto neste telemóvel"), next to position sharing and in the deploy screen of a session started by
+  hand: **off by default, never pre-ticked, asked per session**, and it works without sharing. It saves a point (time,
+  latitude, longitude, accuracy, altitude, the floor if given; indoors the beacon and room) every 10 s into the session
+  file in the app's private folder, **only between the session's start and end and only inside the field's boundary**
+  (`field_bounds.dart`; fixes wait in memory until the boundary is read, and an outside point is dropped). It sends
+  nothing to the controller or anyone (`deploy_sends_nothing_test` covers it). Android records in the existing foreground
+  service (type `location`); on iOS `UIBackgroundModes` `location` is declared and background updates (with the blue
+  indicator) are turned on through a new `background` method of the location channel **only while the switch is on**.
+  The after-action gains a **track section** (point count, distance, a drawing of the track, delete the track) and the
+  beacon and room changes join its timeline (`mergeTimeline(extra:)`); `GameSession.trackPoints` is there for the
+  GPX/CSV export. Session files from before tracks load as before. Texts in pt-PT, en, de and zh-TW (the zh-TW test
+  font subset made again for nine characters); the player manuals (en, pt). Recorder, boundary cut, permission flow,
+  session round trip and golden tests. Not yet tried on a real Android or iPhone.
 - **The player profile on the site server: call sign and photo** (draft RFC "player profile, game session and after-action",
   increment 9; PRF-3 to PRF-5; PRO-1 to PRO-9). An account can set a **call sign** (2-24 characters, letters and digits of any
   script, space, `-`, `_`, `.`; unique on the server, per field on a hosted hub, ignoring case and width after Unicode NFKC),

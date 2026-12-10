@@ -21,6 +21,7 @@ import 'package:atalaia_app/session/sessions_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../position/track_recorder_test.dart' show FakeLocation;
 import '../support/app_harness.dart';
 import '../support/session_fixtures.dart';
 
@@ -228,6 +229,67 @@ void main() {
       );
       await tester.pumpAndSettle();
       await snap(tester, 'after_action', lang);
+    });
+
+    testWidgets('after-action with the player\'s own track (${lang.code})', (
+      tester,
+    ) async {
+      // increment 5 (PRF-15): the track alone (no plan is kept with the
+      // game), the points indoors by beacon and room in the timeline
+      await phone(tester, height: 1700);
+      final h = harness(language: lang);
+      final at = t0.millisecondsSinceEpoch;
+      final track = <TrackPoint>[
+        for (var i = 0; i < 40; i++)
+          TrackPoint(
+            tMs: at + 10000 * i,
+            lat: 38.7000 + 0.00004 * i + 0.00012 * (i % 7 == 3 ? 1 : 0),
+            lon: -9.1500 + 0.00006 * i - 0.00004 * (i % 5),
+            accuracyM: 4,
+          ),
+        TrackPoint(tMs: at + 410000, beaconId: '1:2', room: 'Barracks'),
+        TrackPoint(tMs: at + 420000, beaconId: '1:2', room: 'Barracks'),
+        for (var i = 0; i < 10; i++)
+          TrackPoint(
+            tMs: at + 430000 + 10000 * i,
+            lat: 38.7016 - 0.00005 * i,
+            lon: -9.1476 + 0.00003 * i,
+            accuracyM: 5,
+          ),
+      ];
+      final session = GameSession(
+        id: '00000000-0000-4000-8000-000000000004',
+        startedAtMs: at,
+        endedAtMs: at + 23 * 60000 + 5000,
+        fieldId: 'f1',
+        gameId: 7,
+        gameName: 'Domingo',
+        team: 'red',
+        trackOn: true,
+        track: track,
+        entries: [
+          SessionEntry(kind: EntryKind.self, type: 'hit', atMs: at + 300000),
+        ],
+      );
+      await tester.pumpWidget(
+        h.app(home: AfterActionScreen(session, findHistory: (_) async => null)),
+      );
+      await tester.pumpAndSettle();
+      await snap(tester, 'after_action_track', lang);
+    });
+
+    testWidgets('deploy by hand, the track switch (${lang.code})', (
+      tester,
+    ) async {
+      await phone(tester, height: 1000);
+      final h = harness(language: lang, location: FakeLocation());
+      // A fixed clock: the elapsed time on screen must not depend on the machine's speed.
+      final clock = Clock();
+      await tester.pumpWidget(h.app(home: DeployScreen(now: clock.call)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('deploy-start')));
+      await tester.pumpAndSettle();
+      await snap(tester, 'deploy_manual_track', lang);
     });
 
     testWidgets('my sessions (${lang.code})', (tester) async {

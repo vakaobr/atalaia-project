@@ -5,4 +5,4 @@
 "NFCReaderUsageDescription" = "A Atalaia lê etiquetas NFC para entrares num jogo e para verificar as etiquetas de quem joga.";
 "NSCameraUsageDescription" = "A Atalaia usa a câmara para ler os códigos QR dos cartões de entrada e dos cartazes do campo, e para tirar uma fotografia de uma réplica para «As minhas réplicas», que fica neste telemóvel.";
 "NSLocalNetworkUsageDescription" = "A Atalaia comunica com o controlador do campo pela rede Wi-Fi do campo: o feed do jogo, a consola do GM e o check-in.";
-"NSLocationWhenInUseUsageDescription" = "A Atalaia usa a tua localização, e as balizas Bluetooth do campo no interior, só enquanto estás num jogo com a app aberta e escolheste partilhar a tua posição com a organização.";
+"NSLocationWhenInUseUsageDescription" = "A Atalaia usa a localização, e as balizas Bluetooth do campo no interior, só durante um jogo e só se for escolhido partilhar a posição com a organização ou gravar o trajeto neste telemóvel. Com a gravação do trajeto ligada, continua com o ecrã bloqueado.";
