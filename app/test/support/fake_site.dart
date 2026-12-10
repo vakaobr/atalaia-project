@@ -260,10 +260,8 @@ class FakeSite {
   /// operator has not published one).
   var noticeVersion = '2026-11';
   Map<String, String> noticeTexts = {
-    'pt':
-        '# Aviso de privacidade\n\nTratamos o teu **nome**.\n\n- guardamos o registo\n- apagamos a pedido',
-    'en':
-        '# Privacy notice\n\nWe keep your **name**.\n\n- we keep the registration\n- we erase on request',
+    'pt': '# Aviso de privacidade\n\nTratamos o teu **nome**.\n\n- guardamos o registo\n- apagamos a pedido',
+    'en': '# Privacy notice\n\nWe keep your **name**.\n\n- we keep the registration\n- we erase on request',
     'de': '# Datenschutzhinweis\n\nWir speichern deinen Namen.',
   };
 
@@ -384,9 +382,8 @@ class FakeSite {
     if (method == 'GET' && path == '/me/chrono') {
       return SiteResponse(200, {'fields': chronoFields});
     }
-    final m = RegExp(
-      r'^/me/consents/chrono-sharing/([0-9a-f-]+)$',
-    ).firstMatch(path);
+    final m = RegExp(r'^/me/consents/chrono-sharing/([0-9a-f-]+)$')
+        .firstMatch(path);
     if (m == null) return null;
     final field = m.group(1)!;
     final live = consentRecords.where(
@@ -576,9 +573,8 @@ class FakeSite {
       m['accepted_at'] = '2026-11-04T10:00:00+00:00';
       return SiteResponse(200, m);
     }
-    final one = RegExp(
-      r'^/clubs/([^/]+)(/members(?:/([^/]+))?)?$',
-    ).firstMatch(path);
+    final one = RegExp(r'^/clubs/([^/]+)(/members(?:/([^/]+))?)?$')
+        .firstMatch(path);
     if (one == null) return null;
     final id = one.group(1)!;
     if (!clubs.containsKey(id)) return err(404, 'club_not_found');
@@ -766,9 +762,9 @@ class FakeSite {
 
     const ok = SiteResponse(204, null);
     final id = RegExp(r'^/me/passkeys/([^/]+)$').firstMatch(path)?.group(1);
-    final provider = RegExp(
-      r'^/me/identities/([a-z]+)$',
-    ).firstMatch(path)?.group(1);
+    final provider = RegExp(r'^/me/identities/([a-z]+)$')
+        .firstMatch(path)
+        ?.group(1);
     switch ('$method $path') {
       case 'GET /me/login-methods':
         return SiteResponse(200, {
@@ -1129,9 +1125,8 @@ class FakeSite {
       regs[id] = r;
       return SiteResponse(201, _withTicket(r));
     }
-    final bind = RegExp(
-      r'^/me/registrations/([0-9a-f-]+)/binding$',
-    ).firstMatch(path);
+    final bind = RegExp(r'^/me/registrations/([0-9a-f-]+)/binding$')
+        .firstMatch(path);
     if (bind != null && method == 'PUT') {
       // The registering phone's key (TKB-1); an older site server has no
       // such call ([bindingSupported] false: 404).
@@ -1141,9 +1136,8 @@ class FakeSite {
       r['binding_key'] = b['binding_key'];
       return SiteResponse(200, _regJson(r));
     }
-    final mine = RegExp(
-      r'^/me/registrations/([0-9a-f-]+)(/ticket)?$',
-    ).firstMatch(path);
+    final mine = RegExp(r'^/me/registrations/([0-9a-f-]+)(/ticket)?$')
+        .firstMatch(path);
     if (mine != null) {
       final r = regs[mine.group(1)];
       if (r == null) return err(404, 'registration_not_found');

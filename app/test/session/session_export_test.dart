@@ -16,11 +16,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/gpx_check.dart';
 
-final _vectors =
-    jsonDecode(
-          File('../protocol/vectors/session_export.json').readAsStringSync(),
-        )
-        as Map<String, Object?>;
+final _vectors = jsonDecode(
+  File('../protocol/vectors/session_export.json').readAsStringSync(),
+) as Map<String, Object?>;
 
 List<TrackPoint> _track(Object? json) => [
   for (final p in (json! as List).cast<Map<String, Object?>>())

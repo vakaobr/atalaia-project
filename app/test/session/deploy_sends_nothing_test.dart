@@ -172,17 +172,16 @@ void main() {
     () {
       // FeedSocket only reads: the stream is the one channel to the controller.
       final socketApi = File('lib/player/field_feed.dart').readAsStringSync();
-      final iface = RegExp(
-        r'abstract interface class FeedSocket \{[^}]*\}',
-      ).firstMatch(socketApi)!.group(0)!;
+      final iface = RegExp(r'abstract interface class FeedSocket \{[^}]*\}')
+          .firstMatch(socketApi)!
+          .group(0)!;
       expect(iface, isNot(contains('send')));
       expect(iface, isNot(contains('add(')));
 
       // The timer (increment 3) reads the recorder and the feed and buzzes
       // the phone: its imports are these and nothing else.
-      final timerSource = File(
-        'lib/session/session_timer.dart',
-      ).readAsStringSync();
+      final timerSource = File('lib/session/session_timer.dart')
+          .readAsStringSync();
       final imports = {
         for (final m in RegExp(
           r"^import '([^']+)';",

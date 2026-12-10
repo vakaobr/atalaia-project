@@ -184,40 +184,37 @@ void main() {
     expect((r as PodLinkFailed).messageKey, 'pod.no_ident');
   });
 
-  test(
-    'linkAndIdentify: the IDENT, a link that ends early, a refused open',
-    () async {
-      // The pod answers: linked.
-      var link = FakePodLink(kind: 'ble');
-      var (client, why) = await linkAndIdentify(link, ble, (_) async => true);
-      expect(client, isA<PodClient>());
-      expect(client!.ident, isNotNull);
-      await client.close();
+  test('linkAndIdentify: the IDENT, a link that ends early, a refused open', () async {
+    // The pod answers: linked.
+    var link = FakePodLink(kind: 'ble');
+    var (client, why) = await linkAndIdentify(link, ble, (_) async => true);
+    expect(client, isA<PodClient>());
+    expect(client!.ident, isNotNull);
+    await client.close();
 
-      // The pod drops the link (a failed pairing, a refused bond): no 30 s wait.
-      link = FakePodLink(kind: 'ble', ident: null);
-      final started = DateTime.now();
-      final pending = linkAndIdentify(link, ble, (_) async => true);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      await link.drop();
-      (client, why) = await pending;
-      expect(client, isNull);
-      expect(why, 'pod.no_ident');
-      expect(
-        DateTime.now().difference(started),
-        lessThan(const Duration(seconds: 5)),
-      );
+    // The pod drops the link (a failed pairing, a refused bond): no 30 s wait.
+    link = FakePodLink(kind: 'ble', ident: null);
+    final started = DateTime.now();
+    final pending = linkAndIdentify(link, ble, (_) async => true);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await link.drop();
+    (client, why) = await pending;
+    expect(client, isNull);
+    expect(why, 'pod.no_ident');
+    expect(
+      DateTime.now().difference(started),
+      lessThan(const Duration(seconds: 5)),
+    );
 
-      // The plugin could not open the link.
-      (client, why) = await linkAndIdentify(
-        FakePodLink(kind: 'ble'),
-        ble,
-        (_) async => false,
-      );
-      expect(client, isNull);
-      expect(why, 'pod.open_failed');
-    },
-  );
+    // The plugin could not open the link.
+    (client, why) = await linkAndIdentify(
+      FakePodLink(kind: 'ble'),
+      ble,
+      (_) async => false,
+    );
+    expect(client, isNull);
+    expect(why, 'pod.open_failed');
+  });
 
   test('every message is in the four languages', () {
     const keys = [

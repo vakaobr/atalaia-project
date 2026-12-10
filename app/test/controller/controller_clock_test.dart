@@ -37,9 +37,8 @@ Matcher refused(String code) =>
 
 void main() {
   test("the release date is the Pi's RELEASE_DATE, not in the future", () {
-    final src = File(
-      '../controller/atalaia_controller/wallclock.py',
-    ).readAsStringSync();
+    final src = File('../controller/atalaia_controller/wallclock.py')
+        .readAsStringSync();
     final m = RegExp(
       r'RELEASE_DATE = calendar\.timegm\(\((\d+), (\d+), (\d+), 0, 0, 0\)\)',
     ).firstMatch(src)!;
@@ -258,9 +257,8 @@ void main() {
       final checkin = ControllerCheckin(
         engine,
         CheckinConfig(
-          limitsYaml: File(
-            'lib/chrono/limit_templates/portugal.yaml',
-          ).readAsStringSync(),
+          limitsYaml: File('lib/chrono/limit_templates/portugal.yaml')
+              .readAsStringSync(),
         ),
       );
       expect(checkin.purge(force: true), isNotNull);
