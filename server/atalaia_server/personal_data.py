@@ -655,11 +655,11 @@ async def purge(db: AsyncSession, now: Optional[datetime] = None, dry_run: bool 
               "audit_addresses": addresses.rowcount or 0, "games": games.rowcount or 0,
               "game_results": results, "game_results_expired": results_gone.rowcount or 0}
     counts.update(await _purge_chrono(db, now))
+    # Uploaded sessions and their tracks: the field's personal retention after the session ended (RFC 0000).
+    counts["personal_sessions"] = await sessions_svc.purge(db, now)
     counts["leaderboards_frozen"] = boards_frozen
     counts["leaderboards"] = await leaderboards_svc.purge(db, now)
     counts.update(await kudos_svc.purge(db, now))  # kudos after 365 days, the inbox after 90
-    # Uploaded sessions and their tracks: the field's personal retention after the session ended (RFC 0000).
-    counts["personal_sessions"] = await sessions_svc.purge(db, now)
     await hub_share.sync_all(db)  # a hosted hub's copies follow what the purge removed (SVX-2)
     await history_share.sync_field(db, now)  # and its shared game history (HUBH-*): gone at the field, gone there
     # The schedule (plan phase 15): a scheduled game is game history once it has ended.

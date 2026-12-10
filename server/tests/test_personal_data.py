@@ -28,7 +28,8 @@ from .base import PASSWORD, SECRET_KEY, AppTestCase
 
 # Plan phase 14's to 18's counts.
 NO_CHRONO = {"chrono_readings": 0, "chrono_rejects": 0, "replicas": 0, "marshal_keys": 0, "copy_revocations": 0,
-             "personal_sessions": 0, "scheduled_games": 0, "game_results": 0, "game_results_expired": 0,
+             "personal_sessions": 0, "leaderboards_frozen": 0, "leaderboards": 0, "kudos": 0, "notifications": 0,
+             "scheduled_games": 0, "game_results": 0, "game_results_expired": 0,
              "federation_numbers": 0, "player_id_claims": 0, "walkin_guests": 0, "imported_registrations": 0,
              "club_invitations": 0,
              "club_reports": 0, "branding_images": 0, "atak_certificates": 0, "feedback_contacts": 0,
@@ -471,7 +472,7 @@ class PurgeTests(PersonalDataTestCase):
                 else:
                     os.environ[k] = v
         rest = (", 0 chrono readings rows, 0 chrono rejects rows, 0 replicas rows, 0 marshal keys rows, "
-                "0 copy revocations rows, 0 personal sessions rows, 0 scheduled games rows, 0 federation numbers rows, 0 player id claims rows, "
+                "0 copy revocations rows, 0 personal sessions rows, 0 leaderboards frozen rows, 0 leaderboards rows, 0 kudos rows, 0 notifications rows, 0 scheduled games rows, 0 federation numbers rows, 0 player id claims rows, "
                 "0 walkin guests rows, 0 imported registrations rows, 0 club invitations rows, 0 club reports rows, "
                 "0 branding images rows, 0 atak certificates rows, 0 feedback contacts rows, "
                 "0 preview feedback rows, 0 oidc logins rows, 0 inactive warned rows, 0 inactive cleared rows, "
