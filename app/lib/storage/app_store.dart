@@ -166,6 +166,10 @@ final class AppSettings {
   /// remembered only as the last answer.
   bool sharePosition = false;
 
+  /// How long the phone keeps the player's game sessions (lib/session/), in
+  /// days: 0 keeps them until the player deletes them (the default).
+  int sessionKeepDays = 0;
+
   /// The firmware release keys a phone controller trusts (slice S7c,
   /// decision PE24-96; the Pi's `[firmware] release_keys`): the public
   /// halves, standard base64 of 32 bytes, at most 8.
@@ -247,6 +251,7 @@ final class AppSettings {
     'display_name': displayName,
     'notice_seen': noticeSeen,
     'share_position': sharePosition,
+    'session_keep_days': sessionKeepDays,
     'firmware_keys': firmwareKeys,
     'mode_keys': modeKeys,
     'controller_modes': controllerModes,
@@ -287,6 +292,11 @@ final class AppSettings {
           if (e.value is int) '${e.key}': e.value as int,
       }
       ..sharePosition = j['share_position'] == true
+      ..sessionKeepDays =
+          j['session_keep_days'] is int &&
+              const [0, 30, 90, 365].contains(j['session_keep_days'])
+          ? j['session_keep_days']! as int
+          : 0
       ..firmwareKeys = j.containsKey('firmware_keys')
           ? currentReleaseKeys([
               for (final k in (j['firmware_keys'] as List?) ?? const [])

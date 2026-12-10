@@ -234,6 +234,19 @@ In a game with a *scenario*, you see **Scenario objectives**. Each objective say
 
 An objective can say **For** *(team)* or **For** *(team)***, squad** *(number)*. You only see the objectives meant for you. A hidden objective shows up when the organisers reveal it. Points show as **+10**, for example.
 
+### Deploy: your own notes during a game
+
+When you are checked in at a field and the game is **running**, the app starts your **session** by itself. A **Deploy** card appears in the player view; tap it for the deploy screen. (There is no extra step on game day. Spectators, marshals and the game master get no session.) With no field at all (a game at a field without Atalaia boxes), choose **Player › Deploy with no field**, type a name if you like, and tap **Start the session**.
+
+- **Self-reported entries.** Big buttons for **Hit**, **Respawned** and **Healed**, and smaller ones for **Kill claimed** and **Note** (a line of text, up to 200 characters). Each is saved with the phone's time and the game's time. **Undo the last** works for 10 seconds.
+- **Replica and loadout.** Choose one of your replicas from *My replicas*, and one of its loadouts. The names are kept with the session, even if you remove the replica later.
+- **What the game recorded.** The game's own events about you (a respawn, a heal, a tag of yours) and your team's, as the boxes and the controller sent them, are saved too, once each, even if the phone loses the Wi-Fi and reconnects. They are drawn differently from your own entries: a **box icon**, a solid bar and the words *Recorded by the game*; your own have a **hand icon**, a dashed frame, italics and the words *Self-reported*.
+- **Yours alone.** What you tap **stays on this phone**. It is never sent to the field's controller, never changes the game, and never counts in a score, a ranking or a result. Only what the boxes record counts.
+- **The session ends** with the game, or when you tap **End the session**.
+- **The phone locked.** On Android the app keeps recording with the screen off, behind a notification (the same one the buzzes and position sharing use). On iPhone the session is recorded **only while the app is on screen**. **Keep the screen on** is a switch you choose; it is off by default.
+
+**Player › My sessions** lists the sessions kept on this phone: tap one to read it, the bin deletes it. **Keep the sessions** sets how long the phone keeps them: until you delete them (the default), or 30, 90 or 365 days; an older session is deleted from the phone. Nothing is uploaded: sessions are only on this phone.
+
 ## 6. Share your position and the field boundary
 
 Sharing your position is optional, and it is the box you ticked or left unticked at check-in (**Share my position with the game during this game**). The switch below is the same choice: switch it on later or off at any time. Your position goes to the field controller only, during the game. The controller decides who may see it: the organisers and marshals, and your squad if the game allows it. If the field has a remote GM signed in on the site server, the remote GM sees it too, while you share it; the site server does not keep it. The organisers see it on their ATAK devices, if they use them. The app draws a map of the field with the positions you may see (see below); the console does not draw players. In *VIP / Payload* the VIP's position is what extracts the team.

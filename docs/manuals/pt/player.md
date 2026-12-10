@@ -234,6 +234,19 @@ Num jogo com um *cenário*, vês **Objetivos do cenário**. Cada objetivo diz em
 
 Um objetivo pode dizer **Para a equipa** *(equipa)* ou **Para a equipa** *(equipa)***, squad** *(número)*. Só vês os objetivos que são para ti. Um objetivo escondido aparece quando a organização o revela. Os pontos aparecem como **+10**, por exemplo.
 
+### Em jogo: as tuas notas durante um jogo
+
+Com check-in feito num campo e o jogo **a decorrer**, a app começa a tua **sessão** sozinha. Aparece um cartão **Em jogo** na vista do participante; toca nele para abrir o ecrã. (Não há mais nenhum passo no dia do jogo. Espectadores, marshals e a direção de jogo não têm sessão.) Sem campo nenhum (um jogo num campo sem caixas Atalaia), escolhe **Participante › Em jogo, sem campo**, escreve um nome se quiseres e toca em **Começar a sessão**.
+
+- **Entradas autodeclaradas.** Botões grandes para **Tiro sofrido**, **Regresso ao jogo** e **Cura recebida**, e mais pequenos para **Abate reclamado** e **Nota** (uma linha de texto, até 200 caracteres). Cada uma fica guardada com a hora do telemóvel e a hora do jogo. **Desfazer o último** funciona durante 10 segundos.
+- **Réplica e loadout.** Escolhe uma das tuas réplicas de *As minhas réplicas* e um dos loadouts dela. Os nomes ficam guardados com a sessão, mesmo que removas a réplica mais tarde.
+- **O que o jogo registou.** Os eventos do próprio jogo sobre ti (um regresso, uma cura, uma tag tua) e os da tua equipa, como as caixas e o controlador os enviaram, também ficam guardados, uma vez cada, mesmo que o telemóvel perca o Wi-Fi e volte a ligar. Aparecem de maneira diferente das tuas: um **ícone de caixa**, uma barra cheia e as palavras *Registado pelo jogo*; as tuas têm um **ícone de mão**, uma moldura a tracejado, itálico e as palavras *Autodeclarado*.
+- **Só tuas.** O que tocas **fica neste telemóvel**. Nunca é enviado ao controlador do campo, nunca altera o jogo e nunca conta em nenhum resultado nem classificação. Só conta o que as caixas registam.
+- **A sessão termina** com o jogo, ou quando tocas em **Terminar a sessão**.
+- **Com o telemóvel bloqueado.** No Android a app continua a registar com o ecrã apagado, atrás de uma notificação (a mesma que as vibrações e a partilha de posição usam). No iPhone a sessão só é registada **enquanto a app está no ecrã**. **Manter o ecrã ligado** é um interruptor à tua escolha; vem desligado.
+
+**Participante › As minhas sessões** mostra as sessões guardadas neste telemóvel: toca numa para a ler, o caixote apaga-a. **Guardar as sessões** define durante quanto tempo o telemóvel as guarda: até as apagares (o predefinido), ou 30, 90 ou 365 dias; uma sessão mais antiga é apagada do telemóvel. Nada é enviado: as sessões ficam só neste telemóvel.
+
 ## 6. Partilha a tua posição e o limite do campo
 
 Partilhar a posição é opcional, e é a caixa que marcaste ou deixaste desmarcada no check-in (**Partilhar a minha posição com o jogo durante este jogo**). O interruptor abaixo é a mesma escolha: liga-o mais tarde ou desliga-o a qualquer momento. A tua posição vai só para o controlador do campo, durante o jogo. O controlador decide quem a pode ver: a organização e os marshals, e o teu squad se o jogo o permitir. Se o campo tiver um GM remoto com sessão iniciada no servidor do site, o GM remoto também a vê, enquanto a partilhares; o servidor do site não a guarda. A organização vê-a nos seus aparelhos ATAK, se os usar. A app desenha um mapa do campo com as posições que podes ver (mais abaixo); a consola não desenha quem joga. No *VIP / Carga*, a posição do VIP é o que extrai a equipa.

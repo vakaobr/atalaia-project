@@ -32,6 +32,7 @@ import 'platform/services.dart';
 import 'platform/links.dart';
 import 'player/field_feed.dart';
 import 'pod/pod_transports.dart';
+import 'session/session_store.dart';
 import 'site/site_api.dart';
 import 'site/site_auth.dart';
 import 'site/site_client.dart';
@@ -103,6 +104,7 @@ class AppServices {
        branding = BrandingCache(store),
        routes = routes ?? FieldRoutes(),
        checkins = CheckinStore(store),
+       sessions = SessionStore(store),
        sites = SiteSessions(store, siteHttp ?? IoSiteHttp.new),
        tickets = TicketStore(store) {
     this.fieldHttp = fieldHttp ?? ((f) => IoFieldHttp(f, routes: this.routes));
@@ -169,6 +171,9 @@ class AppServices {
   /// share it.
   final FieldRoutes routes;
   final CheckinStore checkins;
+
+  /// The player's game sessions, kept on the phone (lib/session/).
+  final SessionStore sessions;
 
   /// The phone's location, for position reports (null: not available).
   final LocationService? location;
