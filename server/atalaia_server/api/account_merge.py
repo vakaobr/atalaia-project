@@ -55,6 +55,8 @@ from ..audit import record
 from ..auth import Principal, current_principal
 from ..db import get_session
 from ..profile_models import PersonalSession, PlayerProfile, ProfilePhoto
+from ..services import kudos as kudos_svc
+from ..services import leaderboards as leaderboards_svc
 from ..services import stats as stats_svc
 from ..models import (Base, Consent, GameRegistration, HubShareLink, Passkey, User, UserFieldRole, UserGameRole,
                       UserIdentity, UserSession)
@@ -182,6 +184,9 @@ async def merge_into(db: AsyncSession, a: User, b: User) -> dict[str, int]:
         select(PersonalSession.local_id).where(PersonalSession.user_id == a.id))))
     # Lifetime stats: B's counters, per-game ledger and achievements are added to A's before the rows are moved.
     await stats_svc.merge(db, a.id, b.id)
+    # Kudos, the inbox and event-board rows follow (RFC 0000 increment 12); the boards are recomputed from the merged ledger.
+    await kudos_svc.merge(db, a.id, b.id)
+    await leaderboards_svc.merge(db, a.id, b.id)
     mine = {(c.purpose, c.field_id) for c in await db.scalars(select(Consent).where(
         Consent.user_id == a.id, Consent.withdrawn_at.is_(None)))}
     for consent in await db.scalars(select(Consent).where(Consent.user_id == b.id, Consent.withdrawn_at.is_(None))):

@@ -75,7 +75,9 @@ class TrackIn(Strict):
 
 
 class SettingsIn(Strict):
-    personal_retention_days: int = Field(ge=30, le=3653)
+    personal_retention_days: Optional[int] = Field(default=None, ge=30, le=3653)
+    kudos_enabled: Optional[bool] = None  # the field's switch for kudos (RFC 0000 increment 12; on by default)
+    leaderboards_enabled: Optional[bool] = None  # and for event leaderboards (on by default)
 
 
 def problem(exc: svc.SessionError) -> HTTPException:
@@ -169,6 +171,8 @@ async def settings_json(db: AsyncSession, field_id: uuid.UUID) -> dict[str, Any]
     row = await db.get(FieldProfileSettings, field_id)
     return {"field_id": str(field_id),
             "personal_retention_days": row.personal_retention_days if row else svc.DEFAULT_PERSONAL_RETENTION_DAYS,
+            "kudos_enabled": row.kudos_enabled if row else True,
+            "leaderboards_enabled": row.leaderboards_enabled if row else True,
             "default": row is None}
 
 
@@ -191,14 +195,17 @@ async def put_settings(field_id: uuid.UUID, body: SettingsIn, request: Request,
                        db: AsyncSession = Depends(get_session)) -> JSONResponse:
     require_field_role(principal, field_id, "admin")
     await field_or_404(db, field_id)
+    sent = body.model_fields_set
+    if not sent or any(getattr(body, name) is None for name in sent):
+        raise HTTPException(422, "nothing_to_change")
     row = await db.get(FieldProfileSettings, field_id)
     if row is None:
-        row = FieldProfileSettings(field_id=field_id, personal_retention_days=body.personal_retention_days)
+        row = FieldProfileSettings(field_id=field_id)
         db.add(row)
-    else:
-        row.personal_retention_days = body.personal_retention_days
+    for name in sent:
+        setattr(row, name, getattr(body, name))
     record(db, "profile_settings_updated", request, user_id=principal.user.id, resource="field",
-           resource_id=field_id, details={"personal_retention_days": body.personal_retention_days})
+           resource_id=field_id, details={name: getattr(body, name) for name in sorted(sent)})
     await db.flush()
     answer = await settings_json(db, field_id)
     await db.commit()

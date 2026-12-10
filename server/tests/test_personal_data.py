@@ -87,6 +87,7 @@ class AccessTests(PersonalDataTestCase):
                                      "audit_log_about_you", "consents", "notices", "games", "player_ids", "chrono_records",
                                      "marshal_keys", "scheduled_games", "registrations", "player_id_claims",
                                      "clubs", "club_reports", "game_history", "player_profile", "personal_sessions", "player_stats", "player_achievements",
+                                     "kudos", "notifications", "leaderboards",
                                      "atak_certificates", "identities",
                                      "passkeys"})
         self.assertEqual(data["format"], "atalaia-personal-data/1")
@@ -139,7 +140,7 @@ class AccessTests(PersonalDataTestCase):
                 "profile.json", "field_roles.json", "sessions.json", "audit_log.json", "audit_log_about_you.json",
                 "consents.json", "notices.json", "games.json", "player_ids.json", "chrono_records.json", "marshal_keys.json",
                 "scheduled_games.json", "registrations.json", "player_id_claims.json", "clubs.json",
-                "club_reports.json", "game_history.json", "player_profile.json", "personal_sessions.json", "stats.json", "achievements.json",
+                "club_reports.json", "game_history.json", "player_profile.json", "personal_sessions.json", "stats.json", "achievements.json", "kudos.json", "notifications.json", "leaderboards.json",
                 "atak_certificates.json", "identities.json",
                 "passkeys.json", "README.txt")))
             files = {n: zf.read(n).decode("utf-8") for n in names}

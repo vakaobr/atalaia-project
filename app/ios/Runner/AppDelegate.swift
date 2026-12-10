@@ -49,6 +49,7 @@ import UIKit
       KeychainVaultPlugin.register(messenger: registrar.messenger())
       PhotoPlugin.register(messenger: registrar.messenger())
       SharePlugin.register(messenger: registrar.messenger())
+      NotifyPlugin.register(messenger: registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AtalaiaLinks") {
       LinkPlugin.register(registrar: registrar)

@@ -26,6 +26,7 @@
 		A7A1B0D1A7A1B0D1A7A1B0D1 /* KeychainVaultPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A1B0C1A7A1B0C1A7A1B0C1 /* KeychainVaultPlugin.swift */; };
 		A7A1C0D1A7A1C0D1A7A1C0D1 /* PhotoPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A1C0C1A7A1C0C1A7A1C0C1 /* PhotoPlugin.swift */; };
 		A7A1C0D2A7A1C0D2A7A1C0D2 /* SharePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A1C0C2A7A1C0C2A7A1C0C2 /* SharePlugin.swift */; };
+		A7A1D0D1A7A1D0D1A7A1D0D1 /* NotifyPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A1D0C1A7A1D0C1A7A1D0C1 /* NotifyPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -82,6 +83,7 @@
 		A7A1B0C1A7A1B0C1A7A1B0C1 /* KeychainVaultPlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KeychainVaultPlugin.swift; sourceTree = "<group>"; };
 		A7A1C0C1A7A1C0C1A7A1C0C1 /* PhotoPlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhotoPlugin.swift; sourceTree = "<group>"; };
 		A7A1C0C2A7A1C0C2A7A1C0C2 /* SharePlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SharePlugin.swift; sourceTree = "<group>"; };
+		A7A1D0C1A7A1D0C1A7A1D0C1 /* NotifyPlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotifyPlugin.swift; sourceTree = "<group>"; };
 		A7A100C7A7A100C7A7A100C7 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -155,6 +157,7 @@
 				A7A1B0C1A7A1B0C1A7A1B0C1 /* KeychainVaultPlugin.swift */,
 				A7A1C0C1A7A1C0C1A7A1C0C1 /* PhotoPlugin.swift */,
 				A7A1C0C2A7A1C0C2A7A1C0C2 /* SharePlugin.swift */,
+				A7A1D0C1A7A1D0C1A7A1D0C1 /* NotifyPlugin.swift */,
 				A7A100C7A7A100C7A7A100C7 /* Runner.entitlements */,
 				A7A100C2A7A100C2A7A100C2 /* LinkPlugin.swift */,
 				A7A100C1A7A100C1A7A100C1 /* QrScanPlugin.swift */,
@@ -330,6 +333,7 @@
 				A7A1B0D1A7A1B0D1A7A1B0D1 /* KeychainVaultPlugin.swift in Sources */,
 				A7A1C0D1A7A1C0D1A7A1C0D1 /* PhotoPlugin.swift in Sources */,
 				A7A1C0D2A7A1C0D2A7A1C0D2 /* SharePlugin.swift in Sources */,
+				A7A1D0D1A7A1D0D1A7A1D0D1 /* NotifyPlugin.swift in Sources */,
 				A7A100D2A7A100D2A7A100D2 /* LinkPlugin.swift in Sources */,
 				A7A100D1A7A100D1A7A100D1 /* QrScanPlugin.swift in Sources */,
 			);

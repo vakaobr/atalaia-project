@@ -52,6 +52,8 @@ PAGES = {
     "profile": "/staff/account/profile",
     # HUBH-*
     "hubhistory": f"/staff/fields/{FIELD}/hub-history",
+    # RFC 0000 increment 12
+    "leaderboards": f"/staff/fields/{FIELD}/leaderboards",
 }
 
 

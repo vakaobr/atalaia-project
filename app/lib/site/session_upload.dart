@@ -203,6 +203,13 @@ final class UploadState {
   bool get uploaded => session == UploadPhase.uploaded;
 }
 
+/// The site and the game kudos for an uploaded session go through.
+final class KudosTarget {
+  const KudosTarget(this.session, this.gameId);
+  final SiteSession session;
+  final String gameId;
+}
+
 /// What [SessionUploads.enqueueSession] did.
 enum EnqueueResult { queued, alreadyUploaded, noAccount, noSession }
 
@@ -443,6 +450,7 @@ class SessionUploads extends ChangeNotifier {
           ..['matched'] = r.json['matched'] == true
           ..['expires_at'] = r.json['expires_at']
           ..remove('error');
+        if (r.json['matched'] != true) st.remove('game_id');
       } else {
         st
           ..['track_at'] = _now().millisecondsSinceEpoch
@@ -516,6 +524,35 @@ class SessionUploads extends ChangeNotifier {
     }
     await _saveQueue();
     await flush(force: true);
+  }
+
+  /// The site and the site's own game of an uploaded session, for kudos
+  /// (increment 12): the game's id comes with the session on the account
+  /// (`GET /me/sessions/{id}` -> `game`), asked once and kept. Null while the
+  /// session is not on the account or the site has not matched it to its
+  /// copy of the game (the controller syncs when it has internet). Throws
+  /// [SiteException] when the site does not answer.
+  Future<KudosTarget?> kudosTarget(String id) async {
+    await load();
+    final st = _status[id];
+    final serverId = st?['server_id'];
+    final site = st?['site'];
+    if (st == null || serverId is! String || site is! String) return null;
+    final session = sites.of(Uri.parse(site));
+    var game = st['game_id'];
+    if (game is! String) {
+      final j = await session.call('GET', '/me/sessions/$serverId');
+      final g = j['game'];
+      game = g is Map && g['id'] is String ? g['id'] as String : null;
+      if (game is String) {
+        st
+          ..['game_id'] = game
+          ..['matched'] = true;
+        await _saveStatus();
+        notifyListeners();
+      }
+    }
+    return game is String ? KudosTarget(session, game) : null;
   }
 
   /// "Remove from my account": deletes the site's copy of the session and

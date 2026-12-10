@@ -40,7 +40,8 @@ TABLES = {"fields", "users", "roles", "user_field_roles", "sessions", "audit_log
           "field_scenario_revisions", "field_presets", "atak_cas", "atak_certs", "preview_feedback", "user_identities", "passkeys", "oidc_logins", "hub_share_links", "notice_records",
           "player_profiles", "profile_photos", "personal_sessions", "personal_session_tracks",
           "field_profile_settings", "chrono_copy_revocations", "game_results",
-          "player_stats", "player_stat_games", "player_achievements"}
+          "player_stats", "player_stat_games", "player_achievements",
+          "kudos", "notifications", "event_leaderboards", "event_leaderboard_rows"}
 
 SCHEMA_SQL = (
     ("columns", "SELECT table_name, column_name, data_type, is_nullable, column_default, character_maximum_length "

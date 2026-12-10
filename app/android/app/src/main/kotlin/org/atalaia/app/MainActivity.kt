@@ -64,6 +64,7 @@ class MainActivity : FlutterActivity() {
         links = LinkPlugin(messenger, intent)
         ShareFilePlugin(this, messenger)
         SharePlugin(this, messenger)
+        NotifyPlugin(this, messenger)
         files = FilePickerPlugin(this, messenger)
         photos = PhotoPlugin(this, messenger)
         BrowserPlugin(this, messenger)

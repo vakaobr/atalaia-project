@@ -27,6 +27,7 @@ import 'package:atalaia_app/pod/pod_client.dart';
 import 'package:atalaia_app/site/site_client.dart';
 import 'package:atalaia_app/checkin/field_route.dart';
 import 'package:atalaia_app/storage/app_store.dart';
+import 'package:atalaia_app/site/inbox_controller.dart' show inboxPollInterval;
 import 'package:flutter/material.dart';
 
 import 'fakes.dart';
@@ -55,6 +56,8 @@ class Harness {
     this.controllerAssets,
     this.routes,
     this.modeHttp,
+    this.inboxPolling = false,
+    this.inboxInterval = inboxPollInterval,
   }) : qr = qr ?? FakeQr();
 
   /// The phone's location (none: not available).
@@ -73,6 +76,14 @@ class Harness {
   /// The controller's mode packages for a joined prop (none: the real client).
   final Future<ModeHttp> Function(List<String> urls, Uint8List ca)? modeHttp;
   final wifi = FakeFieldWifi();
+
+  /// The local notifications the app showed (the inbox, increment 12).
+  final notifications = FakeLocalNotifications();
+
+  /// Whether the app polls the inbox by itself (off: a pending timer would end
+  /// every test), and how often.
+  final bool inboxPolling;
+  final Duration inboxInterval;
   final controllerRuns = <FakeControllerRun>[];
   final controllerBoots = <ControllerBoot>[];
 
@@ -132,6 +143,9 @@ class Harness {
     location: location,
     beacons: beacons,
     wifi: wifi,
+    notifications: notifications,
+    inboxPolling: inboxPolling,
+    inboxInterval: inboxInterval,
     uploadRetryTimer:
         false, // a pending timer would end every test that queues an upload
     controllerLauncher: controllerLauncher ?? _fakeLaunch,
@@ -213,6 +227,8 @@ Harness harness({
   ControllerLauncher? controllerLauncher,
   FieldRoutes? routes,
   Future<ModeHttp> Function(List<String> urls, Uint8List ca)? modeHttp,
+  bool inboxPolling = false,
+  Duration inboxInterval = inboxPollInterval,
 }) => Harness(
   settings: (settings ?? AppSettings())..language = language,
   runner: runner ?? FakeNodeRunner(),
@@ -235,4 +251,6 @@ Harness harness({
   controllerLauncher: controllerLauncher,
   routes: routes,
   modeHttp: modeHttp,
+  inboxPolling: inboxPolling,
+  inboxInterval: inboxInterval,
 );

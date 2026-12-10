@@ -62,6 +62,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from . import __version__
 from .atak_models import AtakCa, AtakCert
 from .history_models import FieldHistorySettings, FieldPreset, FieldScenario, FieldScenarioRevision, GameScoreSample
+from .kudos_models import EventLeaderboard, EventLeaderboardRow
 from .profile_models import FieldProfileSettings, PersonalSession, PersonalSessionTrack
 from .models import (AuditLog, BrandingImage, GameResult, ChronoReading, ChronoReject, ChronoViolation, Club, ClubMember,
                      ClubReport, Consent, Controller, ExternalGameLink, Field, FieldApiKey, FieldPlayerId, FieldTeam,
@@ -102,6 +103,8 @@ SKIPPED: dict[str, str] = {
     "player_stats": "the persons' own lifetime counters, counted from recorded games: GET /api/v1/me/data (RFC 0000)",
     "player_stat_games": "the per-game ledger behind a person's counters: GET /api/v1/me/data (RFC 0000)",
     "player_achievements": "the persons' own achievements: GET /api/v1/me/data (RFC 0000)",
+    "kudos": "the persons' own kudos, given and received: GET /api/v1/me/data (RFC 0000)",
+    "notifications": "the persons' own inbox: GET /api/v1/me/data (RFC 0000)",
     "chrono_copy_revocations": "notes telling the field's controllers to drop copies of other fields' records (PRIV-5): transient, no account in them",
 }
 # Left out on a single-field server, exported in hosted mode where the whole schema is the field's.
@@ -247,6 +250,10 @@ DATASETS: tuple[Dataset, ...] = (
             _images),
     Dataset("personal_sessions", _t(PersonalSession), {}, _personal_sessions),
     Dataset("personal_session_tracks", _t(PersonalSessionTrack), {}, _session_tracks),
+    Dataset("event_leaderboards", _t(EventLeaderboard), {}, _field(EventLeaderboard.field_id)),
+    Dataset("event_leaderboard_rows", _t(EventLeaderboardRow), {},
+            lambda fid, h: EventLeaderboardRow.board_id.in_(
+                select(EventLeaderboard.id).where(EventLeaderboard.field_id == fid))),
     Dataset("field_profile_settings", _t(FieldProfileSettings), {}, _field(FieldProfileSettings.field_id)),
     Dataset("audit_log", _t(AuditLog), {"ip_address": "an address (ADR-P4-8)"}, _audit),
     Dataset("clubs", _t(Club), {}, _all, hosted_only=True),

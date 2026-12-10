@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .. import achievements
 from ..models import FieldPlayerId, Game, GameEvent
 from ..stats_models import COUNTERS, PlayerAchievement, PlayerStatGame, PlayerStats
-from . import history
+from . import history, leaderboards, notifications
 
 # The only event types counted: everything below is recorded by a controller or a box.
 CHECKIN = "player.checkin"
@@ -154,6 +154,8 @@ async def count_game(db: AsyncSession, game_id: uuid.UUID) -> int:
         await _apply(db, game, user_id, before, after, when)
         changed += 1
     await db.flush()
+    if changed:
+        await leaderboards.refresh_for_game(db, game)  # the field's live event boards that hold this game (PRF-24)
     return changed
 
 
@@ -192,7 +194,11 @@ async def _achievements(db: AsyncSession, game: Game, user_id: uuid.UUID, contri
     if earned:
         stmt = insert(PlayerAchievement).values([{"user_id": user_id, "achievement_id": a.id, "game": game.id}
                                                  for a in earned])
-        await db.execute(stmt.on_conflict_do_nothing(index_elements=["user_id", "achievement_id"]))
+        new = await db.execute(stmt.on_conflict_do_nothing(index_elements=["user_id", "achievement_id"])
+                               .returning(PlayerAchievement.achievement_id))
+        for (achievement_id,) in new.all():  # only what is new goes to the inbox (a re-sync adds nothing)
+            notifications.notify(db, user_id, "achievement_earned", {"achievement_id": achievement_id,
+                                                                    "game": str(game.id)})
 
 
 # --- reading and resetting --------------------------------------------------------------------------------

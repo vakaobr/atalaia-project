@@ -828,6 +828,20 @@ class FakeSite {
         return const SiteResponse(204, null);
       }
     }
+    if (one != null && method == 'GET') {
+      final id = one.group(1)!;
+      final row = uploadedSessions.values
+          .where((r) => r['id'] == id)
+          .firstOrNull;
+      if (row == null) return err(404, 'session_not_found');
+      return SiteResponse(200, {
+        'id': id,
+        'matched': sessionMatched,
+        'game': sessionMatched
+            ? {'id': kudosGameId, 'name': 'Domingo de manhã', 'state': 'ended'}
+            : null,
+      });
+    }
     if (one != null && method == 'DELETE') {
       final id = one.group(1)!;
       if (!known.contains(id)) return err(404, 'session_not_found');
@@ -983,6 +997,133 @@ class FakeSite {
               },
           ],
         });
+    }
+    return SiteResponse(405, {'detail': 'method_not_allowed'});
+  }
+
+  // --- kudos, the inbox and leaderboards (RFC 0000 increment 12; api/kudos.py, notifications.py, leaderboards.py) ---
+  /// The site's own game of the matched session, and what the candidates call says.
+  final kudosGameId = '0192f3a0-0000-7000-8000-0000000000aa';
+  var kudosOpen = true;
+  var kudosCanGive = true;
+  DateTime? kudosWindowEnds = DateTime.utc(2026, 12, 17, 12);
+
+  /// The players the candidates list holds (`user_id`, `call_sign`).
+  final kudosCandidates = <Map<String, Object?>>[];
+
+  /// The user ids already given kudos, and the kudos the account received and gave.
+  final kudosGivenTo = <String>{};
+  final kudosReceived = <Map<String, Object?>>[];
+  final kudosGivenList = <Map<String, Object?>>[];
+
+  /// The inbox (`id`, `kind`, `created_at`, `read_at`, `text`).
+  final inbox = <Map<String, Object?>>[];
+  String? inboxLang;
+
+  /// The field's boards (`id`, `title`, `metrics`, `starts_at`, `ends_at`,
+  /// `public`, `frozen`, `published`), the rows of each by id and how many
+  /// chose not to appear.
+  final boards = <Map<String, Object?>>[];
+  final boardRows = <String, List<Map<String, Object?>>>{};
+  var boardHidden = 0;
+
+  int get inboxUnread => inbox.where((n) => n['read_at'] == null).length;
+
+  SiteResponse? _socialRoutes(
+    String method,
+    String path,
+    Map<String, String> query,
+    Object? body,
+    String? bearer,
+  ) {
+    final games = RegExp(r'^/games/([^/]+)/kudos(?:-candidates|/([^/]+))$')
+        .firstMatch(path);
+    final isBoards =
+        path.startsWith('/leaderboards/') ||
+        RegExp(r'^/fields/[^/]+/leaderboards$').hasMatch(path);
+    if (games == null &&
+        !isBoards &&
+        path != '/me/kudos' &&
+        !path.startsWith('/me/notifications')) {
+      return null;
+    }
+    if (bearer == null || !_access.contains(bearer)) {
+      return SiteResponse(401, {'detail': 'not_authenticated'});
+    }
+    SiteResponse err(int status, String detail) =>
+        SiteResponse(status, {'detail': detail});
+    final b = body is Map ? body.cast<String, Object?>() : <String, Object?>{};
+    if (games != null) {
+      if (games.group(1) != kudosGameId) return err(403, 'not_in_game');
+      final target = games.group(2);
+      if (target == null && method == 'GET') {
+        return SiteResponse(200, {
+          'game': kudosGameId,
+          'open': kudosOpen,
+          'window_ends_at': kudosWindowEnds?.toIso8601String(),
+          'can_give': kudosCanGive,
+          'candidates': [
+            for (final c in kudosCandidates)
+              {...c, 'given': kudosGivenTo.contains(c['user_id'])},
+          ],
+        });
+      }
+      if (target != null && method == 'POST') {
+        if (!kudosCanGive) return err(403, 'kudos_give_off');
+        if (!kudosOpen) return err(410, 'kudos_window_closed');
+        final c = kudosCandidates
+            .where((c) => c['user_id'] == target)
+            .firstOrNull;
+        if (c == null) return err(403, 'not_in_game');
+        if (!kudosGivenTo.add(target)) return err(409, 'kudos_given');
+        kudosGivenList.add({
+          'id': 'k${kudosGivenList.length + 1}',
+          'to_call_sign': c['call_sign'],
+          'game': {'id': kudosGameId, 'name': 'Domingo de manhã'},
+          'created_at': '2026-12-10T12:00:00+00:00',
+        });
+        return SiteResponse(201, {
+          'id': 'k${kudosGivenList.length}',
+          'receiver': target,
+          'call_sign': c['call_sign'],
+          'created_at': '2026-12-10T12:00:00+00:00',
+        });
+      }
+    }
+    switch ('$method $path') {
+      case 'GET /me/kudos':
+        return SiteResponse(200, {
+          'received': kudosReceived,
+          'given': kudosGivenList,
+        });
+      case 'GET /me/notifications':
+        inboxLang = query['lang'];
+        return SiteResponse(200, {
+          'unread': inboxUnread,
+          'notifications': inbox,
+        });
+      case 'POST /me/notifications/read':
+        final ids = b['ids'];
+        for (final n in inbox) {
+          if (ids is! List || ids.isEmpty || ids.contains(n['id'])) {
+            n['read_at'] ??= '2026-12-10T12:05:00+00:00';
+          }
+        }
+        return SiteResponse(200, {'unread': inboxUnread});
+    }
+    if (method == 'GET' &&
+        RegExp(r'^/fields/[^/]+/leaderboards$').hasMatch(path)) {
+      return SiteResponse(200, {'boards': boards});
+    }
+    final one = RegExp(r'^/leaderboards/([^/]+)$').firstMatch(path);
+    if (one != null && method == 'GET') {
+      final board = boards.where((x) => x['id'] == one.group(1)).firstOrNull;
+      if (board == null) return err(404, 'leaderboard_not_found');
+      return SiteResponse(200, {
+        ...board,
+        'hidden_count': boardHidden,
+        'rows': boardRows[board['id']] ?? const [],
+      });
     }
     return SiteResponse(405, {'detail': 'method_not_allowed'});
   }
@@ -1247,6 +1388,8 @@ class FakeSite {
     if (stats != null) return stats;
     final profile = _profileRoutes(method, path, body, bearer);
     if (profile != null) return profile;
+    final social = _socialRoutes(method, path, query, body, bearer);
+    if (social != null) return social;
     final sessionsReply = _sessionRoutes(method, path, body, bearer);
     if (sessionsReply != null) return sessionsReply;
     switch ('$method $path') {
