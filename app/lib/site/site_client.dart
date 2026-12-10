@@ -176,6 +176,15 @@ class SiteAccounts {
     return t is String && t.isNotEmpty ? t : null;
   }
 
+  /// The sites with a stored refresh token (logged in on this phone).
+  Future<List<String>> loggedIn() async => [
+    for (final j in await store.loadList(_list))
+      if (j['site'] is String &&
+          j['refresh'] is String &&
+          (j['refresh']! as String).isNotEmpty)
+        j['site']! as String,
+  ];
+
   Future<String?> username(String site) async {
     final u = (await _find(site))?['username'];
     return u is String ? u : null;

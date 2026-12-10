@@ -56,7 +56,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Atalaia uses the camera only to scan the QR codes of join cards and field posters.</string>
+	<string>Atalaia uses the camera to scan the QR codes of join cards and field posters, and to take a photo of one of your replicas for "My replicas", which stays on this phone.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Atalaia talks to the field controller on the field's Wi-Fi network: the game's feed, the GM console and check-in.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>

@@ -14,7 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app.dart';
-import '../chrono/reading.dart' show newUuid;
+import '../chrono/reading.dart' show formatTimestamp, newUuid;
 import '../chrono/replica.dart' show Replica;
 import '../l10n/strings.dart';
 import '../ui/replica_label.dart';
@@ -114,7 +114,14 @@ class _DeclareReplicasScreenState extends State<DeclareReplicasScreen> {
       builder: (_) => NewReplicaDialog(classes: _classes),
     );
     if (r == null) return;
-    await store.saveReplica(r);
+    if (!await store.saveReplica(r)) {
+      if (mounted) {
+        setState(
+          () => _error = context.s.t('arsenal.full', {'max': maxMyReplicas}),
+        );
+      }
+      return;
+    }
     if (mounted && _picked.length < _max) setState(() => _picked.add(r.id));
   }
 
@@ -326,6 +333,7 @@ class _NewReplicaDialogState extends State<NewReplicaDialog> {
                 type: _type,
                 replicaClass: _class,
                 makeModel: mm.isEmpty ? null : mm,
+                updatedAt: formatTimestamp(DateTime.now()),
               ),
             );
           },

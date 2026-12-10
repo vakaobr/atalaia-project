@@ -1063,12 +1063,7 @@ class _SiteGameScreenState extends State<SiteGameScreen> {
     final mine = context.services.checkins.replicas;
     final picked = [
       for (final r in mine)
-        if (_picked.contains(r.id) && _fits(r))
-          RegReplica(
-            type: r.type,
-            replicaClass: r.replicaClass,
-            makeModel: r.makeModel,
-          ),
+        if (_picked.contains(r.id) && _fits(r)) r.toRegistration(),
     ];
     if (picked.length > f.maxReplicas) {
       setState(() => _error = s.t('site.too_many', {'n': f.maxReplicas}));
@@ -1186,7 +1181,14 @@ class _SiteGameScreenState extends State<SiteGameScreen> {
       builder: (_) => NewReplicaDialog(classes: f.classes),
     );
     if (r == null) return;
-    await store.saveReplica(r);
+    if (!await store.saveReplica(r)) {
+      if (mounted) {
+        setState(
+          () => _error = context.s.t('arsenal.full', {'max': maxMyReplicas}),
+        );
+      }
+      return;
+    }
     if (mounted) setState(() => _picked.add(r.id));
   }
 

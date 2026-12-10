@@ -822,3 +822,36 @@ Decisions APX-1 to APX-3 (`app/`; not tried on a real phone): a marshal's phone 
 - **A ticket scan asks before confirming an app check-in (TKS-1 to TKS-7).** A staff scan that meets a pending check-in made in the app shows the app's name and time next to the ticket's name on the list; the marshal confirms it or discards it for the ticket holder (that phone's tokens stop working: per-row token generation, Pi schema 22). A scan over a failing membership verdict needs an explicit override. Both controllers, the marshal app, the console (service worker v26), four languages; manuals say a ticket works like an NFC tag.
 - **Released** in [v0.10.0](https://github.com/vakaobr/atalaia-project/releases/tag/v0.10.0) (2026-11-07); the registering phone (TKB-1 to TKB-8) in [v0.11.0](https://github.com/vakaobr/atalaia-project/releases/tag/v0.11.0) (2026-11-07), which needs nothing updated together: older apps, rosters and controllers keep working, and their check-ins show as unbound.
 - **Not done:** not tried on a real phone or at a field.
+
+## My replicas, the player's arsenal on the phone (2026-12-10, software only)
+
+Increment 1 of the draft RFC "player profile, game session and after-action"
+(`docs/rfcs/0000-player-profile-session-and-after-action.md`, decisions PRF-6 to PRF-8; this increment's
+choices ARS-1 to ARS-10).
+
+- **My replicas** (player start screen, `app/lib/arsenal/arsenal_screen.dart`): the replicas the phone already kept
+  for check-in (`app/lib/checkin/my_replicas.dart`), now each with a **nickname** (1-32), **notes** (up to 500), a
+  **photo** (camera or gallery, kept in the app's private `blobs/` as `replica-<id>`, removed with the replica; no
+  background removal), the **usual BB weight** (0.12-0.50 g), the **replica's weight** (kg) and up to 8 named
+  **loadouts** (context CQB, outdoor, milsim or other; BB weight, magazines, extra carried kg, notes). At most 50
+  replicas. The new JSON fields are optional and written only when set: an older record reads and writes byte for
+  byte as before.
+- **Energy estimate** per loadout (`app/lib/arsenal/energy_estimate.dart`): `E = 0.5 m v²` with the loadout's BB weight
+  at a speed the player types or takes from their latest chrono reading at any field (`GET /me/chrono` on the site
+  servers the phone is logged in to; kept on the screen only), next to a limit template's limit for the replica's
+  class, with the template's unverified warning. Labelled on screen as an estimate and not a chrono reading; nothing
+  is signed, stored or sent.
+- **Photos** through a new plugin on both platforms, `org.atalaia.app/photo`: `PhotoPlugin.kt` (the camera app through
+  `ACTION_IMAGE_CAPTURE` into the app's cache through the existing `FileProvider`, after the camera permission the
+  QR scanner already declares; the gallery through `ACTION_OPEN_DOCUMENT`, no storage permission; no Google Play
+  services) and `PhotoPlugin.swift` (`UIImagePickerController`, `PHPickerViewController`, which needs no library
+  permission). Both draw the picture again upright at most 1280 px long as a JPEG, so the original's metadata
+  (location, camera) is left behind. The camera texts of `Info.plist` and the manifest's comment say what it is for.
+- **Nothing new reaches a controller or a site server** (PRF-2, PRF-6): the check-in, the declaration and the site
+  registration carry only type, class and make and model; `test/arsenal/declarations_unchanged_test.dart` proves
+  their bytes are the same with and without the new fields. No account sync (PRF-9, a later increment), no replica
+  electronics (PRF-8).
+- **Texts** in pt-PT, en, de and zh-TW (the test font's subsets made again); goldens of the list and of a replica's
+  estimate in the four languages.
+- **Not done:** not tried on a real phone (the camera, the chooser, the iOS pickers); the iOS plugin is compiled by
+  CI's `ios-build` job.

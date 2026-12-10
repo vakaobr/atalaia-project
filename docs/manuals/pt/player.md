@@ -131,6 +131,18 @@ Cola a etiqueta na réplica. Um marshal lê-a na lista do cronógrafo e encontra
 
 Os limites por classe da app vêm da pesquisa do projeto. **Não estão verificados** e não são a lei. A organização do campo e os marshals é que decidem, e qualquer penalização é sempre decidida por uma pessoa. Vê *[cronografagem e joules](https://atalaia-project.link/glossario/#glossario-cronografagem)*.
 
+### As minhas réplicas: o teu arsenal neste telemóvel
+
+**Participante › As minhas réplicas** mostra as réplicas que a app guarda para o check-in. Toca numa para abrir a página dela. Também podes juntar uma réplica aqui (**Juntar uma réplica**), até 50.
+
+- **Editar** (o lápis): uma **Alcunha**, **Notas**, o **Peso habitual das BB** e o **Peso da réplica** em kg.
+- **Tirar fotografia** ou **Escolher da galeria**. No Android abre a app da câmara do telemóvel (a app pede primeiro a permissão da câmara) ou o seletor de ficheiros do sistema (sem permissão de armazenamento). A app guarda uma cópia mais pequena, sem os detalhes escondidos da imagem (como o sítio onde foi tirada), no armazenamento privado da app neste telemóvel. **Remover a fotografia** apaga-a.
+- **Loadouts**: **Juntar um loadout** para cada maneira de usar a réplica, até 8: um **Nome**, **Para** quê (CQB, Exterior, Milsim ou Outro), o peso das BB, os **Carregadores** e o **Equipamento levado com ela** em kg. Toca num loadout para o mudar; o caixote remove-o.
+- **Estimativa de energia**: escreve uma **Velocidade** (fps ou m/s), ou toca em **Usar a última leitura de cronógrafo** se tiveres sessão iniciada no site de um campo (secção 8) e um marshal tiver cronografado lá esta réplica. Escolhe os **Limites para comparar**. A app mostra, para as BB habituais e para cada loadout, a energia a essa velocidade, e se fica abaixo, perto ou acima do limite da classe da réplica. **É só uma estimativa, não uma leitura de cronógrafo: num campo só conta o cronógrafo de um marshal.** A velocidade fica a medida, por isso com BB mais pesadas do que as da medição o valor sai alto. A velocidade escrita não fica guardada.
+- **Remover das minhas réplicas** (o caixote em cima) tira a réplica, a fotografia e os loadouts deste telemóvel. O que declaraste num campo fica lá.
+
+A alcunha, as notas, a fotografia, os pesos e os loadouts ficam neste telemóvel. Quando declaras uma réplica ou te inscreves num jogo, o campo recebe só o tipo, a classe e a marca e modelo, como antes.
+
 ## 5. Joga
 
 A app **acompanha** o jogo. Capturas as caixas **na caixa**, não no telemóvel.

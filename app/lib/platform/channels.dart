@@ -264,6 +264,36 @@ class ChannelFilePicker implements FilePicker {
   }
 }
 
+/// PhotoPlugin.kt on Android, PhotoPlugin.swift on iOS. "take" and "pick"
+/// answer the JPEG's bytes, or null for a cancel or a refusal. A missing
+/// plugin (the web, a widget test) is "not available", never a crash.
+class ChannelPhotoSource implements PhotoSource {
+  static const _ch = MethodChannel('$_prefix/photo');
+
+  @override
+  Future<PhotoSources> get sources async {
+    final m = await _call<Map<Object?, Object?>>(_ch, 'available', const {});
+    return PhotoSources(
+      camera: m['camera'] == true,
+      gallery: m['gallery'] == true,
+    );
+  }
+
+  @override
+  Future<Uint8List?> take({required int maxSide}) => _photo('take', maxSide);
+
+  @override
+  Future<Uint8List?> pick({required int maxSide}) => _photo('pick', maxSide);
+
+  Future<Uint8List?> _photo(String method, int maxSide) async {
+    try {
+      return await _call<Uint8List?>(_ch, method, null, {'max_side': maxSide});
+    } on PlatformException {
+      return null;
+    }
+  }
+}
+
 /// The AES-GCM key of the AndroidKeyStore (KeystorePlugin.kt) or of the iOS
 /// Keychain (KeychainVaultPlugin.swift). A missing plugin (the web, a widget
 /// test) is "not available", never a crash.

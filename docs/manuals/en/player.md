@@ -131,6 +131,18 @@ Stick the label on the replica. A marshal scans it in the chrono queue to find y
 
 The class limits in the app come from the project's research. They are **not verified** and they are not the law. The field's organisers and its marshals decide, and a person always decides any penalty. See *[chrono and joules](https://atalaia-project.link/en/glossary/#glossary-chrono)*.
 
+### My replicas: your arsenal on this phone
+
+**Player › My replicas** lists the replicas the app keeps for check-in. Tap one to open its page. You can also add a replica here (**Add a replica**), up to 50.
+
+- **Edit** (the pencil): a **Nickname**, **Notes**, the **Usual BB weight** and the **Weight of the replica** in kg.
+- **Take a photo** or **Pick from the gallery**. On Android the phone's camera app opens (the app asks for the camera permission first) or the system's file chooser (no storage permission). The app keeps a smaller copy without the picture's hidden details (such as where it was taken), in its private storage on this phone. **Remove the photo** deletes it.
+- **Loadouts**: **Add a loadout** for each way you use the replica, up to 8: a **Name**, what it is **For** (CQB, Outdoor, Milsim or Other), the BB weight, the **Magazines** and the **Gear carried with it** in kg. Tap a loadout to change it; the bin removes it.
+- **Energy estimate**: type a **Speed** (fps or m/s), or tap **Use my latest chrono reading** if you are logged in to a field's site (section 8) and a marshal has chronographed this replica there. Pick the **Limits to compare with**. The app shows, for your usual BB and for each loadout, the energy at that speed, and whether it is below, close to or over the limit of the replica's class. **This is an estimate, not a chrono reading: at a field only a marshal's chrono counts.** The speed is kept as measured, so with BBs heavier than the measured ones the figure comes out high. The speed you type is not kept.
+- **Remove from my replicas** (the bin at the top) removes the replica, its photo and its loadouts from this phone. What you declared at a field stays there.
+
+The nickname, notes, photo, weights and loadouts stay on this phone. When you declare a replica or register for a game, the field gets only its type, class, and make and model, as before.
+
 ## 5. Play
 
 The app **follows** the game. You capture boxes **at the box**, not on the phone.

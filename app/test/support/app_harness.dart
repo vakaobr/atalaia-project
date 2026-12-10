@@ -47,6 +47,7 @@ class Harness {
     this.passkeys,
     this.share,
     this.picker,
+    this.photos,
     this.location,
     this.beacons,
     this.controllerLauncher,
@@ -81,6 +82,7 @@ class Harness {
   final PasskeyService? passkeys;
   final FileSharer? share;
   final FilePicker? picker;
+  final PhotoSource? photos;
 
   /// A fake field controller for check-in (test/support/fake_field.dart).
   final FieldHttp Function(PinnedField field)? fieldHttp;
@@ -123,6 +125,7 @@ class Harness {
     passkeys: passkeys,
     share: share,
     picker: picker,
+    photos: photos,
     location: location,
     beacons: beacons,
     wifi: wifi,
@@ -198,6 +201,7 @@ Harness harness({
   PasskeyService? passkeys,
   FileSharer? share,
   FilePicker? picker,
+  PhotoSource? photos,
   LocationService? location,
   BeaconScanService? beacons,
   ControllerLauncher? controllerLauncher,
@@ -218,6 +222,7 @@ Harness harness({
   passkeys: passkeys,
   share: share,
   picker: picker,
+  photos: photos,
   location: location,
   beacons: beacons,
   controllerLauncher: controllerLauncher,
