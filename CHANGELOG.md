@@ -12,8 +12,9 @@ CONTRIBUTING.md, "Pull request titles and commit messages"); optional hand-writt
 `## [Unreleased]` and move into the next release's section as "Details". The sections up to 0.5.0
 were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
-## [0.13.0](https://github.com/vakaobr/atalaia-project/compare/v0.12.0...v0.13.0) (2026-12-10)
+## [Unreleased]
 
+## [0.13.0](https://github.com/vakaobr/atalaia-project/compare/v0.12.0...v0.13.0) (2026-12-10)
 
 ### Features
 
@@ -33,7 +34,7 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 * **site:** the test server and the live demo are offline until about 3 December 2026 ([#150](https://github.com/vakaobr/atalaia-project/issues/150)) ([eb0bec1](https://github.com/vakaobr/atalaia-project/commit/eb0bec14eabc441cf3df9d101bcf7a994cd2d6c1))
 * v0.12.0 is released: README, manuals, STATUS and the project page ([#151](https://github.com/vakaobr/atalaia-project/issues/151)) ([fab7088](https://github.com/vakaobr/atalaia-project/commit/fab70884f7d1e1a674d4356c53682aaf4bbe00ea))
 
-## [Unreleased]
+### Details
 
 - **Deploy: the timer, and house rules for it** (draft RFC "player profile, game session and after-action", increment 3;
   PRF-11, PRF-12, PRF-13; TMR-1 to TMR-12). After **Hit** the deploy screen counts down, the phone vibrates at 10 s left
