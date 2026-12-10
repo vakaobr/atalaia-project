@@ -36,7 +36,7 @@ n.º 1):
 | --- | --- |
 | Registo de infrações e banimentos (3) | Avaliação de pessoas (o indicador de reincidente); dados usados para decidir o acesso a um serviço (um banimento); possivelmente pessoas vulneráveis (menores a jogar) |
 | Partilha de leituras de cronógrafo entre campos (4) | Cruzamento de dados de responsáveis diferentes; dados usados para decidir o acesso a um serviço; possivelmente menores |
-| Posições em direto durante um jogo (5) | Controlo sistemático da localização; possivelmente menores |
+| Posições em direto durante um jogo e trajeto próprio (5) | Controlo sistemático da localização; possivelmente menores |
 
 O campo deve também confirmar a lista da CNPD dos tratamentos que exigem uma
 AIPD (Regulamento n.º 1/2018). [ESCOLHA DO CAMPO: registar aqui o
@@ -151,7 +151,7 @@ resultado.]
 - O alojamento é só na UE; os subcontratantes do hub constam do anexo do
   acordo de subcontratação.
 
-## 5. Posições em direto durante um jogo
+## 5. Posições em direto durante um jogo e o trajeto próprio
 
 ### 5.1 Descrição
 
@@ -161,18 +161,32 @@ resultado.]
 - Enquanto partilha e um jogo decorre, o telemóvel envia a última posição GPS
   ou qual das balizas Bluetooth do campo ouve melhor. O controlador guarda
   **só a última posição de cada jogador, para esse jogo, e apaga-a quando o
-  jogo termina**. Não guarda trajeto.
+  jogo termina**. O controlador não guarda trajeto.
+- **O trajeto próprio (operação nova).** Um interruptor à parte na app,
+  **desligado por omissão, nunca marcado pela pessoa, pedido a cada sessão**,
+  funciona com ou sem partilha. O telemóvel guarda os seus próprios pontos GPS
+  (ou baliza) na sessão de jogo da pessoa, na pasta privada da app (sem
+  cópias de segurança), só entre o início e o fim da sessão e só dentro do
+  limite do campo, quando o há. Nada é enviado ao controlador. Só sai do
+  telemóvel quando a pessoa o exporta (GPX, CSV, cartão de partilha) ou carrega
+  em «enviar para a minha conta»; nunca é enviado por si.
+- **O trajeto enviado (no servidor).** Só a própria pessoa o vê; nenhuma
+  página da equipa o mostra; a exportação de dados do campo inclui-o como a
+  todas as tabelas. Guardado até a pessoa o apagar, no máximo o prazo pessoal
+  do campo (365 dias por omissão); apagado com a conta.
 - Quem a vê: a própria pessoa; o seu squad ou a sua equipa, conforme o modo
   de jogo permitir; os marshals e a organização; uma organização remota
   **só quando o campo a liga** (só em memória, nada guardado); dispositivos
   ATAK da equipa, se o campo usa ATAK. Nunca pelo rádio, por MQTT, para
   outros campos, para o marcador, num evento, num registo nem na base de
-  dados do servidor.
+  dados do servidor (a única exceção é o trajeto que a pessoa envia, abaixo).
 
 ### 5.2 Fundamento
 
-Art. 6.º, n.º 1, alínea a), consentimento, como acima. Deixar a equipa ver as
-posições serve a finalidade consentida: a segurança e a gestão do jogo.
+Art. 6.º, n.º 1, alínea a), consentimento, como acima; no trajeto, o
+interruptor à parte é o consentimento. Deixar a equipa ver as posições serve a
+finalidade consentida: a segurança e a gestão do jogo. A equipa não tem
+nenhuma finalidade que precise do trajeto, pelo que não tem acesso a ele.
 
 ### 5.3 Necessidade e proporcionalidade
 
@@ -181,6 +195,9 @@ posições serve a finalidade consentida: a segurança e a gestão do jogo.
   há balizas.
 - Os reencaminhamentos remoto e ATAK estão desligados por omissão e não
   guardam nada.
+- O trajeto: opcional, desligado por omissão, guardado no telemóvel, cortado
+  ao limite do campo e enviado ao servidor só por ação da própria pessoa, com
+  um prazo de conservação.
 
 ## 6. Avaliação do interesse legítimo (registo de infrações e banimentos)
 
@@ -206,6 +223,7 @@ Classifique cada risco antes e depois das medidas (baixo, médio, alto).
 | As leituras de uma pessoa chegam a um campo que ela não escolheu | 4 | Consentimento por campo; ligação por código de uso único feita pela pessoa; a cópia é apagada ao retirar, desligar ou apagar; só passam leituras assinadas | [ ] | [ ] |
 | A pessoa não sabe a quem se dirigir | 4 | A secção 2.4 do aviso dá o essencial dos termos; qualquer campo participante trata o pedido ou reencaminha-o em 7 dias | [ ] | [ ] |
 | A localização é usada para seguir ou expor alguém | 5 | Opção no check-in; só a última posição, apagada no fim do jogo; acesso da equipa listado; reencaminhamentos remotos desligados por omissão e sem guardar nada; nunca pelo rádio, MQTT nem para o marcador | [ ] | [ ] |
+| Um trajeto revela os movimentos de uma pessoa (hábitos, casa, o caminho de ida e de volta ao campo) | 5 | Desligado por omissão e pedido a cada sessão, nunca marcado pela pessoa; só no telemóvel, na pasta privada da app e sem cópias de segurança; cortado ao limite do campo, pelo que o caminho de ida e de volta nunca é gravado; nunca enviado por si, só pelo botão da pessoa; acesso só da pessoa no servidor, nenhuma página da equipa o mostra; apagado pela pessoa, no máximo o prazo pessoal, e com a conta | [ ] | [ ] |
 | Quem joga sente-se pressionado a partilhar a posição | 5 | Opção à parte, não marcada; recusar não bloqueia nada; equipa instruída a não pedir que partilhem [ESCOLHA DO CAMPO] | [ ] | [ ] |
 | Fuga de dados de um telemóvel, do controlador ou do servidor | todas | HTTPS em tudo; dados do campo separados por segurança ao nível da linha; papéis da equipa exigem início de sessão em dois passos; segredos selados no dispositivo; cópias de segurança do servidor alojado durante [PRAZO]; rotina de violações (secção 8) | [ ] | [ ] |
 | Uma pessoa mais nova é tratada sem a palavra de quem exerce as responsabilidades parentais | 3, 4, 5 | Contas a partir dos 16 anos, confirmadas por uma caixa de seleção; quem for mais novo joga pelo check-in sem conta, com as regras parentais do próprio campo [ESCOLHA DO CAMPO] | [ ] | [ ] |

@@ -14,6 +14,16 @@ were written by hand and follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- **Notice and DPIA text for tracks and game sessions on the phone** (draft RFC "player profile, game session and
+  after-action", increment 4; PRF-15 to PRF-17; TRK-1 to TRK-7). The privacy notice templates (en, pt) now say, in 2.5,
+  7 and 9, that a player can record their own track on the phone with a separate switch (off by default, asked per
+  session, cut to the field's boundary, never shared, leaving the phone only on export or upload), that the game
+  session (the player's own taps and the game's events) stays in the app's private folder with no backups, and how long
+  an uploaded session or track is kept (until the player deletes it, at most the field's personal retention, erased
+  with the account; staff pages never show it, the field's data export includes it). The DPIA templates (en, pt)
+  section 5 gain the operation and the risk "a track reveals a player's movements" with its measures. Text only: the
+  track switch itself is increment 5, and the app's sharing and check-in notices still say the controller keeps no track.
+
 ## [0.13.0](https://github.com/vakaobr/atalaia-project/compare/v0.12.0...v0.13.0) (2026-12-10)
 
 ### Features

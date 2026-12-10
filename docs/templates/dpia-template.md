@@ -34,7 +34,7 @@ least two criteria each, so a DPIA is needed (Art. 35(1)):
 | --- | --- |
 | Violations register and bans (3) | Evaluation of people (the repeat-offender indicator); data used to decide on access to a service (a ban); possibly vulnerable people (minors playing) |
 | Sharing chronograph readings between fields (4) | Combining data from different controllers; data used to decide on access to a service; possibly minors |
-| Live positions during a game (5) | Systematic monitoring of location; possibly minors |
+| Live positions during a game, and a player's own track (5) | Systematic monitoring of location; possibly minors |
 
 The CNPD's list of processing that requires a DPIA (Regulation 1/2018) is
 also to be checked by the field. [FIELD CHOICE: record the result of that
@@ -143,7 +143,7 @@ check here.]
 - Hosting is in the EU only; the hub's sub-processors are in the data
   processing agreement's annex.
 
-## 5. Live positions during a game
+## 5. Live positions during a game, and a player's own track
 
 ### 5.1 Description
 
@@ -153,17 +153,32 @@ check here.]
 - While sharing and a game runs, the phone sends its latest GPS fix, or
   which of the field's Bluetooth beacons it hears strongest. The controller
   keeps **only the latest position per player for that game, and deletes it
-  when the game ends**. No track is kept.
+  when the game ends**. The controller keeps no track.
+- **A player's own track (new operation).** A separate switch in the app,
+  **off by default, never ticked for the player, asked per session**, works
+  with or without sharing. The phone saves its own GPS points (or beacon) into
+  the player's game session in the app's private folder (no backups), only
+  between the session's start and end and only inside the field's boundary
+  when it has one. Nothing is sent to the controller. It leaves the phone
+  only when the player exports it (GPX, CSV, share card) or presses "upload to
+  my account"; it is never uploaded by itself.
+- **The uploaded track (on the site server).** Seen only by the player; no
+  staff page shows it; the field's data export includes it like every table.
+  Kept until the player deletes it, at most the field's personal retention
+  (default 365 days); erased with the account.
 - Who sees it: the player; their squad or team, as the game mode allows;
   marshals and the game master; a remote game master **only when the field
   turns that on** (in memory only, nothing stored); staff ATAK devices, if
   the field uses ATAK. Never over the radio, MQTT, to other fields, the
-  scoreboard, an event, a log or the server's database.
+  scoreboard, an event, a log or the server's database (the one exception is
+  the track the player uploads, below).
 
 ### 5.2 Legal basis
 
-Art. 6(1)(a), consent, as above. Letting staff see positions serves the
-purpose consented to: safety and running the game.
+Art. 6(1)(a), consent, as above; for the track, the separate switch is
+the consent. Letting staff see positions serves the purpose consented to:
+safety and running the game. Staff have no purpose that needs the track, so
+they have no access to it.
 
 ### 5.3 Necessity and proportionality
 
@@ -171,6 +186,9 @@ purpose consented to: safety and running the game.
 - Latest fix only, deleted at the end of the game; a room, not a metre,
   where beacons are used.
 - Remote and ATAK relays are off by default and stored nowhere.
+- The track: optional, off by default, kept on the phone, cut to the field's
+  boundary, and sent to the site server only by the player's own action,
+  with a retention limit.
 
 ## 6. Legitimate interest assessment (violations register and bans)
 
@@ -196,6 +214,7 @@ Rate each risk before and after the measures (low, medium, high).
 | A person's readings reach a field they did not choose | 4 | Consent per field; linking by one-time code by the person; the copy is deleted on withdrawal, unlinking or erasure; only signed readings cross | [ ] | [ ] |
 | A person cannot tell who to ask | 4 | The notice's section 2.4 gives the essence of the terms; any participating field handles a request or forwards it within 7 days | [ ] | [ ] |
 | Location is used to follow or expose a player | 5 | Opt-in at check-in; latest fix only, deleted at game end; staff access listed; remote relays off by default and stored nowhere; never over the radio, MQTT or to the scoreboard | [ ] | [ ] |
+| A track reveals a player's movements (habits, home, the way to and from the field) | 5 | Off by default and asked per session, never ticked for the player; on the phone only, in the app's private folder with no backups; cut to the field's boundary, so the way to and from the field is never recorded; never uploaded by itself, only by the player's button; player-only access on the server, no staff page shows it; deleted by the player, at most the personal retention, and with the account | [ ] | [ ] |
 | A player feels pushed to share position | 5 | Unticked separate opt-in; declining blocks nothing; staff briefed not to ask players to share [FIELD CHOICE] | [ ] | [ ] |
 | Data leaks from a phone, the controller or the server | all | HTTPS everywhere; field data separated by row-level security; staff roles need two-factor login; secrets sealed on the device; backups of the hosted server for [PERIOD]; breach routine (section 8) | [ ] | [ ] |
 | A younger player is processed without a parent's say | 3, 4, 5 | Accounts from 16, confirmed by a tick box; a younger player plays through check-in without an account, with the field's own parental rules [FIELD CHOICE] | [ ] | [ ] |
