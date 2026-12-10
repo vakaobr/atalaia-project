@@ -246,7 +246,18 @@ Com check-in feito num campo e o jogo **a decorrer**, a app começa a tua **sess
 - **A sessão termina** com o jogo, ou quando tocas em **Terminar a sessão**.
 - **Com o telemóvel bloqueado.** No Android a app continua a registar com o ecrã apagado, atrás de uma notificação (a mesma que as vibrações e a partilha de posição usam). No iPhone a sessão só é registada **enquanto a app está no ecrã**. **Manter o ecrã ligado** é um interruptor à tua escolha; vem desligado.
 
-**Participante › As minhas sessões** mostra as sessões guardadas neste telemóvel: toca numa para a ler, o caixote apaga-a. **Guardar as sessões** define durante quanto tempo o telemóvel as guarda: até as apagares (o predefinido), ou 30, 90 ou 365 dias; uma sessão mais antiga é apagada do telemóvel. Nada é enviado: as sessões ficam só neste telemóvel.
+**Participante › Os meus jogos** mostra os jogos guardados neste telemóvel (são as sessões acima): toca num para o ler, o caixote apaga-o. **Guardar as sessões** define durante quanto tempo o telemóvel as guarda: até as apagares (o predefinido), ou 30, 90 ou 365 dias; uma sessão mais antiga é apagada do telemóvel. Nada é enviado: as sessões ficam só neste telemóvel.
+
+### Balanço do jogo: como foi o jogo
+
+Quando uma sessão termina, o ecrã passa a mostrar o **balanço do jogo**; mais tarde, toca num jogo terminado em **Os meus jogos** para o ler outra vez. Mostra:
+
+- **O resumo.** O nome do jogo, o campo e o modo, **o tempo de jogo**, a réplica e o loadout se escolheste um, e **o resultado das equipas**, com as pontuações finais do jogo (a tua equipa a negrito). Se o jogo não deu pontuações finais, diz isso.
+- **Duas contagens, separadas.** *Registado pelo jogo* (regressos ao jogo, curas recebidas, abates, dinheiro: o que as caixas e o controlador registaram sobre ti e a tua equipa) e *Autodeclarado* (o que tocaste: tiros sofridos, regressos, curas, abates reclamados, notas), marcado como só teu. As contagens autodeclaradas nunca se somam às registadas.
+- **A cronologia.** Tudo no mesmo eixo de tempo, do mais antigo para o mais recente, os eventos registados com o ícone da caixa e as tuas entradas com o ícone da mão, como durante o jogo.
+- **Uma ligação ao histórico dos teus jogos**, **só quando** um servidor de site em que tens sessão iniciada já tem este jogo (depois de o controlador do campo o ter sincronizado). Sem site, sem rede, ou com um jogo que o servidor não tem, a ligação não aparece.
+
+Ainda não há mapa do teu percurso nem frequência cardíaca.
 
 ## 6. Partilha a tua posição e o limite do campo
 

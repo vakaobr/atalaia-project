@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Atalaia contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/// "My sessions": the game sessions this phone keeps (lib/session/), how
+/// "My games" (the sessions list): the game sessions this phone keeps (lib/session/), how
 /// long it keeps them, and a way to read or delete each. Nothing here is
 /// uploaded or sent (RFC increment 2: sessions are on the phone only).
 library;
@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../l10n/strings.dart';
 import '../site/site_screens.dart' show siteMoment;
+import 'after_action_screen.dart';
 import 'deploy_screen.dart';
 import 'session_model.dart';
 import 'session_store.dart';
@@ -52,7 +53,9 @@ class _SessionsScreenState extends State<SessionsScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => session.manual && !session.ended
+        builder: (_) => session.ended
+            ? AfterActionScreen(session)
+            : session.manual
             ? DeployScreen(resume: session)
             : DeployScreen.past(session),
       ),

@@ -246,7 +246,18 @@ When you are checked in at a field and the game is **running**, the app starts y
 - **The session ends** with the game, or when you tap **End the session**.
 - **The phone locked.** On Android the app keeps recording with the screen off, behind a notification (the same one the buzzes and position sharing use). On iPhone the session is recorded **only while the app is on screen**. **Keep the screen on** is a switch you choose; it is off by default.
 
-**Player › My sessions** lists the sessions kept on this phone: tap one to read it, the bin deletes it. **Keep the sessions** sets how long the phone keeps them: until you delete them (the default), or 30, 90 or 365 days; an older session is deleted from the phone. Nothing is uploaded: sessions are only on this phone.
+**Player › My games** lists the games kept on this phone (they are the sessions above): tap one to read it, the bin deletes it. **Keep the sessions** sets how long the phone keeps them: until you delete them (the default), or 30, 90 or 365 days; an older session is deleted from the phone. Nothing is uploaded: sessions are only on this phone.
+
+### After-action: what the game was like
+
+When a session ends, the deploy screen turns into the **after-action**; later, tap a finished game in **My games** to read it again. It shows:
+
+- **The summary.** The game's name, the field and the mode, **the time you played**, your replica and loadout if you chose one, and **the teams' result**, as the game's final scores (your team in bold). If the game gave no final scores, it says so.
+- **Two sets of counts, kept apart.** *Recorded by the game* (respawns, heals received, tags, money: what the boxes and the controller recorded about you and your team) and *Self-reported* (what you tapped: hits, respawns, heals, kills claimed, notes), marked as yours alone. The self-reported counts are never added to the recorded ones.
+- **The timeline.** Everything on one time axis, oldest first, the recorded events with the box icon and your own entries with the hand icon, as during the game.
+- **A link to your game history**, **only when** a site server you are signed in to already has this game (after the field's controller has synced it). With no site, offline, or a game the server does not have, the link is not shown.
+
+There is no map of your track and no heart rate yet.
 
 ## 6. Share your position and the field boundary
 
