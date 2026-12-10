@@ -4723,3 +4723,12 @@ Increment 3 of the draft RFC `docs/rfcs/0000-player-profile-session-and-after-ac
 | TRK-5 | DPIA risk and measures? | **Operation 5 is widened to "live positions and a player's own track", with two new description bullets, a consent line (the switch is the consent; staff have no purpose needing the track, so no access), a proportionality bullet and the risk "a track reveals a player's movements" (measures: off by default and per session, phone-only, boundary cut, upload only by the player's button, player-only access, retention, erasure).** | PRF-17; operation numbers stay 3 to 5 so existing cross references hold. | open |
 | TRK-6 | pt words for the deploy buttons in the notice? | **"tiro sofrido", "regresso ao jogo", "cura recebida", as the app's own labels (`deploy.self.*`); the track switch is quoted as "Gravar o meu trajeto neste telemóvel".** | The notice should use the words the player sees; the switch label is a proposal for increment 5 to adopt. | open |
 | TRK-7 | In-app texts? | **None changed.** | The RFC asks for no change; the sharing and check-in notices keep saying the controller keeps no track, which stays true. The track switch's own strings come with increment 5. | open |
+
+
+## The player RFC accepted, with the lawyer's answers (PRF-41 to PRF-43, 2026-12-10)
+
+| # | Question | Decision | Why | State |
+| --- | --- | --- | --- | --- |
+| PRF-41 | The RFC's open questions 1-13 and 15? | **The recommended answers, accepted by the maintainer on 2026-12-10.** | The maintainer's choice. | accepted |
+| PRF-42 | The lawyer's answers on health and tracks? | **16+ confirmation enough; Art. 9(2)(a) for each health consent; a health leaderboard acceptable; the hub needs only the DPA's special-category entry; an uploaded track needs no extra protection.** | The lawyer, 2026-12-10. | accepted |
+| PRF-43 | The basis for profile, stats, kudos and leaderboards, until the lawyer answers? | **Consent for leaderboards (already opt-in), contract for the profile, stats and kudos; the question goes back to her in plainer words.** | Either answer only changes notice text; the design already allows opting out. | open |
