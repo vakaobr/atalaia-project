@@ -8,7 +8,6 @@
 // refuses, is "no cut-out", never a crash. The Swift and the Kotlin are not run
 // here: this pins the contract they must meet.
 
-
 import 'package:atalaia_app/platform/channels.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
